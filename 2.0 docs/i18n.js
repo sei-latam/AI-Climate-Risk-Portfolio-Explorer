@@ -191,6 +191,9 @@ const I18N = {
 
     // Panel derecho
     'Query Panel': 'Panel de consulta',
+    '3D map': 'Mapa 3D', '2D map': 'Mapa 2D', 'Maximize': 'Maximizar', 'Restore': 'Restaurar',
+    'Active map': 'Mapa activo', 'Show or hide map tools': 'Mostrar u ocultar las herramientas del mapa',
+    'Analysis & information': 'Análisis e información', 'Maps': 'Mapas', 'Collapse': 'Plegar', 'Expand': 'Desplegar', 'Climate grid': 'Grilla climática', 'Assets': 'Activos', 'Drag to resize · double-click to reset': 'Arrastre para ajustar · doble clic para volver a 50/50',
     'Portfolio Metrics': 'Métricas del portafolio',
     'Avg. · Scenario A': 'Prom. · Escenario A',
     'Avg. · Scenario B': 'Prom. · Escenario B',
@@ -507,6 +510,9 @@ const I18N = {
     'Shared link': 'Link compartilhado',
 
     'Query Panel': 'Painel de consulta',
+    '3D map': 'Mapa 3D', '2D map': 'Mapa 2D', 'Maximize': 'Maximizar', 'Restore': 'Restaurar',
+    'Active map': 'Mapa ativo', 'Show or hide map tools': 'Mostrar ou ocultar as ferramentas do mapa',
+    'Analysis & information': 'Análise e informação', 'Maps': 'Mapas', 'Collapse': 'Recolher', 'Expand': 'Expandir', 'Climate grid': 'Grade climática', 'Assets': 'Ativos', 'Drag to resize · double-click to reset': 'Arraste para ajustar · clique duplo para voltar a 50/50',
     'Portfolio Metrics': 'Métricas do portfólio',
     'Avg. · Scenario A': 'Média · Cenário A',
     'Avg. · Scenario B': 'Média · Cenário B',
@@ -926,6 +932,8 @@ const I18N_ONLINE = {
 // Sesión de administración (Cloudflare Access · solo @sei.org)
 Object.assign(I18N_ONLINE.es, {
   'Sign out': 'Cerrar sesión',
+  'Sign in': 'Iniciar sesión',
+  'Sign in for registered users (currently SEI staff only)': 'Inicio de sesión para usuarios registrados (por ahora, solo personal de SEI)',
   'Go to the administration page': 'Ir a la página de administración',
   'Administration area': 'Área de administración',
   'Welcome to the administration area': 'Bienvenido al área de administración',
@@ -935,6 +943,8 @@ Object.assign(I18N_ONLINE.es, {
 });
 Object.assign(I18N_ONLINE.pt, {
   'Sign out': 'Sair',
+  'Sign in': 'Entrar',
+  'Sign in for registered users (currently SEI staff only)': 'Acesso para usuários registrados (por enquanto, apenas equipe do SEI)',
   'Go to the administration page': 'Ir para a página de administração',
   'Administration area': 'Área de administração',
   'Welcome to the administration area': 'Bem-vindo à área de administração',

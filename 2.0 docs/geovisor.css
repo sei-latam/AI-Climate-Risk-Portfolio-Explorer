@@ -140,3 +140,52 @@ html[data-theme="light"] [class~="text-sky-300"], html[data-theme="light"] [clas
 html[data-theme="light"] [class~="text-violet-400"] { color: #6d28d9 !important; }
 html[data-theme="light"] [class~="text-emerald-300"] { color: #047857 !important; }
 html[data-theme="light"] pre[class*="text-emerald-300"] { color: #065f46 !important; }
+
+
+/* =====================================================================
+   DISEÑO EN DOS CARDS AJUSTABLES (50 / 50 por defecto) — análisis a la izquierda, mapas 3D y 2D a la derecha
+   ===================================================================== */
+#analysis-col { flex: 0 0 calc(var(--analysis-w, 50%) - 6px); }
+#maps-col { flex: 1 1 0; }
+
+/* Mapa activo: es el que mueven la barra de herramientas y los botones 2D / 3D */
+.map-pane { transition: box-shadow .2s ease, border-color .2s ease; }
+.map-pane.map-active { border-color: rgba(59,130,246,.85) !important; box-shadow: 0 0 0 1px rgba(59,130,246,.55), 0 20px 25px -5px rgba(0,0,0,.45); }
+
+/* Maximizar: el mapa cubre toda el área de trabajo (debajo del encabezado y encima del pie) */
+.map-pane.map-pane-max { position: fixed !important; top: 84px; left: 16px; right: 16px; bottom: 52px; z-index: 60; }
+#maps-col:has(.map-pane-max) #map-controls { position: fixed; top: 92px; right: 64px; width: min(720px, calc(100vw - 120px)); }
+
+/* Leyenda de la grilla dentro del mapa 2D */
+#climate-legend { position: absolute; left: 8px; bottom: 8px; z-index: 500; width: 13rem; }
+
+/* Créditos de Cesium más discretos en el panel pequeño */
+#pane-3d .cesium-widget-credits { transform: scale(.8); transform-origin: left bottom; }
+
+html[data-theme="light"] .map-pane { border-color: #cbd5e1 !important; }
+html[data-theme="light"] .map-pane.map-active { border-color: #2563eb !important; }
+
+/* El panel de IA abierto no ocupa más de la mitad de la columna de análisis */
+#ai-chat-panel { max-height: 55%; }
+#chat-content-collapsible:not(.hidden) { flex: 1 1 auto; min-height: 0; }
+#chat-conversation-body { flex: 1 1 auto; min-height: 0; }
+
+/* Pestañas del panel de datos espaciales del mapa */
+.maptab.maptab-active { background: rgba(37,99,235,.18); color: #bfdbfe; box-shadow: inset 0 0 0 1px rgba(59,130,246,.55); }
+html[data-theme="light"] .maptab.maptab-active { background: #dbeafe; color: #1d4ed8 !important; }
+
+/* Cards grandes plegables: análisis e información | mapas */
+.layout-card.card-collapsed { flex: 0 0 48px !important; padding-left: 4px; padding-right: 4px; }
+.layout-card.card-collapsed .layout-card-head, .layout-card.card-collapsed .layout-card-body { display: none; }
+.layout-card.card-collapsed .layout-card-rail { display: flex; }
+.layout-card-rail-label { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+#app-layout.maps-collapsed #analysis-col { flex: 1 1 0; }
+html[data-theme="light"] .layout-card { background-color: rgba(255,255,255,.55) !important; border-color: #e2e8f0 !important; }
+
+/* Divisor ajustable entre las dos cards */
+#app-layout.is-resizing, #app-layout.is-resizing * { cursor: col-resize !important; user-select: none; }
+#app-layout.is-resizing .map-pane { pointer-events: none; }
+#app-layout.is-resizing .layout-splitter-grip { background: #3b82f6; }
+#app-layout.maps-collapsed #layout-splitter, #app-layout.analysis-collapsed #layout-splitter { display: none; }
+#app-layout.maps-collapsed, #app-layout.analysis-collapsed { gap: 12px; }
+html[data-theme="light"] .layout-splitter-grip { background: #cbd5e1; }

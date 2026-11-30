@@ -257,10 +257,12 @@ function initLeaflet() {
     mostrarPopupCelda2D(e.latlng.lat, e.latlng.lng);
   });
   leafletMap.on('mousemove', e => {
-    if (currentMode !== '2d') return;
     actualizarHoverChip(e.latlng.lat, e.latlng.lng, e.originalEvent.clientX, e.originalEvent.clientY);
   });
   leafletMap.on('mouseout', ocultarHoverChip);
+
+  // El mapa vive en un panel que cambia de tamaño (maximizar, ventana)
+  if (window.ResizeObserver) new ResizeObserver(() => leafletMap.invalidateSize()).observe(document.getElementById('map'));
 }
 
 async function initCesiumIfNeeded() {
@@ -302,32 +304,184 @@ async function initCesiumIfNeeded() {
 // 5. VISTAS 2D / 3D Y MAPAS BASE
 // =========================================================================
 async function switchView(mode) {
+  // Diseño 70/30: los dos mapas están siempre visibles. Esta función solo cambia
+  // el "mapa activo", que es sobre el que actúan la barra de herramientas,
+  // los mapas base y las herramientas de dibujo.
+  if (mode !== currentMode) desactivarHerramientasActuales();
   currentMode = mode;
-  desactivarHerramientasActuales();
   ocultarHoverChip();
 
-  const mapDiv = document.getElementById('map');
-  const cesiumDiv = document.getElementById('cesiumContainer');
   const btn2d = document.getElementById('btn-2d');
   const btn3d = document.getElementById('btn-3d');
   const on = 'px-3 py-1 rounded-md text-xs font-bold transition-all bg-blue-700 text-white shadow-sm';
   const off = 'px-3 py-1 rounded-md text-xs font-bold transition-all text-slate-300 hover:text-blue-400';
+  if (btn2d) btn2d.className = mode === '2d' ? on : off;
+  if (btn3d) btn3d.className = mode === '3d' ? on : off;
+  document.getElementById('pane-2d')?.classList.toggle('map-active', mode === '2d');
+  document.getElementById('pane-3d')?.classList.toggle('map-active', mode === '3d');
+  const target = document.getElementById('map-tools-target');
+  if (target) target.textContent = mode.toUpperCase();
 
-  if (mode === '2d') {
-    mapDiv.classList.remove('hidden');
-    cesiumDiv.classList.add('hidden');
-    btn2d.className = on; btn3d.className = off;
-    cerrarCesiumPopup();
-    if (leafletMap) setTimeout(() => leafletMap.invalidateSize(), 50);
-  } else {
-    cesiumDiv.classList.remove('hidden');
-    mapDiv.classList.add('hidden');
-    btn3d.className = on; btn2d.className = off;
-    await initCesiumIfNeeded();
-    setTimeout(() => { if (cesiumViewer) cesiumViewer.resize(); }, 50);
-  }
+  await initCesiumIfNeeded();
+  refrescarTamanoMapas();
   renderizarTarjetasMapasBase();
 }
+
+/** Clic dentro de un mapa: lo vuelve el mapa activo (sin repintar si ya lo era) */
+function setActiveMap(mode) {
+  if (mode !== currentMode) switchView(mode);
+}
+
+/** Ajusta Leaflet y Cesium al tamaño actual de su panel */
+function refrescarTamanoMapas() {
+  setTimeout(() => {
+    if (leafletMap) leafletMap.invalidateSize();
+    if (cesiumViewer) cesiumViewer.resize();
+    actualizarPosicionPopUpCesium();
+  }, 60);
+}
+
+/** Maximiza un mapa a toda el área de trabajo, o lo devuelve a su lugar */
+function toggleMapMaximize(mode) {
+  const pane = document.getElementById(`pane-${mode}`);
+  if (!pane) return;
+  const maximize = !pane.classList.contains('map-pane-max');
+  document.querySelectorAll('.map-pane').forEach(p => {
+    p.classList.remove('map-pane-max');
+    const b = p.querySelector('.map-max-btn');
+    if (b) { b.title = t('Maximize'); b.innerHTML = '<i class="fa-solid fa-expand text-[11px]"></i>'; }
+  });
+  if (maximize) {
+    pane.classList.add('map-pane-max');
+    const b = pane.querySelector('.map-max-btn');
+    if (b) { b.title = t('Restore'); b.innerHTML = '<i class="fa-solid fa-compress text-[11px]"></i>'; }
+    setActiveMap(mode);
+  }
+  refrescarTamanoMapas();
+}
+
+// --- Panel de datos espaciales del mapa (pestañas) ---
+let activeMapTab = 'assets';
+
+function pintarPestanasMapa() {
+  const open = !document.getElementById('map-tools-body')?.classList.contains('hidden');
+  ['assets', 'tools', 'basemaps'].forEach(k => {
+    document.getElementById(`maptab-body-${k}`)?.classList.toggle('hidden', k !== activeMapTab);
+    const b = document.getElementById(`maptab-${k}`);
+    if (b) b.classList.toggle('maptab-active', open && k === activeMapTab);
+  });
+  document.getElementById('map-tools-toggle-icon')?.classList.toggle('rotate-180', open);
+}
+
+/** Clic en una pestaña: la abre; clic en la pestaña ya abierta: pliega el panel */
+function selectMapTab(key) {
+  const body = document.getElementById('map-tools-body');
+  if (!body) return;
+  if (!body.classList.contains('hidden') && key === activeMapTab) body.classList.add('hidden');
+  else { activeMapTab = key; body.classList.remove('hidden'); }
+  pintarPestanasMapa();
+  refrescarTamanoMapas();
+}
+
+function toggleMapToolsPanel() {
+  document.getElementById('map-tools-body')?.classList.toggle('hidden');
+  pintarPestanasMapa();
+  refrescarTamanoMapas();
+}
+
+/** Pliega o despliega una de las dos cards grandes ('analysis' o 'maps').
+ *  Nunca quedan las dos plegadas: al plegar una, la otra se abre y ocupa todo el ancho. */
+function toggleLayoutCard(which) {
+  const card = document.getElementById(which === 'maps' ? 'maps-col' : 'analysis-col');
+  const other = document.getElementById(which === 'maps' ? 'analysis-col' : 'maps-col');
+  if (!card || !other) return;
+  const collapse = !card.classList.contains('card-collapsed');
+  if (collapse && which === 'maps' && mapaMaximizado()) toggleMapMaximize(mapaMaximizado());
+  card.classList.toggle('card-collapsed', collapse);
+  if (collapse) other.classList.remove('card-collapsed');
+  const layout = document.getElementById('app-layout');
+  layout?.classList.toggle('maps-collapsed', document.getElementById('maps-col').classList.contains('card-collapsed'));
+  layout?.classList.toggle('analysis-collapsed', document.getElementById('analysis-col').classList.contains('card-collapsed'));
+  ocultarHoverChip();
+  refrescarTamanoMapas();
+  setTimeout(refrescarTamanoMapas, 350); // al terminar la animación
+}
+
+// --- Ancho ajustable de las dos cards (divisor) ---
+const SPLIT_DEFAULT = 50;      // % de la card de análisis
+const SPLIT_MIN_ANALYSIS = 380; // px
+const SPLIT_MIN_MAPS = 360;     // px
+const SPLIT_KEY = 'ace-layout-split';
+
+function aplicarDivision(pct, guardar = false) {
+  const layout = document.getElementById('app-layout');
+  if (!layout) return;
+  const w = layout.getBoundingClientRect().width || window.innerWidth;
+  const min = (SPLIT_MIN_ANALYSIS + 6) / w * 100, max = 100 - (SPLIT_MIN_MAPS + 18) / w * 100;
+  pct = Math.min(Math.max(pct, min), Math.max(min, max));
+  layout.style.setProperty('--analysis-w', `${pct.toFixed(2)}%`);
+  document.getElementById('layout-splitter')?.setAttribute('aria-valuenow', Math.round(pct));
+  if (guardar) { try { localStorage.setItem(SPLIT_KEY, pct.toFixed(2)); } catch (e) { /* sin almacenamiento */ } }
+  return pct;
+}
+
+function divisionActual() {
+  const v = parseFloat(getComputedStyle(document.getElementById('app-layout')).getPropertyValue('--analysis-w'));
+  return Number.isFinite(v) ? v : SPLIT_DEFAULT;
+}
+
+function initDivisor() {
+  const layout = document.getElementById('app-layout');
+  const splitter = document.getElementById('layout-splitter');
+  if (!layout || !splitter) return;
+  let guardado = NaN;
+  try { guardado = parseFloat(localStorage.getItem(SPLIT_KEY)); } catch (e) { /* sin almacenamiento */ }
+  aplicarDivision(Number.isFinite(guardado) ? guardado : SPLIT_DEFAULT);
+
+  let frame = 0;
+  const mover = e => {
+    const r = layout.getBoundingClientRect();
+    aplicarDivision((e.clientX - r.left) / r.width * 100);
+    if (!frame) frame = requestAnimationFrame(() => { frame = 0; if (cesiumViewer) cesiumViewer.resize(); });
+  };
+  splitter.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    splitter.setPointerCapture(e.pointerId);
+    layout.classList.add('is-resizing');
+    ocultarHoverChip();
+    splitter.addEventListener('pointermove', mover);
+  });
+  const soltar = () => {
+    if (!layout.classList.contains('is-resizing')) return;
+    layout.classList.remove('is-resizing');
+    splitter.removeEventListener('pointermove', mover);
+    aplicarDivision(divisionActual(), true);
+    refrescarTamanoMapas();
+  };
+  splitter.addEventListener('pointerup', soltar);
+  splitter.addEventListener('pointercancel', soltar);
+  // Doble clic: volver a 50 / 50
+  splitter.addEventListener('dblclick', () => { aplicarDivision(SPLIT_DEFAULT, true); refrescarTamanoMapas(); });
+  // Teclado: flechas mueven 2 %
+  splitter.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    aplicarDivision(divisionActual() + (e.key === 'ArrowLeft' ? -2 : 2), true);
+    refrescarTamanoMapas();
+  });
+  // Al cambiar el tamaño de la ventana, respetar los mínimos
+  window.addEventListener('resize', () => aplicarDivision(divisionActual()));
+}
+document.addEventListener('DOMContentLoaded', initDivisor);
+
+function mapaMaximizado() {
+  return document.querySelector('.map-pane-max')?.id?.replace('pane-', '') || null;
+}
+
+// Esc devuelve el mapa maximizado a su lugar
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && mapaMaximizado()) toggleMapMaximize(mapaMaximizado());
+});
 
 function renderizarTarjetasMapasBase() {
   const container = document.getElementById('basemapGridContainer');
@@ -434,7 +588,7 @@ function initOpacitySlider() {
 // 6. NAVEGACIÓN
 // =========================================================================
 function cambiarModoNavegacion3D(modo) {
-  if (currentMode !== '3d' || !cesiumViewer) return;
+  if (!cesiumViewer) return;
   currentNavMode3D = modo;
   const controller = cesiumViewer.scene.screenSpaceCameraController;
   const btnPan = document.getElementById('btn-mode-pan');
@@ -458,7 +612,7 @@ function cambiarModoNavegacion3D(modo) {
 }
 
 function resetearNorte() {
-  if (currentMode === '3d' && cesiumViewer) {
+  if (cesiumViewer) { // exclusivo del 3D
     cesiumViewer.camera.flyTo({
       destination: cesiumViewer.camera.position,
       orientation: { heading: 0.0, pitch: Cesium.Math.toRadians(-90), roll: 0.0 },
@@ -473,14 +627,23 @@ function actualizarBrujula3D() {
   if (icon) icon.style.transform = `rotate(${-Cesium.Math.toDegrees(cesiumViewer.camera.heading)}deg)`;
 }
 
+// Zoom, búsqueda y desplazamientos se aplican a los DOS mapas a la vez.
+// Lo exclusivo del 3D (rotar, inclinar, orientar al norte) sigue solo en el globo.
+// Un paso de zoom en Leaflet duplica la escala; en Cesium se divide (o duplica) la altura.
 function zoomInActiveMap() {
-  if (currentMode === '2d' && leafletMap) leafletMap.zoomIn();
-  else if (cesiumViewer) cesiumViewer.camera.zoomIn(cesiumViewer.camera.positionCartographic.height * 0.4);
+  if (leafletMap) leafletMap.zoomIn();
+  if (cesiumViewer) cesiumViewer.camera.zoomIn(cesiumViewer.camera.positionCartographic.height * 0.5);
 }
 
 function zoomOutActiveMap() {
-  if (currentMode === '2d' && leafletMap) leafletMap.zoomOut();
-  else if (cesiumViewer) cesiumViewer.camera.zoomOut(cesiumViewer.camera.positionCartographic.height * 0.6);
+  if (leafletMap) leafletMap.zoomOut();
+  if (cesiumViewer) cesiumViewer.camera.zoomOut(cesiumViewer.camera.positionCartographic.height);
+}
+
+/** Lleva los dos mapas a un rectángulo (sur, oeste, norte, este) */
+function volarARectangulo(s, w, n, e) {
+  if (leafletMap) leafletMap.flyToBounds([[s, w], [n, e]], { duration: 1 });
+  if (cesiumViewer) cesiumViewer.camera.flyTo({ destination: Cesium.Rectangle.fromDegrees(w, s, e, n), duration: 1.2 });
 }
 
 function volverAlHome() {
@@ -489,8 +652,8 @@ function volverAlHome() {
 }
 
 function volarA(lat, lng, zoom2d = 12, height3d = 15000) {
-  if (currentMode === '2d' && leafletMap) leafletMap.flyTo([lat, lng], zoom2d, { duration: 1.2 });
-  else if (cesiumViewer) cesiumViewer.camera.flyTo({ destination: Cesium.Cartesian3.fromDegrees(lng, lat, height3d), duration: 1.5 });
+  if (leafletMap) leafletMap.flyTo([lat, lng], zoom2d, { duration: 1.2 });
+  if (cesiumViewer) cesiumViewer.camera.flyTo({ destination: Cesium.Cartesian3.fromDegrees(lng, lat, height3d), duration: 1.5 });
 }
 
 function obtenerMiUbicacion() {
@@ -954,8 +1117,8 @@ function renderLegend() {
   if (!el) {
     el = document.createElement('div');
     el.id = 'climate-legend';
-    el.className = 'absolute top-20 right-[310px] z-30 w-56 bg-[#0f172a]/85 backdrop-blur-md border border-slate-800/90 rounded-xl shadow-2xl p-2.5 text-slate-200';
-    document.body.appendChild(el);
+    el.className = 'bg-[#0f172a]/85 backdrop-blur-md border border-slate-800/90 rounded-xl shadow-2xl p-2.5 text-slate-200';
+    (document.getElementById('pane-2d') || document.body).appendChild(el);
   }
   const s = state.scale;
   if (!s || !state.gridVisible) { el.classList.add('hidden'); return; }
@@ -1149,8 +1312,7 @@ function zoomToClimateLayer() {
   const g = displayGrid();
   if (!g) return;
   const w = g.lonMin - g.resLon / 2, e = g.lonMax + g.resLon / 2, s = g.latMin - g.resLat / 2, n = g.latMax + g.resLat / 2;
-  if (currentMode === '2d' && leafletMap) leafletMap.flyToBounds([[s, w], [n, e]], { duration: 1 });
-  else if (cesiumViewer) cesiumViewer.camera.flyTo({ destination: Cesium.Rectangle.fromDegrees(w, s, e, n), duration: 1.2 });
+  volarARectangulo(s, w, n, e);
 }
 
 // =========================================================================
@@ -1355,7 +1517,7 @@ function renderActiveLayers() {
   const container = document.getElementById('contenedor-capas');
   if (!container) return;
   if (!state.assets.length) {
-    container.innerHTML = `<p id="empty-layers-msg" class="text-[10px] text-slate-500 text-center py-2">${t('No active assets loaded.')}</p>`;
+    container.innerHTML = `<p id="empty-layers-msg" class="col-span-2 text-[10px] text-slate-500 text-center py-2">${t('No active assets loaded.')}</p>`;
     return;
   }
   container.innerHTML = state.assets.map(loc => `
@@ -1389,13 +1551,12 @@ function toggleLocationVisibility(id, visible) {
 function zoomToLocation(id) {
   const a = state.assets.find(x => x.id === id);
   if (!a) return;
-  if (currentMode === '2d' && leafletMap) {
-    leafletMap.flyTo([a.lat, a.lng], 11, { duration: 1.2 });
-    if (a.enabled && a.marker2D) setTimeout(() => a.marker2D.openPopup(), 1300);
-  } else if (cesiumViewer) {
-    cesiumViewer.camera.flyTo({ destination: Cesium.Cartesian3.fromDegrees(a.lng, a.lat, 60000.0), duration: 1.5 });
-    if (a.enabled) mostrarCesiumPopupActivo(a);
-  }
+  // Los dos mapas van al activo; la ficha se abre en el mapa activo
+  if (leafletMap) leafletMap.flyTo([a.lat, a.lng], 11, { duration: 1.2 });
+  if (cesiumViewer) cesiumViewer.camera.flyTo({ destination: Cesium.Cartesian3.fromDegrees(a.lng, a.lat, 60000.0), duration: 1.5 });
+  if (!a.enabled) return;
+  if (currentMode === '2d' && a.marker2D) setTimeout(() => a.marker2D.openPopup(), 1300);
+  else if (currentMode === '3d') mostrarCesiumPopupActivo(a);
 }
 
 function deleteLocation(event, id) {
@@ -1433,7 +1594,7 @@ function setupCesiumHandlers() {
 
   let pending = false;
   handler.setInputAction(movement => {
-    if (pending || currentMode !== '3d') return;
+    if (pending) return;
     pending = true;
     requestAnimationFrame(() => {
       pending = false;
@@ -1465,7 +1626,7 @@ function mostrarCesiumPopupEn(position, html, assetId) {
 function actualizarPosicionPopUpCesium() {
   const container = document.getElementById('cesium-popup-container');
   if (!container) return;
-  if (!cesiumPopupPosition || container.classList.contains('hidden') || currentMode !== '3d') {
+  if (!cesiumViewer || !cesiumPopupPosition || container.classList.contains('hidden') || mapaMaximizado() === '2d') {
     container.style.display = 'none';
     return;
   }
@@ -1474,9 +1635,15 @@ function actualizarPosicionPopUpCesium() {
     container.style.display = 'none';
     return;
   }
+  // El globo ya no ocupa toda la pantalla: se suma la posición del lienzo
+  const rect = cesiumViewer.canvas.getBoundingClientRect();
+  if (win.x < 0 || win.y < 0 || win.x > rect.width || win.y > rect.height) {
+    container.style.display = 'none';
+    return;
+  }
   container.style.display = 'block';
-  container.style.left = `${win.x}px`;
-  container.style.top = `${win.y - 18}px`;
+  container.style.left = `${rect.left + win.x}px`;
+  container.style.top = `${rect.top + win.y - 18}px`;
 }
 
 function cerrarCesiumPopup() {
@@ -1593,33 +1760,74 @@ function renderPortfolio() {
 }
 
 /** Barras agrupadas A/B con eje en cero (soporta valores negativos) */
+// El gráfico se dibuja al tamaño real de su caja (sin estirarse) y se vuelve a
+// dibujar cuando la caja cambia de tamaño (divisor, plegar, ventana).
+let miniChartLast = null;
+let miniChartObserver = null;
+
 function renderMiniChart(data, sc) {
   const el = document.getElementById('chart-asset-productivity');
   if (!el) return;
-  const W = 260, H = 100, padT = 12, padB = 14;
+  miniChartLast = { data, sc };
+  if (!miniChartObserver && window.ResizeObserver) {
+    let raf = 0, lastW = 0, lastH = 0;
+    miniChartObserver = new ResizeObserver(entries => {
+      const r = entries[0].contentRect;
+      if (Math.round(r.width) === lastW && Math.round(r.height) === lastH) return;
+      lastW = Math.round(r.width); lastH = Math.round(r.height);
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => miniChartLast && dibujarMiniChart(miniChartLast.data, miniChartLast.sc));
+    });
+    miniChartObserver.observe(el);
+  }
+  dibujarMiniChart(data, sc);
+}
+
+function dibujarMiniChart(data, sc) {
+  const el = document.getElementById('chart-asset-productivity');
+  if (!el || !data?.length) return;
+  const cs = getComputedStyle(el);
+  const W = Math.max(160, Math.floor(el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)));
+  const H = Math.max(80, Math.floor(el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)));
+  const light = isLightTheme();
+  const cText = light ? '#475569' : '#94a3b8', cGrid = light ? '#e2e8f0' : '#1e293b', cAxis = light ? '#cbd5e1' : '#334155';
+  const FS = 10;                       // tamaño de letra fijo en píxeles
+  const n = data.length;
+  // Si los nombres no caben en horizontal, se inclinan y se deja más espacio abajo
+  const tilt = (W - 40) / n < 44;
+  const padT = 20, padB = tilt ? 38 : 16, padL = 34, padR = 6;
   const vals = data.flatMap(a => [a.vA, a.vB]).filter(v => v != null);
   const vmax = Math.max(0, ...vals), vmin = Math.min(0, ...vals);
   const span = vmax - vmin || 1;
-  const y = v => padT + (vmax - v) / span * (H - padT - padB);
-  const n = data.length;
-  const slot = W / n;
-  const bw = Math.max(2, Math.min(12, slot * 0.35));
+  const plotH = H - padT - padB, plotW = W - padL - padR;
+  const y = v => padT + (vmax - v) / span * plotH;
+  const slot = plotW / n;
+  const bw = Math.max(3, Math.min(18, slot * 0.32));
+  // Etiqueta del activo: el nombre completo si cabe, si no se recorta
+  const maxChars = tilt ? 6 : Math.max(3, Math.floor(slot / (FS * 0.58)));
+  const label = name => name.length <= maxChars ? name : name.substring(0, Math.max(3, maxChars - 1)) + '…';
+
+  // Tres líneas guía con su valor (0, mitad y máximo)
+  const ticks = [vmin, vmin + span / 2, vmax].filter((v, i, arr) => arr.indexOf(v) === i);
+  const grid = ticks.map(v => `
+      <line x1="${padL}" x2="${W - padR}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${v === 0 ? cAxis : cGrid}" stroke-width="1" ${v === 0 ? '' : 'stroke-dasharray="3 3"'}/>
+      <text x="${padL - 4}" y="${(y(v) + 3.5).toFixed(1)}" font-size="${FS - 1}" fill="${cText}" text-anchor="end" font-family="ui-monospace, monospace">${escapeHtml(fmtNum(v))}</text>`).join('');
 
   const bars = data.map((a, i) => {
-    const cx = slot * i + slot / 2;
-    const bar = (v, x, color, label) => v == null ? '' :
-      `<rect x="${x}" y="${Math.min(y(v), y(0))}" width="${bw}" height="${Math.max(1, Math.abs(y(v) - y(0)))}" fill="${color}" rx="1"><title>${escapeHtml(a.name)} · ${label}: ${fmtNum(v)}</title></rect>`;
-    return `${bar(a.vA, cx - bw - 0.5, '#F4A261', sc.A.short)}${bar(a.vB, cx + 0.5, '#E63946', sc.B.short)}
-      <text x="${cx}" y="${H - 3}" font-size="7" fill="${isLightTheme() ? '#475569' : '#94a3b8'}" text-anchor="middle">${escapeHtml(a.name.substring(0, 4))}</text>`;
+    const cx = padL + slot * i + slot / 2;
+    const bar = (v, x, color, lab) => v == null ? '' :
+      `<rect x="${x.toFixed(1)}" y="${Math.min(y(v), y(0)).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, Math.abs(y(v) - y(0))).toFixed(1)}" fill="${color}" rx="2"><title>${escapeHtml(a.name)} · ${escapeHtml(lab)}: ${fmtNum(v)}</title></rect>`;
+    return `${bar(a.vA, cx - bw - 1, '#F4A261', sc.A.short)}${bar(a.vB, cx + 1, '#E63946', sc.B.short)}
+      <text x="${cx.toFixed(1)}" y="${tilt ? y(0) + 11 : H - 3}" font-size="${FS}" fill="${cText}" text-anchor="${tilt ? 'end' : 'middle'}"${tilt ? ` transform="rotate(-35 ${cx.toFixed(1)} ${(y(0) + 11).toFixed(1)})"` : ''}><title>${escapeHtml(a.name)}</title>${escapeHtml(label(a.name))}</text>`;
   }).join('');
 
   el.innerHTML = `
-    <svg viewBox="0 0 ${W} ${H}" class="w-full h-full" preserveAspectRatio="none">
-      <line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="${isLightTheme() ? '#cbd5e1' : '#334155'}" stroke-width="0.6"/>
+    <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block">
+      ${grid}
       ${bars}
-      <g font-size="7" fill="${isLightTheme() ? '#334155' : '#cbd5e1'}">
-        <rect x="4" y="2" width="6" height="6" fill="#F4A261"/><text x="12" y="7.5">${escapeHtml(sc.A.short)}</text>
-        <rect x="44" y="2" width="6" height="6" fill="#E63946"/><text x="52" y="7.5">${escapeHtml(sc.B.short)}</text>
+      <g font-size="${FS}" fill="${light ? '#334155' : '#cbd5e1'}">
+        <rect x="${padL}" y="4" width="9" height="9" rx="2" fill="#F4A261"/><text x="${padL + 13}" y="12">${escapeHtml(sc.A.short)}</text>
+        <rect x="${padL + 70}" y="4" width="9" height="9" rx="2" fill="#E63946"/><text x="${padL + 83}" y="12">${escapeHtml(sc.B.short)}</text>
       </g>
     </svg>`;
 }
@@ -1692,8 +1900,7 @@ function zoomToAllAssets() {
   if (!pts.length) return;
   const lats = pts.map(p => p.lat), lngs = pts.map(p => p.lng);
   const s = Math.min(...lats) - 0.5, n = Math.max(...lats) + 0.5, w = Math.min(...lngs) - 0.5, e = Math.max(...lngs) + 0.5;
-  if (currentMode === '2d' && leafletMap) leafletMap.flyToBounds([[s, w], [n, e]], { duration: 1 });
-  else if (cesiumViewer) cesiumViewer.camera.flyTo({ destination: Cesium.Rectangle.fromDegrees(w, s, e, n), duration: 1.2 });
+  volarARectangulo(s, w, n, e);
 }
 
 // =========================================================================
