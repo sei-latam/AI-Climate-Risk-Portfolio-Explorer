@@ -361,7 +361,7 @@ function toggleMapMaximize(mode) {
 }
 
 // --- Panel de datos espaciales del mapa (pestañas) ---
-let activeMapTab = 'assets';
+let activeMapTab = 'tools'; // pestaña abierta por defecto: Herramientas de análisis
 
 function pintarPestanasMapa() {
   const open = !document.getElementById('map-tools-body')?.classList.contains('hidden');
@@ -408,10 +408,10 @@ function toggleLayoutCard(which) {
 }
 
 // --- Ancho ajustable de las dos cards (divisor) ---
-const SPLIT_DEFAULT = 50;      // % de la card de análisis
+const SPLIT_DEFAULT = 40;      // % de la card de análisis (mapas: 60 %)
 const SPLIT_MIN_ANALYSIS = 380; // px
 const SPLIT_MIN_MAPS = 360;     // px
-const SPLIT_KEY = 'ace-layout-split';
+const SPLIT_KEY = 'ace-layout-split-v2'; // v2: el ancho por defecto pasó a 40 / 60
 
 function aplicarDivision(pct, guardar = false) {
   const layout = document.getElementById('app-layout');
@@ -460,7 +460,7 @@ function initDivisor() {
   };
   splitter.addEventListener('pointerup', soltar);
   splitter.addEventListener('pointercancel', soltar);
-  // Doble clic: volver a 50 / 50
+  // Doble clic: volver a 40 / 60
   splitter.addEventListener('dblclick', () => { aplicarDivision(SPLIT_DEFAULT, true); refrescarTamanoMapas(); });
   // Teclado: flechas mueven 2 %
   splitter.addEventListener('keydown', e => {
@@ -472,7 +472,7 @@ function initDivisor() {
   // Al cambiar el tamaño de la ventana, respetar los mínimos
   window.addEventListener('resize', () => aplicarDivision(divisionActual()));
 }
-document.addEventListener('DOMContentLoaded', initDivisor);
+document.addEventListener('DOMContentLoaded', () => { initDivisor(); pintarPestanasMapa(); });
 
 function mapaMaximizado() {
   return document.querySelector('.map-pane-max')?.id?.replace('pane-', '') || null;

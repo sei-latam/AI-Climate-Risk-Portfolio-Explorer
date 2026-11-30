@@ -143,9 +143,9 @@ html[data-theme="light"] pre[class*="text-emerald-300"] { color: #065f46 !import
 
 
 /* =====================================================================
-   DISEÑO EN DOS CARDS AJUSTABLES (50 / 50 por defecto) — análisis a la izquierda, mapas 3D y 2D a la derecha
+   DISEÑO EN DOS CARDS AJUSTABLES (40 / 60 por defecto) — análisis a la izquierda, mapas 3D y 2D a la derecha
    ===================================================================== */
-#analysis-col { flex: 0 0 calc(var(--analysis-w, 50%) - 6px); }
+#analysis-col { flex: 0 0 calc(var(--analysis-w, 40%) - 6px); }
 #maps-col { flex: 1 1 0; }
 
 /* Mapa activo: es el que mueven la barra de herramientas y los botones 2D / 3D */
@@ -153,8 +153,8 @@ html[data-theme="light"] pre[class*="text-emerald-300"] { color: #065f46 !import
 .map-pane.map-active { border-color: rgba(59,130,246,.85) !important; box-shadow: 0 0 0 1px rgba(59,130,246,.55), 0 20px 25px -5px rgba(0,0,0,.45); }
 
 /* Maximizar: el mapa cubre toda el área de trabajo (debajo del encabezado y encima del pie) */
-.map-pane.map-pane-max { position: fixed !important; top: 84px; left: 16px; right: 16px; bottom: 52px; z-index: 60; }
-#maps-col:has(.map-pane-max) #map-controls { position: fixed; top: 92px; right: 64px; width: min(720px, calc(100vw - 120px)); }
+.map-pane.map-pane-max { position: fixed !important; top: 68px; left: 16px; right: 16px; bottom: 52px; z-index: 60; }
+#maps-col:has(.map-pane-max) #map-controls { position: fixed; top: 76px; right: 64px; width: min(720px, calc(100vw - 120px)); }
 
 /* Leyenda de la grilla dentro del mapa 2D */
 #climate-legend { position: absolute; left: 8px; bottom: 8px; z-index: 500; width: 13rem; }
