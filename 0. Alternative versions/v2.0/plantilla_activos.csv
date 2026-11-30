@@ -1,0 +1,8 @@
+"activo","lat","lon","tipologia","valor_reposicion","ingresos_anuales","anio_inicio","pisos","sotano","altura_primer_piso_m","medidas_proteccion","dias_parada_estimados"
+"Planta Cartagena",10.336597,-75.504036,"planta_procesamiento",900000,400000,,,,,,
+"Planta Cairo",5.865301,-75.533499,"planta_procesamiento",700000,300000,,,,,,
+"Planta Nare",6.218793,-74.572677,"planta_procesamiento",1200000,550000,,,,,,
+"Planta Rioclaro",5.867073,-74.851288,"planta_procesamiento",1000000,450000,,,,,,
+"Planta Sogamoso",5.762965,-72.888826,"planta_procesamiento",650000,280000,,,,,,
+"Planta Tolu",9.47125,-75.466215,"planta_procesamiento",450000,200000,,,,,,
+"Planta Yumbo",3.562625,-76.488304,"planta_procesamiento",800000,350000,,,,,,

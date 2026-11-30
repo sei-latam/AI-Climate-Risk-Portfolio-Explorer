@@ -1,0 +1,29 @@
+"anio","canal","activo","perdida"
+2010,"inundacion","Planta Nare",9000
+2010,"inundacion","Planta Sogamoso",6000
+2010,"inundacion","",5000
+2011,"inundacion","Planta Nare",14000
+2011,"inundacion","Planta Sogamoso",7000
+2011,"inundacion","Planta Yumbo",2500
+2011,"inundacion","",4500
+2012,"inundacion","",3000
+2014,"sequia","",2000
+2015,"sequia","",9000
+2015,"calor","",1500
+2016,"sequia","",15000
+2016,"calor","",2500
+2017,"inundacion","Planta Yumbo",4000
+2019,"sequia","",3500
+2019,"calor","",800
+2020,"inundacion","Planta Tolu",3000
+2020,"inundacion","",2500
+2020,"sequia","",1500
+2021,"inundacion","",4500
+2022,"inundacion","Planta Nare",7000
+2022,"inundacion","",5000
+2022,"","",1800
+2023,"calor","",1800
+2024,"sequia","",4000
+2024,"calor","",2400
+2024,"inundacion","",3000
+2025,"","",2000
