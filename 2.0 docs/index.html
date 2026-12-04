@@ -20,13 +20,19 @@
 
   <!-- HEADER / TOPBAR -->
   <header class="absolute top-3 left-4 right-4 h-12 bg-[#0f172a]/60 backdrop-blur-md flex items-center justify-between px-5 z-50 rounded-xl shadow-2xl">
-      <div class="flex items-center gap-3 w-1/3">
+      <div class="flex items-center gap-3 shrink-0">
           <img src="logo-inst1.png" alt="AI Climate Risk Portfolio Explorer" class="h-6 w-auto">
           <span class="text-white font-bold text-sm">AI Climate Risk Portfolio Explorer</span>    
       </div>
-      <!-- Centro del encabezado libre para la siguiente fase -->
-      <div class="flex items-center justify-center w-1/3"></div>
-      <div class="flex items-center justify-end gap-3 w-1/3">
+      <!-- PESTAÑAS DE LA PLATAFORMA -->
+      <nav id="app-tabs" class="flex-1 min-w-0 flex items-center justify-center gap-1 px-4">
+        <button type="button" data-tab="portfolio" onclick="showPage('portfolio')" title="Portfolio" class="app-tab"><i class="fa-solid fa-briefcase"></i><span>Portfolio</span></button>
+        <button type="button" data-tab="climate-var" onclick="showPage('climate-var')" title="Climate VaR" class="app-tab"><i class="fa-solid fa-calculator"></i><span>Climate VaR</span></button>
+        <button type="button" data-tab="results" onclick="showPage('results')" title="Results" class="app-tab"><i class="fa-solid fa-chart-column"></i><span>Results</span></button>
+        <button type="button" data-tab="ai" onclick="showPage('ai')" title="AI & Reports" class="app-tab"><i class="fa-solid fa-robot"></i><span>AI & Reports</span></button>
+        <button type="button" data-tab="guide" onclick="showPage('guide')" title="User guide" class="app-tab"><i class="fa-solid fa-book-open"></i><span>User guide</span></button>
+      </nav>
+      <div class="flex items-center justify-end gap-3 shrink-0">
             <div class="hidden lg:flex items-center border-l border-r border-slate-800 px-2">
                 <!-- Sin sesión: inicio de sesión para usuarios registrados (hoy: Cloudflare Access, solo @sei.org) -->
                 <a id="admin-login-btn" href="/admin/?login=1" title="Sign in for registered users (currently SEI staff only)" class="px-3 py-1.5 rounded-lg text-[12px] font-bold text-white hover:bg-[#0f172a]/50 transition-all no-underline flex items-center gap-1.5">
@@ -47,9 +53,9 @@
   </header>
 
 <!-- =====================================================================
-     DISEÑO PRINCIPAL: 60% análisis (paneles + agentes IA) | 40% mapas (3D arriba, 2D abajo)
+     PÁGINA 1 · PORTAFOLIO: análisis e información | mapas (3D arriba, 2D abajo)
      ===================================================================== -->
-<div id="app-layout" class="fixed z-10 left-4 right-4 top-[68px] bottom-[52px] flex">
+<div id="app-layout" data-page="portfolio" class="app-page fixed z-10 left-4 right-4 top-[68px] bottom-[52px] flex">
 
   <!-- ANÁLISIS (ancho ajustable; 50% por defecto) -->
   <div id="analysis-col" class="layout-card relative flex flex-col gap-2 min-w-0 min-h-0 p-2 rounded-2xl border border-slate-800/90 bg-[#0f172a]/40 shadow-2xl">
@@ -367,69 +373,6 @@
 
     </div>
 
-<!-- PANEL AI AGENT / LLM ANALYSIS (debajo de los dos paneles) -->
-<!-- PANEL AI CHAT INFERIOR - OCULTO POR DEFECTO -->
-<div id="ai-chat-panel" class="relative z-30 w-full shrink-0 bg-[#0f172a]/80 backdrop-blur-md border border-slate-800/90 rounded-2xl shadow-2xl flex flex-col overflow-hidden transition-all duration-300">
-    
-  <div class="p-3 bg-gradient-to-r from-slate-800 via-slate-950 to-slate-800 border-b border-slate-800/80 flex items-center justify-between shrink-0 relative overflow-hidden">
-    <div class="absolute -left-4 -top-4 w-16 h-16 bg-blue-500/10 rounded-full blur-xl pointer-events-none"></div>
-    <div class="flex items-center gap-2.5 z-10">
-      <div class="relative flex items-center justify-center w-6 h-6 rounded-lg bg-blue-500/10 border border-blue-500/30 text-blue-400 shadow-[0_0_12px_rgba(59,130,246,0.3)]">
-        <i class="fa-solid fa-brain text-xs animate-pulse"></i>
-      </div>
-      <div class="flex flex-col">
-        <div class="flex items-center gap-1.5">
-          <span class="text-xs font-bold text-white tracking-wide">AI Agent/LLM Analysis</span>
-        </div>
-      </div>
-    </div>
-    <div class="flex items-center gap-2 z-10">
-      <button onclick="toggleChatBody()" class="w-6 h-6 rounded-lg bg-slate-900/60 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-white transition-all flex items-center justify-center focus:outline-none group">
-        <i id="chat-toggle-icon" class="fa-solid fa-chevron-up text-[10px] transition-transform duration-300 group-hover:text-blue-400 rotate-180"></i>
-      </button>
-    </div>
-  </div>
-
-    <div id="chat-content-collapsible" class="flex flex-col transition-all duration-300 overflow-hidden">
-      <div class="px-4 py-2 bg-slate-950/60 border-b border-slate-800/80">
-        <div class="grid grid-cols-4 gap-1.5">
-          <button id="step-btn-1" onclick="selectStep(1)" class="p-1.5 rounded-lg border bg-blue-500/20 border-blue-500/60 text-blue-300 flex items-center justify-center gap-1.5 cursor-pointer">
-            <span id="step-icon-1"><i class="fa-solid fa-brain text-[10px] animate-pulse"></i></span>
-            <span class="text-[9px] font-bold">1. Selection</span>
-          </button>
-          <button id="step-btn-2" onclick="selectStep(2)" disabled class="p-1.5 rounded-lg border bg-slate-900/50 border-slate-800 text-slate-600 flex items-center justify-center gap-1.5 opacity-50 cursor-not-allowed">
-            <span id="step-icon-2"><i class="fa-solid fa-lock text-[10px]"></i></span>
-            <span class="text-[9px] font-bold">2. Risk assessment</span>
-          </button>
-          <button id="step-btn-3" onclick="selectStep(3)" disabled class="p-1.5 rounded-lg border bg-slate-900/50 border-slate-800 text-slate-600 flex items-center justify-center gap-1.5 opacity-50 cursor-not-allowed">
-            <span id="step-icon-3"><i class="fa-solid fa-lock text-[10px]"></i></span>
-            <span class="text-[9px] font-bold">3. Response &amp; report</span>
-          </button>
-          <button id="step-btn-4" onclick="selectStep(4)" disabled class="p-1.5 rounded-lg border bg-slate-900/50 border-slate-800 text-slate-600 flex items-center justify-center gap-1.5 opacity-50 cursor-not-allowed">
-            <span id="step-icon-4"><i class="fa-solid fa-lock text-[10px]"></i></span>
-            <span class="text-[9px] font-bold">4. Delivery &amp; feedback</span>
-          </button>
-        </div>
-      </div>
-
-      <div id="chat-conversation-body" data-no-i18n class="p-3.5 space-y-3.5 max-h-72 overflow-y-auto custom-scrollbar bg-slate-950/60 text-xs">
-      </div>
-
-      <div class="p-2.5 bg-slate-900/90 border-t border-slate-800/80">
-        <div class="relative flex items-center">
-          <input type="text" id="user-chat-input" 
-            onkeypress="if(event.key === 'Enter') executeCurrentStep()" 
-            placeholder="Ask about the climate risk of your portfolio..." 
-            class="w-full bg-slate-950/80 border border-slate-800 rounded-xl py-2 px-3.5 pr-24 text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-green-500/50 transition-all shadow-inner">
-          
-          <button id="send-chat-btn" onclick="executeCurrentStep()" class="absolute right-1.5 bg-green-600 hover:bg-green-500 text-white px-3 py-1 rounded-lg text-[10px] font-bold transition-all shadow-md flex items-center gap-1.5">
-            <span>Send</span>
-            <i class="fa-solid fa-paper-plane text-[9px]"></i>
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
 
     </div>
   </div>
@@ -595,6 +538,109 @@
     </div>
   </div>
 </div>
+
+
+<!-- PÁGINA · CALCULATE CLIMATE VAR (en construcción) -->
+<section id="page-climate-var" data-page="climate-var" class="app-page hidden fixed z-10 left-4 right-4 top-[68px] bottom-[52px]">
+  <div class="h-full rounded-2xl border border-slate-800/90 bg-[#0f172a]/40 shadow-2xl p-5 flex flex-col">
+    <div class="flex items-center gap-2 text-[15px] font-bold text-slate-200"><i class="fa-solid fa-calculator text-[14px] text-blue-400"></i><span>Calculate Climate VaR</span></div>
+    <p class="mt-1 text-[12px] text-slate-400">Upload the loss history, choose scenarios and horizon, and run the Climate VaR calculation (flood, heat and drought).</p>
+    <div class="flex-1 flex flex-col items-center justify-center gap-2 text-slate-500">
+      <i class="fa-solid fa-person-digging text-3xl"></i>
+      <span class="text-sm font-semibold">Under construction</span>
+      <span class="text-[11px]">This page will be completed in the next steps.</span>
+    </div>
+  </div>
+</section>
+<!-- PÁGINA · RESULTS (en construcción) -->
+<section id="page-results" data-page="results" class="app-page hidden fixed z-10 left-4 right-4 top-[68px] bottom-[52px]">
+  <div class="h-full rounded-2xl border border-slate-800/90 bg-[#0f172a]/40 shadow-2xl p-5 flex flex-col">
+    <div class="flex items-center gap-2 text-[15px] font-bold text-slate-200"><i class="fa-solid fa-chart-column text-[14px] text-blue-400"></i><span>Results</span></div>
+    <p class="mt-1 text-[12px] text-slate-400">Climate VaR, losses by year, hazard and asset, exceedance curves and the assumptions sheet.</p>
+    <div class="flex-1 flex flex-col items-center justify-center gap-2 text-slate-500">
+      <i class="fa-solid fa-person-digging text-3xl"></i>
+      <span class="text-sm font-semibold">Under construction</span>
+      <span class="text-[11px]">This page will be completed in the next steps.</span>
+    </div>
+  </div>
+</section>
+
+<!-- PÁGINA · IA Y REPORTES: el panel de agentes vive aquí -->
+<section id="page-ai" data-page="ai" class="app-page hidden fixed z-10 left-4 right-4 top-[68px] bottom-[52px] flex flex-col">
+<div id="ai-chat-panel" class="relative z-30 w-full shrink-0 bg-[#0f172a]/80 backdrop-blur-md border border-slate-800/90 rounded-2xl shadow-2xl flex flex-col overflow-hidden transition-all duration-300">
+    
+  <div class="p-3 bg-gradient-to-r from-slate-800 via-slate-950 to-slate-800 border-b border-slate-800/80 flex items-center justify-between shrink-0 relative overflow-hidden">
+    <div class="absolute -left-4 -top-4 w-16 h-16 bg-blue-500/10 rounded-full blur-xl pointer-events-none"></div>
+    <div class="flex items-center gap-2.5 z-10">
+      <div class="relative flex items-center justify-center w-6 h-6 rounded-lg bg-blue-500/10 border border-blue-500/30 text-blue-400 shadow-[0_0_12px_rgba(59,130,246,0.3)]">
+        <i class="fa-solid fa-brain text-xs animate-pulse"></i>
+      </div>
+      <div class="flex flex-col">
+        <div class="flex items-center gap-1.5">
+          <span class="text-xs font-bold text-white tracking-wide">AI Agent/LLM Analysis</span>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 z-10">
+      <button onclick="toggleChatBody()" class="w-6 h-6 rounded-lg bg-slate-900/60 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-white transition-all flex items-center justify-center focus:outline-none group">
+        <i id="chat-toggle-icon" class="fa-solid fa-chevron-up text-[10px] transition-transform duration-300 group-hover:text-blue-400 rotate-180"></i>
+      </button>
+    </div>
+  </div>
+
+    <div id="chat-content-collapsible" class="flex flex-col transition-all duration-300 overflow-hidden">
+      <div class="px-4 py-2 bg-slate-950/60 border-b border-slate-800/80">
+        <div class="grid grid-cols-4 gap-1.5">
+          <button id="step-btn-1" onclick="selectStep(1)" class="p-1.5 rounded-lg border bg-blue-500/20 border-blue-500/60 text-blue-300 flex items-center justify-center gap-1.5 cursor-pointer">
+            <span id="step-icon-1"><i class="fa-solid fa-brain text-[10px] animate-pulse"></i></span>
+            <span class="text-[9px] font-bold">1. Selection</span>
+          </button>
+          <button id="step-btn-2" onclick="selectStep(2)" disabled class="p-1.5 rounded-lg border bg-slate-900/50 border-slate-800 text-slate-600 flex items-center justify-center gap-1.5 opacity-50 cursor-not-allowed">
+            <span id="step-icon-2"><i class="fa-solid fa-lock text-[10px]"></i></span>
+            <span class="text-[9px] font-bold">2. Risk assessment</span>
+          </button>
+          <button id="step-btn-3" onclick="selectStep(3)" disabled class="p-1.5 rounded-lg border bg-slate-900/50 border-slate-800 text-slate-600 flex items-center justify-center gap-1.5 opacity-50 cursor-not-allowed">
+            <span id="step-icon-3"><i class="fa-solid fa-lock text-[10px]"></i></span>
+            <span class="text-[9px] font-bold">3. Response &amp; report</span>
+          </button>
+          <button id="step-btn-4" onclick="selectStep(4)" disabled class="p-1.5 rounded-lg border bg-slate-900/50 border-slate-800 text-slate-600 flex items-center justify-center gap-1.5 opacity-50 cursor-not-allowed">
+            <span id="step-icon-4"><i class="fa-solid fa-lock text-[10px]"></i></span>
+            <span class="text-[9px] font-bold">4. Delivery &amp; feedback</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="chat-conversation-body" data-no-i18n class="p-3.5 space-y-3.5 max-h-72 overflow-y-auto custom-scrollbar bg-slate-950/60 text-xs">
+      </div>
+
+      <div class="p-2.5 bg-slate-900/90 border-t border-slate-800/80">
+        <div class="relative flex items-center">
+          <input type="text" id="user-chat-input" 
+            onkeypress="if(event.key === 'Enter') executeCurrentStep()" 
+            placeholder="Ask about the climate risk of your portfolio..." 
+            class="w-full bg-slate-950/80 border border-slate-800 rounded-xl py-2 px-3.5 pr-24 text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-green-500/50 transition-all shadow-inner">
+          
+          <button id="send-chat-btn" onclick="executeCurrentStep()" class="absolute right-1.5 bg-green-600 hover:bg-green-500 text-white px-3 py-1 rounded-lg text-[10px] font-bold transition-all shadow-md flex items-center gap-1.5">
+            <span>Send</span>
+            <i class="fa-solid fa-paper-plane text-[9px]"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- PÁGINA · USER GUIDE (en construcción) -->
+<section id="page-guide" data-page="guide" class="app-page hidden fixed z-10 left-4 right-4 top-[68px] bottom-[52px]">
+  <div class="h-full rounded-2xl border border-slate-800/90 bg-[#0f172a]/40 shadow-2xl p-5 flex flex-col">
+    <div class="flex items-center gap-2 text-[15px] font-bold text-slate-200"><i class="fa-solid fa-book-open text-[14px] text-blue-400"></i><span>User guide</span></div>
+    <p class="mt-1 text-[12px] text-slate-400">How to use the platform, methodology, data sources and limitations.</p>
+    <div class="flex-1 flex flex-col items-center justify-center gap-2 text-slate-500">
+      <i class="fa-solid fa-person-digging text-3xl"></i>
+      <span class="text-sm font-semibold">Under construction</span>
+      <span class="text-[11px]">This page will be completed in the next steps.</span>
+    </div>
+  </div>
+</section>
 
 
   <!-- FOOTER -->

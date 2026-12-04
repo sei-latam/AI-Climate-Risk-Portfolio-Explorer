@@ -952,6 +952,25 @@ Object.assign(I18N_ONLINE.pt, {
   'Your SEI account has been verified. You now have access to the administration page of the tool.': 'Sua conta do SEI foi verificada. Agora você tem acesso à página de administração da ferramenta.',
   'Stay in the explorer': 'Continuar no visualizador'
 });
+// Pestañas del encabezado y páginas en construcción
+Object.assign(I18N_ONLINE.es, {
+  'Portfolio': 'Portafolio', 'Results': 'Resultados', 'AI & Reports': 'IA y reportes', 'User guide': 'Guía de usuario',
+  'Calculate Climate VaR': 'Calcular Climate VaR',
+  'Upload the loss history, choose scenarios and horizon, and run the Climate VaR calculation (flood, heat and drought).': 'Cargue el historial de pérdidas, elija escenarios y horizonte, y calcule el Climate VaR (inundación, calor y sequía).',
+  'Climate VaR, losses by year, hazard and asset, exceedance curves and the assumptions sheet.': 'Climate VaR, pérdidas por año, amenaza y activo, curvas de excedencia y hoja de supuestos.',
+  'How to use the platform, methodology, data sources and limitations.': 'Cómo usar la plataforma, metodología, fuentes de datos y limitaciones.',
+  'Under construction': 'En construcción',
+  'This page will be completed in the next steps.': 'Esta página se completará en los próximos pasos.'
+});
+Object.assign(I18N_ONLINE.pt, {
+  'Portfolio': 'Portfólio', 'Results': 'Resultados', 'AI & Reports': 'IA e relatórios', 'User guide': 'Guia do usuário',
+  'Calculate Climate VaR': 'Calcular o Climate VaR',
+  'Upload the loss history, choose scenarios and horizon, and run the Climate VaR calculation (flood, heat and drought).': 'Carregue o histórico de perdas, escolha cenários e horizonte e calcule o Climate VaR (inundação, calor e seca).',
+  'Climate VaR, losses by year, hazard and asset, exceedance curves and the assumptions sheet.': 'Climate VaR, perdas por ano, ameaça e ativo, curvas de excedência e planilha de premissas.',
+  'How to use the platform, methodology, data sources and limitations.': 'Como usar a plataforma, metodologia, fontes de dados e limitações.',
+  'Under construction': 'Em construção',
+  'This page will be completed in the next steps.': 'Esta página será concluída nas próximas etapas.'
+});
 // Conexión con el servidor de IA (LLM open source)
 Object.assign(I18N_ONLINE.es, {
   'live': 'en vivo',

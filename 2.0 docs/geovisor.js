@@ -474,6 +474,38 @@ function initDivisor() {
 }
 document.addEventListener('DOMContentLoaded', () => { initDivisor(); pintarPestanasMapa(); });
 
+// --- Páginas de la plataforma (pestañas del encabezado) ---
+// Una sola página web: cambiar de pestaña no recarga nada, así que el portafolio
+// y los mapas se conservan. La pestaña activa queda en la dirección (#results, …).
+const APP_PAGES = ['portfolio', 'climate-var', 'results', 'ai', 'guide'];
+let currentPage = 'portfolio';
+
+function showPage(id, actualizarDireccion = true) {
+  if (!APP_PAGES.includes(id)) id = 'portfolio';
+  currentPage = id;
+  document.querySelectorAll('.app-page').forEach(p => p.classList.toggle('hidden', p.dataset.page !== id));
+  document.querySelectorAll('#app-tabs .app-tab').forEach(b => {
+    const on = b.dataset.tab === id;
+    b.classList.toggle('app-tab-active', on);
+    b.setAttribute('aria-current', on ? 'page' : 'false');
+  });
+  ocultarHoverChip();
+  // El globo 3D solo se dibuja cuando su página está visible (ahorra procesador)
+  if (cesiumViewer) cesiumViewer.useDefaultRenderLoop = id === 'portfolio';
+  if (id === 'portfolio') refrescarTamanoMapas();
+  if (actualizarDireccion) {
+    const hash = id === 'portfolio' ? '' : `#${id}`;
+    if (location.hash !== hash) history.pushState(null, '', hash || (location.pathname + location.search));
+  }
+}
+
+function paginaDesdeDireccion() {
+  const h = location.hash.replace('#', '');
+  return APP_PAGES.includes(h) ? h : 'portfolio';
+}
+window.addEventListener('popstate', () => showPage(paginaDesdeDireccion(), false));
+document.addEventListener('DOMContentLoaded', () => showPage(paginaDesdeDireccion(), false));
+
 function mapaMaximizado() {
   return document.querySelector('.map-pane-max')?.id?.replace('pane-', '') || null;
 }

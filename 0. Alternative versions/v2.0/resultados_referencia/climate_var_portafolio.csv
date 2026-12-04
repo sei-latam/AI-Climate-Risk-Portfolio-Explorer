@@ -1,0 +1,3 @@
+"escenario","anio_base","anio_horizonte","tasa_descuento","valor_total","ClimateVaR","ClimateVaR_pct","ClimateVaR_cola","ClimateVaR_cola_pct"
+"h_cpol",2026,2050,0.05,5700000,673164.72651677,11.8099074827504,1260678.91854107,22.1171740094924
+"o_1p5c",2026,2050,0.05,5700000,634845.080250633,11.1376329868532,1221795.51023204,21.4350089514393
