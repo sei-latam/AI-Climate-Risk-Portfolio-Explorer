@@ -496,6 +496,8 @@ function showPage(id, actualizarDireccion = true) {
   // El globo 3D solo se dibuja cuando su página está visible (ahorra procesador)
   if (cesiumViewer) cesiumViewer.useDefaultRenderLoop = id === 'portfolio';
   if (id === 'portfolio') refrescarTamanoMapas();
+  if (id === 'climate-var' && typeof cvAlMostrar === 'function') cvAlMostrar();
+  if (id === 'results' && typeof renderResultados === 'function') renderResultados();
   if (actualizarDireccion) {
     const hash = id === 'portfolio' ? '' : `#${id}`;
     if (location.hash !== hash) history.pushState(null, '', hash || (location.pathname + location.search));
@@ -2914,6 +2916,8 @@ function refreshDynamicUI() {
   renderizarTarjetasMapasBase();
   renderLegend();
   if (typeof ptPoblarTipologias === 'function') ptPoblarTipologias();
+  if (typeof renderCvForm === 'function') { renderCvForm(); renderCvStatus(); }
+  if (typeof renderResultados === 'function') renderResultados();
   renderActiveLayers();
   renderPortfolio();
   if (lastClimateStatus) setClimateStatus(...lastClimateStatus);
