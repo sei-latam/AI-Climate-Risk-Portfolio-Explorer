@@ -55,7 +55,8 @@
 <!-- =====================================================================
      PÁGINA 1 · PORTAFOLIO: análisis e información | mapas (3D arriba, 2D abajo)
      ===================================================================== -->
-<div id="app-layout" data-page="portfolio" class="app-page fixed z-10 left-4 right-4 top-[68px] bottom-[52px] flex">
+<div id="app-layout" data-page="portfolio" class="app-page fixed z-10 left-4 right-4 top-[68px] bottom-[52px] flex flex-col">
+ <div id="layout-top" class="flex flex-1 min-h-0">
 
   <!-- ANÁLISIS (ancho ajustable; 50% por defecto) -->
   <div id="analysis-col" class="layout-card relative flex flex-col gap-2 min-w-0 min-h-0 p-2 rounded-2xl border border-slate-800/90 bg-[#0f172a]/40 shadow-2xl">
@@ -199,6 +200,22 @@
             <option value="W" selected>W (-)</option>
             <option value="E">E (+)</option>
           </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Datos para el Climate VaR (opcionales aquí; también se completan en la tabla del portafolio) -->
+    <div class="space-y-1.5 pt-1 border-t border-slate-800/80">
+      <label class="block text-[9px] text-slate-400 mb-0.5">Typology</label>
+      <select id="manual-tip" data-no-i18n class="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs text-white focus:outline-none focus:border-blue-500"></select>
+      <div class="grid grid-cols-2 gap-1.5">
+        <div>
+          <label class="block text-[9px] text-slate-400 mb-0.5">Replacement value</label>
+          <input type="number" step="any" min="0" id="manual-valor" placeholder="900000" class="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-blue-500">
+        </div>
+        <div>
+          <label class="block text-[9px] text-slate-400 mb-0.5">Annual revenue</label>
+          <input type="number" step="any" min="0" id="manual-ingresos" placeholder="400000" class="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-blue-500">
         </div>
       </div>
     </div>
@@ -537,6 +554,51 @@
       </section>
     </div>
   </div>
+ </div>
+
+  <!-- DIVISOR HORIZONTAL: arrastrar para cambiar el alto de la tabla; doble clic = alto inicial -->
+  <div id="table-splitter" role="separator" aria-orientation="horizontal" tabindex="0" title="Drag to resize · double-click to reset"
+       class="group shrink-0 h-3 cursor-row-resize flex items-center justify-center focus:outline-none">
+    <span class="table-splitter-grip h-1 w-14 rounded-full bg-slate-700 group-hover:bg-blue-500 group-focus:bg-blue-500 transition-colors"></span>
+  </div>
+
+  <!-- TABLA DEL PORTAFOLIO: atributos de cada activo para el Climate VaR (como la pestaña "Portafolio" de la app de R) -->
+  <div id="portfolio-table-card" class="layout-card relative flex flex-col gap-2 min-w-0 min-h-0 p-2 rounded-2xl border border-slate-800/90 bg-[#0f172a]/40 shadow-2xl">
+    <div class="pt-toolbar shrink-0 flex items-center gap-2 flex-wrap px-1">
+      <span class="flex items-center gap-2 text-[13px] font-bold text-slate-200"><i class="fa-solid fa-table text-[12px] text-blue-400"></i><span>Portfolio table</span></span>
+      <span id="pt-summary" data-no-i18n class="text-[11px] text-slate-400"></span>
+      <span class="flex-1"></span>
+      <label class="pt-field" title="Currency unit of the values (as in the R app)"><span>Currency</span>
+        <input id="pt-currency" type="text" class="pt-ctl w-28" onchange="ptCambiarMoneda(this.value)">
+      </label>
+      <button type="button" onclick="ptCargarEjemplo()" class="pt-btn" title="Load the illustrative example (7 plants)"><i class="fa-solid fa-flask text-[10px]"></i><span>Example</span></button>
+      <span class="pt-group">
+        <select id="pt-new-tip" data-no-i18n class="pt-ctl max-w-[190px]" title="Typology of the new asset"></select>
+        <button type="button" onclick="ptAgregarActivo()" class="pt-btn" title="Add an asset with this typology at the center of the 2D map"><i class="fa-solid fa-plus text-[10px]"></i><span>Add asset</span></button>
+      </span>
+      <button type="button" id="pt-del-btn" onclick="ptBorrarSeleccionados()" class="pt-btn" title="Delete the selected assets"><i class="fa-solid fa-trash-can text-[10px]"></i><span>Delete selected</span></button>
+      <span class="pt-group">
+        <a class="pt-btn" href="https://api.ai-climate-risk-portfolio-explorer.org/v1/cvar/templates/assets" download title="Download the assets template (CSV)"><i class="fa-solid fa-download text-[10px]"></i><span>Assets template</span></a>
+        <a class="pt-btn" href="https://api.ai-climate-risk-portfolio-explorer.org/v1/cvar/templates/history" download title="Download the loss history template (CSV)"><i class="fa-solid fa-download text-[10px]"></i><span>History template</span></a>
+      </span>
+      <span class="pt-group">
+        <label class="pt-btn cursor-pointer" title="Upload the loss history (CSV, optional): used to calibrate the model"><i class="fa-solid fa-clock-rotate-left text-[10px]"></i><span>Loss history</span>
+          <input type="file" accept=".csv,.txt" class="hidden" onchange="ptCargarHistorial(event)">
+        </label>
+        <span id="pt-history-status" data-no-i18n class="text-[10px]"></span>
+      </span>
+      <button type="button" id="pt-toggle-btn" onclick="togglePortfolioTable()" title="Collapse" class="layout-card-btn w-7 h-7 rounded-lg bg-slate-900/60 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-white flex items-center justify-center shrink-0">
+        <i class="fa-solid fa-angles-down text-[11px]"></i>
+      </button>
+    </div>
+    <div class="layout-card-body flex-1 min-h-0 overflow-auto custom-scrollbar rounded-xl border border-slate-800/80 bg-slate-950/40">
+      <table id="pt-table" data-no-i18n class="pt-table">
+        <thead id="pt-thead"></thead>
+        <tbody id="pt-tbody"></tbody>
+      </table>
+    </div>
+    <p class="layout-card-body shrink-0 text-[10px] text-slate-500 px-1"><span class="text-rose-400">*</span> Required for Climate VaR · Double-click a cell to edit it · Click a row to see the asset on the maps · The example values are ILLUSTRATIVE.</p>
+  </div>
 </div>
 
 
@@ -733,6 +795,7 @@
 <script src="https://cesium.com/downloads/cesiumjs/releases/1.108/Build/Cesium/Cesium.js"></script>
 <script src="i18n.js"></script>
 <script src="geovisor.js"></script>
+<script src="portfolio.js"></script>
 
 <!-- Pop-up flotante personalizado para Cesium 3D (Unificado) -->
 <div id="cesium-popup-container" class="hidden absolute z-50 bg-white rounded-xl shadow-2xl border border-slate-300 p-3 text-slate-900 pointer-events-auto transform -translate-x-1/2 -translate-y-full mb-3 min-w-[200px]">

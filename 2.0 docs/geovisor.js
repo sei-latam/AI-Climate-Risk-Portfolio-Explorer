@@ -75,15 +75,16 @@ const SOURCES = {
   }
 };
 
-// Plantas base (coordenadas validadas en el script R)
+// Plantas base: el ejemplo ILUSTRATIVO de la app de R (mismos nombres, coordenadas y valores),
+// así quedan listas para el Climate VaR y coinciden con la plantilla del historial de pérdidas
 const DEFAULT_ASSETS = [
-  { name: 'Cartagena', lat: 10.336597, lng: -75.504035 },
-  { name: 'Cairo',     lat: 5.865301,  lng: -75.533499 },
-  { name: 'Nare',      lat: 6.218793,  lng: -74.572677 },
-  { name: 'Rioclaro',  lat: 5.867073,  lng: -74.851288 },
-  { name: 'Sogamoso',  lat: 5.762965,  lng: -72.888826 },
-  { name: 'Tolú',      lat: 9.471250,  lng: -75.466215 },
-  { name: 'Yumbo',     lat: 3.562625,  lng: -76.488304 }
+  { name: 'Planta Cartagena', lat: 10.336597, lng: -75.504036, valor: 900000,  ingresos: 400000 },
+  { name: 'Planta Cairo',     lat: 5.865301,  lng: -75.533499, valor: 700000,  ingresos: 300000 },
+  { name: 'Planta Nare',      lat: 6.218793,  lng: -74.572677, valor: 1200000, ingresos: 550000 },
+  { name: 'Planta Rioclaro',  lat: 5.867073,  lng: -74.851288, valor: 1000000, ingresos: 450000 },
+  { name: 'Planta Sogamoso',  lat: 5.762965,  lng: -72.888826, valor: 650000,  ingresos: 280000 },
+  { name: 'Planta Tolu',      lat: 9.471250,  lng: -75.466215, valor: 450000,  ingresos: 200000 },
+  { name: 'Planta Yumbo',     lat: 3.562625,  lng: -76.488304, valor: 800000,  ingresos: 350000 }
 ];
 
 // Paletas (de bajo a alto)
@@ -224,7 +225,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   await switchView('3d');
 
-  DEFAULT_ASSETS.forEach(a => agregarPuntoAlSistema(a.name, a.lat, a.lng, 'Argos', { silent: true }));
+  DEFAULT_ASSETS.forEach(a => agregarPuntoAlSistema(a.name, a.lat, a.lng, 'Example', {
+    silent: true, attrs: { ...attrsVacios(), tipologia: 'planta_procesamiento', valor_reposicion: a.valor, ingresos_anuales: a.ingresos }
+  }));
   finalizarCargaMasiva();
   renderAgentIntro();
 
@@ -1363,7 +1366,8 @@ function agregarPuntoAlSistema(name, lat, lng, source = 'Manual', opts = {}) {
     lat: latNum,
     lng: lngNum,
     source,
-    enabled: true
+    enabled: true,
+    attrs: opts.attrs || (typeof attrsVacios === 'function' ? attrsVacios() : {}) // datos para el Climate VaR (tabla del portafolio)
   };
   calcularValoresActivo(asset);
   state.assets.push(asset);
@@ -1498,6 +1502,7 @@ function assetPopupHTML(asset) {
         <p class="m-0"><b>${t('Change')}:</b> <span style="color:${asset.diff != null && isWorse(asset.diff, meta) ? '#dc2626' : '#059669'}">${fmtVal(asset.diff, meta, true)}</span></p>
         <p class="m-0 text-[10px] text-slate-500">${matchTxt}</p>
         <p class="m-0 text-[10px] text-slate-400">Lat/Lon: ${asset.lat.toFixed(5)}, ${asset.lng.toFixed(5)}</p>
+        ${asset.attrs && asset.attrs.tipologia ? `<p class="m-0 text-[10px] text-slate-500"><b>${t('Typology')}:</b> ${escapeHtml(tipNombre(asset.attrs.tipologia))}</p>` : ''}
         <p class="m-0 text-[10px] text-slate-400"><b>${t('Origin')}:</b> ${escapeHtml(t(asset.source))}</p>
       </div>
     </div>`;
@@ -1538,14 +1543,17 @@ function addManualLocation() {
   if (!isFinite(lat) || !isFinite(lng)) { alert(t('Please enter valid coordinates.')); return; }
   if (Math.abs(lat) > 90 || Math.abs(lng) > 180) { alert(t('Coordinates are out of the valid range.')); return; }
 
-  agregarPuntoAlSistema(name, lat, lng, 'Manual');
+  // Datos para el Climate VaR (opcionales aquí; se completan también en la tabla del portafolio)
+  const attrs = attrsDesdeRegistro(k => ({ tipologia: val('manual-tip'), valor_reposicion: val('manual-valor'), ingresos_anuales: val('manual-ingresos') })[k]);
+  agregarPuntoAlSistema(name, lat, lng, 'Manual', { attrs });
 
-  ['manual-name', 'manual-lat', 'manual-lng', 'lat-deg', 'lat-min', 'lat-sec', 'lng-deg', 'lng-min', 'lng-sec']
+  ['manual-name', 'manual-lat', 'manual-lng', 'lat-deg', 'lat-min', 'lat-sec', 'lng-deg', 'lng-min', 'lng-sec', 'manual-tip', 'manual-valor', 'manual-ingresos']
     .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
 }
 
 // --- Lista de capas/activos (panel izquierdo) ---
 function renderActiveLayers() {
+  if (typeof renderPortfolioTable === 'function') renderPortfolioTable(); // la tabla del portafolio sigue a los activos
   const container = document.getElementById('contenedor-capas');
   if (!container) return;
   if (!state.assets.length) {
@@ -1889,17 +1897,20 @@ function parseCSVData(csvText, fileName) {
   const lines = csvText.replace(/\r/g, '').split('\n').filter(l => l.trim());
   if (lines.length < 2) return;
   const sep = lines[0].includes(';') ? ';' : lines[0].includes('\t') ? '\t' : ',';
-  const headers = splitCSVLine(lines[0], sep).map(h => h.toLowerCase());
+  const headers = splitCSVLine(lines[0].replace(/^\ufeff/, ''), sep).map(h => h.toLowerCase().replace(/"/g, '').trim());
   const latIdx = headers.findIndex(h => h.startsWith('lat'));
   const lngIdx = headers.findIndex(h => h.startsWith('lon') || h.startsWith('lng') || h === 'long');
-  const nameIdx = headers.findIndex(h => /name|nombre|asset|activo|planta|punto/.test(h));
+  const exacto = headers.findIndex(h => ['activo', 'name', 'nombre', 'asset'].includes(h));
+  const nameIdx = exacto >= 0 ? exacto : headers.findIndex(h => /name|nombre|asset|activo|planta|punto/.test(h));
   if (latIdx < 0 || lngIdx < 0) { alert(t("No latitude ('lat') and longitude ('lon'/'lng') columns were found.")); return; }
 
   let added = 0;
   lines.slice(1).forEach((line, i) => {
-    const c = splitCSVLine(line, sep);
+    const c = splitCSVLine(line, sep).map(v => v.replace(/^"|"$/g, ''));
     const name = nameIdx >= 0 && c[nameIdx] ? c[nameIdx] : `Imported-${i + 1}`;
-    if (agregarPuntoAlSistema(name, c[latIdx], c[lngIdx], fileName, { silent: true })) added++;
+    // Columnas de la plantilla del Climate VaR (tipologia, valor_reposicion, ...), si vienen
+    const attrs = attrsDesdeRegistro(k => { const j = headers.indexOf(k); return j >= 0 ? c[j] : null; });
+    if (agregarPuntoAlSistema(name, c[latIdx], c[lngIdx], fileName, { silent: true, attrs })) added++;
   });
   finalizarCargaMasiva();
   zoomToAllAssets();
@@ -1918,7 +1929,8 @@ function parseGeoJSONData(geoJson, fileName) {
     pts.forEach(([lng, lat]) => {
       const p = f.properties || {};
       const name = p.name || p.nombre || p.asset || p.activo || `GeoJSON-${i + 1}`;
-      if (agregarPuntoAlSistema(name, lat, lng, fileName, { silent: true })) added++;
+      const attrs = attrsDesdeRegistro(k => p[k]);
+      if (agregarPuntoAlSistema(name, lat, lng, fileName, { silent: true, attrs })) added++;
     });
   });
   finalizarCargaMasiva();
@@ -2901,6 +2913,7 @@ function refreshDynamicUI() {
   renderScenarioButtons();
   renderizarTarjetasMapasBase();
   renderLegend();
+  if (typeof ptPoblarTipologias === 'function') ptPoblarTipologias();
   renderActiveLayers();
   renderPortfolio();
   if (lastClimateStatus) setClimateStatus(...lastClimateStatus);
