@@ -1,16 +1,17 @@
 """
-Corre el Climate VaR en Python con los mismos datos y parámetros de la corrida de referencia en R
-y compara los resultados con la carpeta resultados_referencia/.
+Prueba local del motor Climate VaR: corre el caso de referencia en Python y lo compara con la corrida de R.
 
-Uso (desde esta carpeta):
-    python ejecutar_referencia.py
+Uso (desde la raíz del repo o desde esta carpeta):
+    python "5.0 Backend/5.3 tests/cvar_referencia_local.py"
 
 Lee:
-    ../plantilla_activos.csv                  portafolio de ejemplo (7 plantas)
-    ../cache_cie/                             respuestas de la API CIE guardadas por la app de R
-    ../../../3.0 Data/flood_giri_colombia/    mapas de inundación GIRI (milímetros)
+    5.0 Backend/5.1 app/cvar/                         motor (climate_var.py, rcompat.py)
+    0. Alternative versions/v2.0/plantilla_activos.csv  portafolio de ejemplo (7 plantas)
+    0. Alternative versions/v2.0/cache_cie/             respuestas de la API CIE guardadas por la app de R
+    0. Alternative versions/v2.0/resultados_referencia/ resultados de la app de R
+    3.0 Data/flood_giri_colombia/                       mapas de inundación GIRI (milímetros)
 Escribe:
-    ../resultados_python/                     los mismos CSV que descarga la app de R
+    5.0 Backend/5.3 tests/salida_python/                los mismos CSV que descarga la app de R (no se suben a git)
 """
 import os
 import sys
@@ -20,15 +21,16 @@ import numpy as np
 import pandas as pd
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, AQUI)
+BACKEND = os.path.dirname(AQUI)
+REPO = os.path.dirname(BACKEND)
+sys.path.insert(0, os.path.join(BACKEND, "5.1 app", "cvar"))
 import climate_var as cv  # noqa: E402
 
-V2 = os.path.dirname(AQUI)
-REPO = os.path.dirname(os.path.dirname(V2))
+V2 = os.path.join(REPO, "0. Alternative versions", "v2.0")
 DATOS = os.path.join(REPO, "3.0 Data")
 CACHE = os.path.join(V2, "cache_cie")
 REF = os.path.join(V2, "resultados_referencia")
-SALIDA = os.path.join(V2, "resultados_python")
+SALIDA = os.path.join(AQUI, "salida_python")
 
 
 def main():
@@ -48,10 +50,8 @@ def main():
     cv.exportar_csv(r, SALIDA)
     print(f"Resultados en: {SALIDA}\n")
     comparar(REF, SALIDA)
-
-
 def comparar(ref, nuevo):
-    print("Comparación con la corrida de R (resultados_referencia):")
+    print("Comparación con la corrida de R (0. Alternative versions/v2.0/resultados_referencia):")
     archivos = ["cvar_portafolio.csv", "cvar_por_activo.csv", "climate_var_portafolio.csv", "climate_var_por_activo.csv",
                 "climate_var_horizontes.csv", "climate_var_ano_malo.csv", "cvar_hoja_de_supuestos.csv"]
     peor = 0.0

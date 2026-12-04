@@ -3,7 +3,7 @@
 Así las corridas leen de disco y no esperan a la API (ni chocan con el límite de 100 s de Cloudflare).
 Solo descarga lo que falta; se puede interrumpir y volver a correr.
 
-Uso (en la VM, desde ~/ace-app):
+Uso (en la VM, desde ~/ace-app, donde el instalador lo deja en deploy/):
     venv/bin/python deploy/cvar_calentar_cache.py            # ponderación gdp (la que viene por defecto)
     venv/bin/python deploy/cvar_calentar_cache.py gdp pop area
 """

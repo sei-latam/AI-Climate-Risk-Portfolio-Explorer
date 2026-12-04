@@ -1,0 +1,7 @@
+{"question": "¿Qué ubicación tendrá el mayor riesgo de días secos consecutivos en 2030 y 2050?",
+ "lang": "es", "variable": "consecutive_dry_days", "variable_name": "Días secos consecutivos", "unit": "días",
+ "higher_is_worse": true, "scenario": "RCP 4.5", "warming": [1.4, 1.9], "horizons": ["2030", "2050"],
+ "assets": [{"name": "Tolú", "a": 4.1, "b": 6.8}, {"name": "Cartagena", "a": 3.6, "b": 6.1},
+            {"name": "Sogamoso", "a": 2.2, "b": 3.9}, {"name": "Nare", "a": 1.5, "b": 2.8},
+            {"name": "Rioclaro", "a": 1.3, "b": 2.4}, {"name": "Cairo", "a": 0.9, "b": 1.7},
+            {"name": "Yumbo", "a": 0.6, "b": 1.2}]}

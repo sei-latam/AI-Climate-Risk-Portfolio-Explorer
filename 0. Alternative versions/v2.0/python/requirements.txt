@@ -1,4 +1,0 @@
-numpy>=1.26
-pandas>=2.1
-rasterio>=1.3
-httpx>=0.27   # solo para descargar de la API CIE cuando no hay caché

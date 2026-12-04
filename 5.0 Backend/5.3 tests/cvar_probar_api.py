@@ -1,6 +1,7 @@
 """Prueba la API de Climate VaR ya instalada: corre el caso de referencia por la API y lo compara con R.
 
-Uso (en la VM):  ~/ace-app/venv/bin/python ~/ace-app/deploy/cvar_probar_api.py
+Uso (en la VM):  ~/ace-app/venv/bin/python ~/ace-app/tests/cvar_probar_api.py
+CVAR_V2 = carpeta con plantilla_activos.csv y resultados_referencia/ (la copia de "0. Alternative versions/v2.0").
 """
 import base64
 import io
@@ -15,7 +16,7 @@ import numpy as np
 import pandas as pd
 
 API = os.getenv("ACE_API", "http://127.0.0.1:8000/v1/cvar")
-V2 = os.path.expanduser("~/cvar_test/alt/v2.0")
+V2 = os.path.expanduser(os.getenv("CVAR_V2", "~/cvar_test/alt/v2.0"))
 
 
 def pedir(metodo, ruta, cuerpo=None):
