@@ -1467,7 +1467,7 @@ Object.assign(I18N_ONLINE.es, {
   'Calculate Climate VaR': 'Calcular Climate VaR',
   'Upload the loss history, choose scenarios and horizon, and run the Climate VaR calculation (flood, heat and drought).': 'Cargue el historial de pérdidas, elija escenarios y horizonte, y calcule el Climate VaR (inundación, calor y sequía).',
   'Climate VaR, losses by year, hazard and asset, exceedance curves and the assumptions sheet.': 'Climate VaR, pérdidas por año, amenaza y activo, curvas de excedencia y hoja de supuestos.',
-  'Risk by asset, CIE climate exposure and GIRI flood exposure, for each climate.': 'Riesgo por activo, exposición climática CIE y exposición a inundación GIRI, para cada clima.',
+  '2D and 3D maps of the portfolio, with the Climate VaR views: risk by asset, CIE climate exposure and GIRI flood exposure.': 'Mapas 2D y 3D del portafolio, con las vistas del Climate VaR: riesgo por activo, exposición climática CIE y exposición a inundación GIRI.',
   'How to use the platform, methodology, data sources and limitations.': 'Cómo usar la plataforma, metodología, fuentes de datos y limitaciones.',
   'Under construction': 'En construcción',
   'This page will be completed in the next steps.': 'Esta página se completará en los próximos pasos.'
@@ -1479,7 +1479,7 @@ Object.assign(I18N_ONLINE.pt, {
   'Calculate Climate VaR': 'Calcular o Climate VaR',
   'Upload the loss history, choose scenarios and horizon, and run the Climate VaR calculation (flood, heat and drought).': 'Carregue o histórico de perdas, escolha cenários e horizonte e calcule o Climate VaR (inundação, calor e seca).',
   'Climate VaR, losses by year, hazard and asset, exceedance curves and the assumptions sheet.': 'Climate VaR, perdas por ano, ameaça e ativo, curvas de excedência e planilha de premissas.',
-  'Risk by asset, CIE climate exposure and GIRI flood exposure, for each climate.': 'Risco por ativo, exposição climática CIE e exposição à inundação GIRI, para cada clima.',
+  '2D and 3D maps of the portfolio, with the Climate VaR views: risk by asset, CIE climate exposure and GIRI flood exposure.': 'Mapas 2D e 3D do portfólio, com as vistas do Climate VaR: risco por ativo, exposição climática CIE e exposição à inundação GIRI.',
   'How to use the platform, methodology, data sources and limitations.': 'Como usar a plataforma, metodologia, fontes de dados e limitações.',
   'Under construction': 'Em construção',
   'This page will be completed in the next steps.': 'Esta página será concluída nas próximas etapas.'

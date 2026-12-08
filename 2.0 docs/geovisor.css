@@ -390,23 +390,28 @@ html[data-theme="light"] .gu-table td.gu-ok { background: #d4edda; }
 html[data-theme="light"] .gu-table td.gu-bad { background: #f8d7da; }
 html[data-theme="light"] .gu-table td.gu-ctx { background: #f1f1f1; }
 
-/* ---- Pestaña Mapas (réplica de "Mapas" en R) ---- */
-.mp-controles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 10px; }
-.mp-radio { display: flex; align-items: flex-start; gap: 7px; font-size: 12px; color: #cbd5e1; margin-top: 5px; cursor: pointer; line-height: 1.35; }
-.mp-radio input { margin-top: 2px; accent-color: #3b82f6; }
-.mp-wrap { position: relative; flex: 1 1 auto; min-height: 420px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(30,41,59,.9); }
-#mp-map { position: absolute; inset: 0; background: #0b1220; }
-.mp-msg { position: absolute; z-index: 500; top: 12px; left: 50%; transform: translateX(-50%); background: rgba(15,23,42,.92); color: #e2e8f0; font-size: 12px; padding: 6px 12px; border-radius: 8px; border: 1px solid #334155; }
-.mp-nota { margin-top: 8px; }
+/* ---- Geovisor: mapas 2D y 3D con las vistas de la pestaña "Mapas" de R ---- */
+#page-maps.app-page.hidden { display: block !important; visibility: hidden; pointer-events: none; }   /* los mapas conservan su tamaño */
+#analysis-col { flex: 1 1 0; }
+#analysis-col > .layout-card-head .layout-card-btn { display: none; }
+.mp-controles { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 1px solid rgba(30,41,59,.9); border-radius: 12px; background: rgba(2,6,23,.35); }
+.mp-fila { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; }
+.mp-h { font-size: 11.5px; font-weight: 700; color: #e2e8f0; margin-right: 2px; }
+.mp-radio { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #cbd5e1; cursor: pointer; line-height: 1.3; }
+.mp-radio input { accent-color: #3b82f6; }
+.mp-sel { max-width: 340px; }
+.mp-msg { font-size: 11.5px; color: #93c5fd; }
 .mp-raster { image-rendering: pixelated; image-rendering: crisp-edges; }
 .mp-leg-box { background: rgba(255,255,255,.92); color: #333; padding: 6px 8px; border-radius: 5px; box-shadow: 0 0 15px rgba(0,0,0,.2); font: 11px/1.3 Helvetica, Arial, sans-serif; }
+.mp-leg-3d { position: absolute; right: 10px; bottom: 28px; z-index: 6; }
 .mp-leg-t { font-weight: 700; margin-bottom: 5px; }
 .mp-leg-b { display: flex; gap: 6px; }
 .mp-leg-bar { width: 18px; }
 .mp-leg-l { position: relative; min-width: 34px; }
 .mp-leg-l span { position: absolute; left: 0; transform: translateY(-50%); white-space: nowrap; }
+html[data-theme="light"] .mp-controles { background: #fff; border-color: #e2e8f0; }
+html[data-theme="light"] .mp-h { color: #0f172a; }
 html[data-theme="light"] .mp-radio { color: #334155; }
-html[data-theme="light"] .mp-wrap { border-color: #e2e8f0; }
-@media (max-width: 900px) { .mp-controles { grid-template-columns: 1fr; } }
+html[data-theme="light"] .mp-msg { color: #1d4ed8; }
 .pt-btn.pt-btn-main { border-color: rgba(59,130,246,.55); color: #bfdbfe; background: rgba(37,99,235,.18); }
 html[data-theme="light"] .pt-btn.pt-btn-main { color: #1d4ed8; background: #dbeafe; border-color: #93c5fd; }

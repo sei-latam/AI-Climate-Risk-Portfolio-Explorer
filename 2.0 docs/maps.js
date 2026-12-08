@@ -7,14 +7,14 @@
 const MP = {
   tipo: 'cvar', estado: null, variable: null, diff: false,
   rp: 100, raster: true, radioKm: 25,
-  map: null, base: null, control: null, capas: null, leyenda: null,
+  capas: null, ds: null, leyenda: null,
   cieCache: new Map(), giriCache: new Map(),
   seq: 0, aviso: '', resultado: null
 };
 
 const MP_TXT = {
   en: {
-    calcula: 'Calculate first to see the maps.',
+    calcula: 'Calculate in the Climate VaR tab to see these views on the maps.',
     que: 'What do you want to see', clima: 'Climate',
     t_cvar: "Risk: each asset's contribution to the loss in bad years",
     t_cie: 'Climate exposure (CIE)', t_giri: 'Flood exposure (GIRI)',
@@ -30,11 +30,10 @@ const MP_TXT = {
     sin_comunes: 'No common cells between the states.',
     sin_giri: 'I did not find the GIRI files for that window: only the assets are shown.',
     prof: 'Depth', leg_prof: 'Depth (m)', capa_giri: 'GIRI flood (raster)',
-    osm: 'OpenStreetMap', sat: 'Satellite (Esri)', topo: 'Topographic (Esri)',
     cargando: 'Loading…', sin_servidor: 'Could not reach the server. Check your connection and try again.'
   },
   es: {
-    calcula: 'Calcula primero para ver los mapas.',
+    calcula: 'Calcula primero en la pestaña Climate VaR para ver estas vistas en los mapas.',
     que: 'Qué quieres ver', clima: 'Clima',
     t_cvar: 'Riesgo: aporte de cada activo a la pérdida en años malos',
     t_cie: 'Exposición climática (CIE)', t_giri: 'Exposición a inundación (GIRI)',
@@ -50,11 +49,10 @@ const MP_TXT = {
     sin_comunes: 'Sin celdas comunes entre los estados.',
     sin_giri: 'No encontré los archivos GIRI de esa ventana: solo se muestran los activos.',
     prof: 'Profundidad', leg_prof: 'Profundidad (m)', capa_giri: 'Inundación GIRI (raster)',
-    osm: 'OpenStreetMap', sat: 'Satélite (Esri)', topo: 'Topográfico (Esri)',
     cargando: 'Cargando…', sin_servidor: 'No se pudo conectar con el servidor. Revise su conexión e intente de nuevo.'
   },
   pt: {
-    calcula: 'Calcule primeiro para ver os mapas.',
+    calcula: 'Calcule primeiro na aba Climate VaR para ver estas vistas nos mapas.',
     que: 'O que você quer ver', clima: 'Clima',
     t_cvar: 'Risco: contribuição de cada ativo para a perda nos anos ruins',
     t_cie: 'Exposição climática (CIE)', t_giri: 'Exposição à inundação (GIRI)',
@@ -70,7 +68,6 @@ const MP_TXT = {
     sin_comunes: 'Sem células comuns entre os estados.',
     sin_giri: 'Não encontrei os arquivos GIRI dessa janela: só os ativos são mostrados.',
     prof: 'Profundidade', leg_prof: 'Profundidade (m)', capa_giri: 'Inundação GIRI (raster)',
-    osm: 'OpenStreetMap', sat: 'Satélite (Esri)', topo: 'Topográfico (Esri)',
     cargando: 'Carregando…', sin_servidor: 'Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.'
   }
 };
@@ -185,7 +182,7 @@ async function mpCapasGiri(est, rp, radio, unidad, puntos) {
 }
 
 /** addRasterImage(method = "ngb", opacity = 0.75): la ventana se pinta en un canvas, celda por celda */
-function mpImagenRaster(c, pal) {
+function mpCanvasRaster(c, pal) {
   const cv_ = document.createElement('canvas');
   cv_.width = c.ncol; cv_.height = c.nrow;
   const ctx = cv_.getContext('2d');
@@ -196,22 +193,111 @@ function mpImagenRaster(c, pal) {
     img.data.set([rgb[0], rgb[1], rgb[2], 191], i * 4);
   }
   ctx.putImageData(img, 0, 0);
-  return L.imageOverlay(cv_.toDataURL(), [[c.south, c.west], [c.north, c.east]], { className: 'mp-raster', interactive: false });
+  return cv_;
 }
 
-// --- Pestaña ------------------------------------------------------------------------------
+/** La grilla CIE (celdas de 0.5°) en un canvas, para el globo 3D */
+function mpCanvasGrilla(g, pal) {
+  const lats = g.map(x => x.lat), lons = g.map(x => x.lon);
+  const s = Math.min(...lats) - 0.25, n = Math.max(...lats) + 0.25, w = Math.min(...lons) - 0.25, e = Math.max(...lons) + 0.25;
+  const nc = Math.round((e - w) / 0.5), nr = Math.round((n - s) / 0.5), k = 8;
+  const cv_ = document.createElement('canvas');
+  cv_.width = nc * k; cv_.height = nr * k;
+  const ctx = cv_.getContext('2d');
+  g.forEach(x => {
+    const rgb = pal.rgb(x.valor);
+    if (!rgb) return;
+    ctx.fillStyle = `rgba(${rgb.join(',')},0.7)`;
+    ctx.fillRect(Math.round((x.lon - 0.25 - w) / 0.5) * k, Math.round((n - x.lat - 0.25) / 0.5) * k, k, k);
+  });
+  return { canvas: cv_, s, n, w, e };
+}
+
+// =========================================================================
+// Capas de las vistas del Climate VaR en los dos mapas del geovisor (2D Leaflet y 3D Cesium)
+// =========================================================================
+function mpLimpiar() {
+  if (MP.capas) MP.capas.clearLayers();
+  if (MP.ds) MP.ds.entities.removeAll();
+  if (MP.leyenda) { MP.leyenda.remove(); MP.leyenda = null; }
+  document.getElementById('mp-leg-3d')?.remove();
+}
+
+function mpCapas() {
+  if (!MP.capas && typeof leafletMap !== 'undefined' && leafletMap) MP.capas = L.layerGroup().addTo(leafletMap);
+  if (!MP.ds && typeof cesiumViewer !== 'undefined' && cesiumViewer) {
+    MP.ds = new Cesium.CustomDataSource('climate-var');
+    cesiumViewer.dataSources.add(MP.ds);
+  }
+}
+
+const mpColor3D = (rgb, a = 1) => Cesium.Color.fromBytes(rgb[0], rgb[1], rgb[2], Math.round(a * 255));
+
+/** circleMarker en 2D y punto equivalente en 3D */
+function mpPunto(lat, lon, { radio, borde, ancho, relleno, opacidad, tooltip, popup }) {
+  if (MP.capas) {
+    L.circleMarker([lat, lon], { radius: radio, color: borde, weight: ancho, fillColor: relleno ? `rgb(${relleno.join(',')})` : 'transparent', fillOpacity: opacidad })
+      .bindTooltip(tooltip).bindPopup(popup).addTo(MP.capas);
+  }
+  if (MP.ds) {
+    MP.ds.entities.add({
+      position: Cesium.Cartesian3.fromDegrees(lon, lat),
+      point: {
+        pixelSize: radio * 2, color: mpColor3D(relleno || [255, 255, 255], opacidad),
+        outlineColor: borde === 'black' ? Cesium.Color.BLACK : Cesium.Color.WHITE, outlineWidth: ancho,
+        heightReference: Cesium.HeightReference.CLAMP_TO_GROUND, disableDepthTestDistance: Number.POSITIVE_INFINITY
+      },
+      mpHtml: popup
+    });
+  }
+}
+
+/** Imagen (canvas) sobre el terreno en 3D */
+function mpImagen3D(canvas, s, w, n, e) {
+  if (!MP.ds) return;
+  MP.ds.entities.add({
+    rectangle: { coordinates: Cesium.Rectangle.fromDegrees(w, s, e, n), material: new Cesium.ImageMaterialProperty({ image: canvas, transparent: true }) }
+  });
+}
+
+function mpPonerLeyenda(html) {
+  if (!html) return;
+  if (typeof leafletMap !== 'undefined' && leafletMap) {
+    MP.leyenda = L.control({ position: 'bottomright' });
+    MP.leyenda.onAdd = () => { const div = L.DomUtil.create('div', 'mp-leg-box'); div.innerHTML = html; return div; };
+    MP.leyenda.addTo(leafletMap);
+  }
+  const p3 = document.getElementById('pane-3d');
+  if (p3) {
+    const div = document.createElement('div');
+    div.id = 'mp-leg-3d'; div.className = 'mp-leg-box mp-leg-3d'; div.innerHTML = html;
+    p3.appendChild(div);
+  }
+}
+
+function mpMensaje(txt) {
+  const m = document.getElementById('mp-msg');
+  if (!m) return;
+  m.textContent = txt || '';
+  m.classList.toggle('hidden', !txt);
+}
+
+// --- Controles (pestaña "Mapas" de R) ---------------------------------------------------------
 function renderMapas() {
   const body = document.getElementById('mp-body');
   if (!body) return;
+  const nota = document.getElementById('mp-nota');
   const res = cvState.result;
   if (!res) {
-    mpQuitarMapa();
-    body.innerHTML = `<p class="gu-p">${mpT('calcula')}</p>`;
+    mpLimpiar();
     MP.resultado = null;
+    body.innerHTML = `<p class="cv-help px-1">${mpT('calcula')}</p>`;
+    if (nota) nota.textContent = '';
     return;
   }
   const r = res.results;
-  if (MP.resultado !== res) {   // cálculo nuevo: valores iniciales como en R
+  const nuevo = MP.resultado !== res;
+  if (nuevo) {   // cálculo nuevo: valores iniciales como en R
     MP.resultado = res;
     MP.estado = rsFilas(r.estados)[0]?.estado;
     MP.variable = null;
@@ -220,24 +306,15 @@ function renderMapas() {
   if (!estados.some(e => e.estado === MP.estado)) MP.estado = estados[0]?.estado;
   const radio = (name, opciones, valor) => opciones.map(([v, txt]) =>
     `<label class="mp-radio"><input type="radio" name="${name}" value="${escapeHtml(String(v))}" ${String(v) === String(valor) ? 'checked' : ''}><span>${escapeHtml(txt)}</span></label>`).join('');
-
-  if (!document.getElementById('mp-map')) {
-    mpQuitarMapa();
-    body.innerHTML = `<div class="mp-controles">
-        <div><div class="cv-h mp-h">${mpT('que')}</div><div id="mp-tipo"></div></div>
-        <div><div class="cv-h mp-h">${mpT('clima')}</div><div id="mp-estado"></div></div>
-        <div id="mp-extra"></div>
-      </div>
-      <div class="mp-wrap"><div id="mp-map"></div><div id="mp-msg" class="mp-msg hidden"></div></div>
+  body.innerHTML = `<div class="mp-controles">
+      <div class="mp-fila"><span class="mp-h">${mpT('que')}</span>${radio('mp-tipo', [['cvar', mpT('t_cvar')], ['cie', mpT('t_cie')], ['giri', mpT('t_giri')]], MP.tipo)}</div>
+      <div class="mp-fila"><span class="mp-h">${mpT('clima')}</span>${radio('mp-estado', estados.map(e => [e.estado, rsEstado(e.estado, r)]), MP.estado)}</div>
+      <div class="mp-fila" id="mp-extra"></div>
       <div id="mp-aviso"></div>
-      <p id="mp-nota" class="cv-help mp-nota"></p>`;
-  }
-  document.querySelector('#mp-tipo').parentElement.querySelector('.mp-h').textContent = mpT('que');
-  document.querySelector('#mp-estado').parentElement.querySelector('.mp-h').textContent = mpT('clima');
-  document.getElementById('mp-tipo').innerHTML = radio('mp-tipo', [['cvar', mpT('t_cvar')], ['cie', mpT('t_cie')], ['giri', mpT('t_giri')]], MP.tipo);
-  document.getElementById('mp-estado').innerHTML = radio('mp-estado', estados.map(e => [e.estado, rsEstado(e.estado, r)]), MP.estado);
+      <div id="mp-msg" class="mp-msg hidden"></div>
+    </div>`;
   mpExtra(r);
-  document.getElementById('mp-nota').textContent = mpT('n_' + MP.tipo);
+  if (nota) nota.textContent = mpT('n_' + MP.tipo);
   body.querySelectorAll('input[name="mp-tipo"]').forEach(x => x.onchange = () => { MP.tipo = x.value; renderMapas(); });
   body.querySelectorAll('input[name="mp-estado"]').forEach(x => x.onchange = () => { MP.estado = x.value; mpDibujar(); });
   mpDibujar();
@@ -250,17 +327,17 @@ function mpExtra(r) {
     const presentes = new Set(rsFilas(r.expo).map(f => f.variable));
     const vars = Object.keys(MP_VARS).filter(v => presentes.has(v));
     if (!vars.includes(MP.variable)) MP.variable = vars[0];
-    el.innerHTML = `<label class="cv-field"><span>${mpT('variable')}</span>
-        <select id="mp-var" class="pt-ctl w-full">${vars.map(v => `<option value="${v}" ${v === MP.variable ? 'selected' : ''}>${escapeHtml(mpVar(v))}</option>`).join('')}</select></label>
-      <label class="cv-check mt-2"><input type="checkbox" id="mp-diff" ${MP.diff ? 'checked' : ''}><span>${escapeHtml(mpT('diff', { e: rsEstado(rsFilas(r.estados)[0]?.estado, r) }))}</span></label>`;
+    el.innerHTML = `<span class="mp-h">${mpT('variable')}</span>
+      <select id="mp-var" class="pt-ctl mp-sel">${vars.map(v => `<option value="${v}" ${v === MP.variable ? 'selected' : ''}>${escapeHtml(mpVar(v))}</option>`).join('')}</select>
+      <label class="mp-radio"><input type="checkbox" id="mp-diff" ${MP.diff ? 'checked' : ''}><span>${escapeHtml(mpT('diff', { e: rsEstado(rsFilas(r.estados)[0]?.estado, r) }))}</span></label>`;
     el.querySelector('#mp-var').onchange = e => { MP.variable = e.target.value; mpDibujar(); };
     el.querySelector('#mp-diff').onchange = e => { MP.diff = e.target.checked; mpDibujar(); };
   } else if (MP.tipo === 'giri') {
-    el.innerHTML = `<label class="cv-field"><span>${mpT('rp')}</span>
-        <select id="mp-rp" class="pt-ctl w-full">${MP_RP.map(v => `<option ${v === MP.rp ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
-      <label class="cv-check mt-2"><input type="checkbox" id="mp-raster" ${MP.raster ? 'checked' : ''}><span>${mpT('raster')}</span></label>
-      <label class="cv-field mt-2"><span>${mpT('radio')}</span>
-        <input type="number" id="mp-radio" class="pt-ctl w-full" value="${MP.radioKm}" min="2" max="100" step="5"></label>`;
+    el.innerHTML = `<span class="mp-h">${mpT('rp')}</span>
+      <select id="mp-rp" class="pt-ctl">${MP_RP.map(v => `<option ${v === MP.rp ? 'selected' : ''}>${v}</option>`).join('')}</select>
+      <label class="mp-radio"><input type="checkbox" id="mp-raster" ${MP.raster ? 'checked' : ''}><span>${mpT('raster')}</span></label>
+      <span class="mp-h">${mpT('radio')}</span>
+      <input type="number" id="mp-radio" class="pt-ctl w-20" value="${MP.radioKm}" min="2" max="100" step="5">`;
     el.querySelector('#mp-rp').onchange = e => { MP.rp = +e.target.value; mpDibujar(); };
     el.querySelector('#mp-raster').onchange = e => { MP.raster = e.target.checked; mpDibujar(); };
     el.querySelector('#mp-radio').onchange = e => {
@@ -269,51 +346,29 @@ function mpExtra(r) {
     };
   } else {
     el.innerHTML = '';
+    el.classList.add('hidden');
+    return;
   }
+  el.classList.remove('hidden');
 }
 
-function mpQuitarMapa() {
-  if (MP.map) { MP.map.remove(); MP.map = null; MP.control = null; MP.capas = null; MP.leyenda = null; }
-}
-
-function mpCrearMapa() {
-  if (MP.map) return;
-  MP.map = L.map('mp-map', { preferCanvas: true });
-  MP.base = {
-    osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }),
-    sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles &copy; Esri' }),
-    topo: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles &copy; Esri' })
-  };
-  MP.base.osm.addTo(MP.map);
-  MP.capas = L.layerGroup().addTo(MP.map);
-}
-
-function mpMensaje(txt) {
-  const m = document.getElementById('mp-msg');
-  if (!m) return;
-  m.textContent = txt || '';
-  m.classList.toggle('hidden', !txt);
-}
-
-/** output$mapa: se vuelve a dibujar con cada cambio, como renderLeaflet en R */
+/** output$mapa: se vuelve a dibujar con cada cambio y encuadra los activos, como renderLeaflet en R */
 async function mpDibujar() {
   const res = cvState.result;
-  if (!res || !document.getElementById('mp-map')) return;
-  mpCrearMapa();
+  if (!res) return;
+  mpCapas();
   const r = res.results, est = MP.estado, seq = ++MP.seq;
   const a = mpActivos();
-  MP.capas.clearLayers();
-  if (MP.leyenda) { MP.leyenda.remove(); MP.leyenda = null; }
-  if (MP.control) { MP.control.remove(); MP.control = null; }
-  document.getElementById('mp-aviso').innerHTML = '';
+  mpLimpiar();
+  const aviso = document.getElementById('mp-aviso');
+  if (aviso) aviso.innerHTML = '';
   mpMensaje('');
-  MP.map.invalidateSize();
-  if (a.length) {
+  if (a.length && typeof volarARectangulo === 'function') {
     const lats = a.map(x => x.lat), lons = a.map(x => x.lon);
-    MP.map.fitBounds([[Math.min(...lats) - 1.5, Math.min(...lons) - 1.5], [Math.max(...lats) + 1.5, Math.max(...lons) + 1.5]]);
+    volarARectangulo(Math.min(...lats) - 1.5, Math.min(...lons) - 1.5, Math.max(...lats) + 1.5, Math.max(...lons) + 1.5);
   }
   const coords = new Map(a.map(x => [x.activo, x]));
-  let leyenda = '', overlay = null;
+  let leyenda = '';
   try {
     if (MP.tipo === 'cvar') {
       const d = rsFilas(r.por_activo).filter(f => f.estado === est && coords.has(f.activo));
@@ -322,10 +377,11 @@ async function mpDibujar() {
       const mx = Math.max(...vals);
       d.forEach(f => {
         const c = coords.get(f.activo);
-        L.circleMarker([c.lat, c.lon], { radius: 8 + 22 * f.Cola_aporte / mx, color: 'white', weight: 1.5, fillColor: pal(f.Cola_aporte), fillOpacity: 0.9 })
-          .bindTooltip(escapeHtml(f.activo))
-          .bindPopup(`<b>${escapeHtml(f.activo)}</b><br>${escapeHtml(f.tipologia)}<br>${mpT('eal')}: ${rsFmt(f.EAL)}<br>${mpT('cola')}: ${rsFmt(f.Cola_aporte)}<br>${mpT('inund')}: ${rsFmt(f.EAL_inundacion)} | ${mpT('calor')}: ${rsFmt(f.EAL_calor)}<br>${mpT('sequia')}: ${rsFmt(f.EAL_sequia)}`)
-          .addTo(MP.capas);
+        mpPunto(c.lat, c.lon, {
+          radio: 8 + 22 * f.Cola_aporte / mx, borde: 'white', ancho: 1.5, relleno: pal.rgb(f.Cola_aporte), opacidad: 0.9,
+          tooltip: escapeHtml(f.activo),
+          popup: `<b>${escapeHtml(f.activo)}</b><br>${escapeHtml(f.tipologia)}<br>${mpT('eal')}: ${rsFmt(f.EAL)}<br>${mpT('cola')}: ${rsFmt(f.Cola_aporte)}<br>${mpT('inund')}: ${rsFmt(f.EAL_inundacion)} | ${mpT('calor')}: ${rsFmt(f.EAL_calor)}<br>${mpT('sequia')}: ${rsFmt(f.EAL_sequia)}`
+        });
       });
       if (d.length) leyenda = mpLeyenda(pal, mpT('leg_cola'));
 
@@ -359,14 +415,16 @@ async function mpDibujar() {
         if (mx === mn) { mn -= 1e-9; mx += 1e-9; }
         pal = mpPaleta(['#FFF7BC', '#FEC44F', '#D95F0E', '#7F0000'], mn, mx);
       }
-      g.forEach(x => L.rectangle([[x.lat - 0.25, x.lon - 0.25], [x.lat + 0.25, x.lon + 0.25]], { stroke: false, fillColor: pal(x.valor), fillOpacity: 0.7 })
+      if (MP.capas) g.forEach(x => L.rectangle([[x.lat - 0.25, x.lon - 0.25], [x.lat + 0.25, x.lon + 0.25]], { stroke: false, fillColor: pal(x.valor), fillOpacity: 0.7 })
         .bindTooltip(String(Math.round(x.valor * 100) / 100)).addTo(MP.capas));
+      if (MP.ds) { const im = mpCanvasGrilla(g, pal); mpImagen3D(im.canvas, im.s, im.w, im.n, im.e); }
       a.forEach(c => {
         const val = av.get(c.activo);
-        L.circleMarker([c.lat, c.lon], { radius: 7, color: 'black', weight: 1.5, fillColor: 'white', fillOpacity: 1 })
-          .bindTooltip(escapeHtml(c.activo))
-          .bindPopup(`<b>${escapeHtml(c.activo)}</b><br>${escapeHtml(mpVar(v))}: ${val == null ? 'NA' : Math.round(val * 100) / 100}`)
-          .addTo(MP.capas);
+        mpPunto(c.lat, c.lon, {
+          radio: 7, borde: 'black', ancho: 1.5, relleno: [255, 255, 255], opacidad: 1,
+          tooltip: escapeHtml(c.activo),
+          popup: `<b>${escapeHtml(c.activo)}</b><br>${escapeHtml(mpVar(v))}: ${val == null ? 'NA' : Math.round(val * 100) / 100}`
+        });
       });
       leyenda = mpLeyenda(pal, escapeHtml(mpVar(v)) + (dif ? `<br>(${escapeHtml(mpT('cambio', { e: rsEstado(ref, r) }))})` : ''));
 
@@ -389,35 +447,30 @@ async function mpDibujar() {
       const mxR = capas.length ? Math.max(...capas.map(c => c.max_m)) : 0;
       const mx = Math.max(mxPts, Number.isFinite(mxR) ? mxR : 0);
       const pal = mpPaleta(['#E0F3FF', '#6BAED6', '#08306B'], 0, mx);
-      if (capas.length) {
-        overlay = L.layerGroup(capas.map(c => mpImagenRaster(c, pal))).addTo(MP.capas);
-      }
+      capas.forEach(c => {
+        const canvas = mpCanvasRaster(c, pal);
+        if (MP.capas) L.imageOverlay(canvas.toDataURL(), [[c.south, c.west], [c.north, c.east]], { className: 'mp-raster', interactive: false }).addTo(MP.capas);
+        mpImagen3D(canvas, c.south, c.west, c.north, c.east);
+      });
       d.forEach(f => {
         const c = coords.get(f.activo);
-        L.circleMarker([c.lat, c.lon], { radius: 11, color: 'black', weight: 1.5, fillColor: pal(f.profundidad_m == null ? 0 : f.profundidad_m), fillOpacity: 0.95 })
-          .bindTooltip(escapeHtml(f.activo))
-          .bindPopup(`<b>${escapeHtml(f.activo)}</b><br>${mpT('prof')} RP${f.rp}: ${f.profundidad_m == null ? 'NA' : Math.round(f.profundidad_m * 100) / 100} m`)
-          .addTo(MP.capas);
+        mpPunto(c.lat, c.lon, {
+          radio: 11, borde: 'black', ancho: 1.5, relleno: pal.rgb(f.profundidad_m == null ? 0 : f.profundidad_m), opacidad: 0.95,
+          tooltip: escapeHtml(f.activo),
+          popup: `<b>${escapeHtml(f.activo)}</b><br>${mpT('prof')} RP${f.rp}: ${f.profundidad_m == null ? 'NA' : Math.round(f.profundidad_m * 100) / 100} m`
+        });
       });
       leyenda = mpLeyenda(pal, `${mpT('leg_prof')}<br>RP${rp}`);
-      if (!capas.length && MP.raster) document.getElementById('mp-aviso').innerHTML = `<div class="rs-alert rs-alert-warning mt-2">${mpT('sin_giri')}</div>`;
+      if (!capas.length && MP.raster && aviso) aviso.innerHTML = `<div class="rs-alert rs-alert-warning mt-1">${mpT('sin_giri')}</div>`;
     }
   } catch (e) {
     if (seq === MP.seq) mpMensaje(mpT('sin_servidor'));
     return;
   }
-  if (leyenda) {
-    MP.leyenda = L.control({ position: 'bottomright' });
-    MP.leyenda.onAdd = () => { const div = L.DomUtil.create('div', 'mp-leg-box'); div.innerHTML = leyenda; return div; };
-    MP.leyenda.addTo(MP.map);
-  }
-  // addLayersControl(baseGroups, overlayGroups, collapsed = TRUE)
-  MP.control = L.control.layers({ [mpT('osm')]: MP.base.osm, [mpT('sat')]: MP.base.sat, [mpT('topo')]: MP.base.topo },
-    overlay ? { [mpT('capa_giri')]: overlay } : {}, { collapsed: true }).addTo(MP.map);
+  mpPonerLeyenda(leyenda);
 }
 
-/** Al mostrar la pestaña */
+/** Al mostrar la pestaña: solo se vuelve a dibujar si hay un cálculo nuevo */
 function mpAlMostrar() {
-  renderMapas();
-  if (MP.map) setTimeout(() => MP.map && MP.map.invalidateSize(), 50);
+  if (MP.resultado !== cvState.result || !document.querySelector('#mp-body > *')) renderMapas();
 }

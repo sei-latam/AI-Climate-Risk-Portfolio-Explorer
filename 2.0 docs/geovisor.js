@@ -494,8 +494,8 @@ function showPage(id, actualizarDireccion = true) {
   });
   ocultarHoverChip();
   // El globo 3D solo se dibuja cuando su página está visible (ahorra procesador)
-  if (cesiumViewer) cesiumViewer.useDefaultRenderLoop = id === 'portfolio';
-  if (id === 'portfolio') refrescarTamanoMapas();
+  if (cesiumViewer) cesiumViewer.useDefaultRenderLoop = id === 'maps';
+  if (id === 'maps') refrescarTamanoMapas();
   if (id === 'climate-var' && typeof cvAlMostrar === 'function') cvAlMostrar();
   if (id === 'results' && typeof renderResultados === 'function') renderResultados();
   if (id === 'maps' && typeof mpAlMostrar === 'function') mpAlMostrar();
@@ -1628,6 +1628,11 @@ function setupCesiumHandlers() {
     if (Cesium.defined(picked) && picked.id) {
       const a = state.assets.find(x => x.id === picked.id.id);
       if (a) { mostrarCesiumPopupActivo(a); return; }
+      // Vistas del Climate VaR (maps.js): ficha del activo o de la celda
+      if (picked.id.mpHtml && picked.id.position) {
+        mostrarCesiumPopupEn(picked.id.position.getValue(Cesium.JulianDate.now()), picked.id.mpHtml, null);
+        return;
+      }
     }
     // Consulta de celda de la grilla
     const coord = obtenerLatLonCesium(movement.position);
@@ -1670,7 +1675,7 @@ function mostrarCesiumPopupEn(position, html, assetId) {
 function actualizarPosicionPopUpCesium() {
   const container = document.getElementById('cesium-popup-container');
   if (!container) return;
-  if (!cesiumViewer || !cesiumPopupPosition || container.classList.contains('hidden') || mapaMaximizado() === '2d') {
+  if (!cesiumViewer || !cesiumPopupPosition || container.classList.contains('hidden') || mapaMaximizado() === '2d' || currentPage !== 'maps') {
     container.style.display = 'none';
     return;
   }

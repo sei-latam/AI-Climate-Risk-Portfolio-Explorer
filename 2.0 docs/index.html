@@ -29,7 +29,7 @@
         <button type="button" data-tab="portfolio" onclick="showPage('portfolio')" title="Portfolio" class="app-tab"><i class="fa-solid fa-briefcase"></i><span>Portfolio</span></button>
         <button type="button" data-tab="climate-var" onclick="showPage('climate-var')" title="Climate VaR" class="app-tab"><i class="fa-solid fa-calculator"></i><span>Climate VaR</span></button>
         <button type="button" data-tab="results" onclick="showPage('results')" title="Results" class="app-tab"><i class="fa-solid fa-chart-column"></i><span>Results</span></button>
-        <button type="button" data-tab="maps" onclick="showPage('maps')" title="Maps" class="app-tab"><i class="fa-solid fa-map-location-dot"></i><span>Maps</span></button>
+        <button type="button" data-tab="maps" onclick="showPage('maps')" title="Geovisor" class="app-tab"><i class="fa-solid fa-map-location-dot"></i><span>Geovisor</span></button>
         <button type="button" data-tab="ai" onclick="showPage('ai')" title="AI & Reports" class="app-tab"><i class="fa-solid fa-robot"></i><span>AI & Reports</span></button>
         <button type="button" data-tab="guide" onclick="showPage('guide')" title="User guide & help" class="app-tab"><i class="fa-solid fa-book-open"></i><span>User guide & help</span></button>
       </nav>
@@ -54,7 +54,7 @@
   </header>
 
 <!-- =====================================================================
-     PÁGINA 1 · PORTAFOLIO: análisis e información | mapas (3D arriba, 2D abajo)
+     PÁGINA 1 · PORTAFOLIO: análisis e información (arriba) y tabla del portafolio (abajo)
      ===================================================================== -->
 <div id="app-layout" data-page="portfolio" class="app-page fixed z-10 left-4 right-4 top-[68px] bottom-[52px] flex flex-col">
  <div id="layout-top" class="flex flex-1 min-h-0">
@@ -395,26 +395,91 @@
     </div>
   </div>
 
-  <!-- DIVISOR: arrastrar para cambiar el ancho de las dos cards; doble clic = 50 / 50 -->
-  <div id="layout-splitter" role="separator" aria-orientation="vertical" tabindex="0" title="Drag to resize · double-click to reset"
-       class="group shrink-0 w-3 cursor-col-resize flex items-center justify-center focus:outline-none">
-    <span class="layout-splitter-grip w-1 h-14 rounded-full bg-slate-700 group-hover:bg-blue-500 group-focus:bg-blue-500 transition-colors"></span>
+ </div>
+
+  <!-- DIVISOR HORIZONTAL: arrastrar para cambiar el alto de la tabla; doble clic = alto inicial -->
+  <div id="table-splitter" role="separator" aria-orientation="horizontal" tabindex="0" title="Drag to resize · double-click to reset"
+       class="group shrink-0 h-3 cursor-row-resize flex items-center justify-center focus:outline-none">
+    <span class="table-splitter-grip h-1 w-14 rounded-full bg-slate-700 group-hover:bg-blue-500 group-focus:bg-blue-500 transition-colors"></span>
   </div>
 
-  <!-- MAPAS -->
-  <div id="maps-col" class="layout-card relative flex flex-col gap-2 min-w-0 min-h-0 p-2 rounded-2xl border border-slate-800/90 bg-[#0f172a]/40 shadow-2xl">
-    <div class="layout-card-head shrink-0 flex items-center justify-between gap-2 px-1">
-      <span class="flex items-center gap-2 text-[13px] font-bold text-slate-200"><i class="fa-solid fa-earth-americas text-[12px] text-blue-400"></i><span>Maps</span></span>
-      <button type="button" onclick="toggleLayoutCard('maps')" title="Collapse" class="layout-card-btn w-7 h-7 rounded-lg bg-slate-900/60 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-white flex items-center justify-center shrink-0">
-        <i class="fa-solid fa-angles-right text-[11px]"></i>
+  <!-- TABLA DEL PORTAFOLIO: atributos de cada activo para el Climate VaR (como la pestaña "Portafolio" de la app de R) -->
+  <div id="portfolio-table-card" class="layout-card relative flex flex-col gap-2 min-w-0 min-h-0 p-2 rounded-2xl border border-slate-800/90 bg-[#0f172a]/40 shadow-2xl">
+    <div class="pt-toolbar shrink-0 flex items-center gap-2 flex-wrap px-1">
+      <span class="flex items-center gap-2 text-[13px] font-bold text-slate-200"><i class="fa-solid fa-table text-[12px] text-blue-400"></i><span>Portfolio table</span></span>
+      <span id="pt-summary" data-no-i18n class="text-[11px] text-slate-400"></span>
+      <span class="flex-1"></span>
+      <label class="pt-field" title="Currency unit of the values (as in the R app)"><span>Currency</span>
+        <input id="pt-currency" type="text" class="pt-ctl w-28" onchange="ptCambiarMoneda(this.value)">
+      </label>
+      <button type="button" onclick="ptCargarEjemplo()" class="pt-btn" title="Load the illustrative example (7 plants)"><i class="fa-solid fa-flask text-[10px]"></i><span>Example</span></button>
+      <span class="pt-group">
+        <select id="pt-new-tip" data-no-i18n class="pt-ctl max-w-[190px]" title="Typology of the new asset"></select>
+        <button type="button" onclick="ptAgregarActivo()" class="pt-btn" title="Add an asset with this typology at the center of the 2D map"><i class="fa-solid fa-plus text-[10px]"></i><span>Add asset</span></button>
+      </span>
+      <button type="button" id="pt-del-btn" onclick="ptBorrarSeleccionados()" class="pt-btn" title="Delete the selected assets"><i class="fa-solid fa-trash-can text-[10px]"></i><span>Delete selected</span></button>
+      <!-- 1. Tu portafolio (como en la app de R: cargar activos + plantilla) -->
+      <span class="pt-group">
+        <label class="pt-btn pt-btn-main cursor-pointer" title="Upload the assets file (CSV with the columns of the template). It replaces the table."><i class="fa-solid fa-file-arrow-up text-[10px]"></i><span>Upload assets (CSV)</span>
+          <input type="file" accept=".csv,.txt" class="hidden" onchange="handleFileUpload(event)">
+        </label>
+        <a class="pt-btn" href="https://api.ai-climate-risk-portfolio-explorer.org/v1/cvar/templates/assets" download title="Download the assets template (CSV)"><i class="fa-solid fa-download text-[10px]"></i><span>Template</span></a>
+      </span>
+      <!-- 2. Historial de pérdidas (opcional): cargar historial + plantilla -->
+      <span class="pt-group">
+        <label class="pt-btn pt-btn-main cursor-pointer" title="Upload the loss history (CSV, optional): used to calibrate the model"><i class="fa-solid fa-file-arrow-up text-[10px]"></i><span>Upload loss history (CSV)</span>
+          <input type="file" accept=".csv,.txt" class="hidden" onchange="ptCargarHistorial(event)">
+        </label>
+        <a class="pt-btn" href="https://api.ai-climate-risk-portfolio-explorer.org/v1/cvar/templates/history" download title="Download the loss history template (CSV)"><i class="fa-solid fa-download text-[10px]"></i><span>Template</span></a>
+        <span id="pt-history-status" data-no-i18n class="text-[10px]"></span>
+      </span>
+      <button type="button" id="pt-toggle-btn" onclick="togglePortfolioTable()" title="Collapse" class="layout-card-btn w-7 h-7 rounded-lg bg-slate-900/60 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-white flex items-center justify-center shrink-0">
+        <i class="fa-solid fa-angles-down text-[11px]"></i>
       </button>
     </div>
-    <button type="button" onclick="toggleLayoutCard('maps')" title="Expand" class="layout-card-rail hidden flex-1 flex-col items-center gap-3 pt-1 text-slate-300 hover:text-white">
-      <span class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center shadow"><i class="fa-solid fa-angles-left text-[11px]"></i></span>
-      <i class="fa-solid fa-earth-americas text-[12px] text-blue-400"></i>
-      <span class="layout-card-rail-label text-[12px] font-bold">Maps</span>
-    </button>
-    <div class="layout-card-body flex flex-col gap-3 flex-1 min-h-0">
+    <div class="layout-card-body flex-1 min-h-0 overflow-auto custom-scrollbar rounded-xl border border-slate-800/80 bg-slate-950/40">
+      <table id="pt-table" data-no-i18n class="pt-table">
+        <thead id="pt-thead"></thead>
+        <tbody id="pt-tbody"></tbody>
+      </table>
+    </div>
+    <p class="layout-card-body shrink-0 text-[10px] text-slate-500 px-1"><span class="text-rose-400">*</span> Required for Climate VaR · Double-click a cell to edit it · Click a row to see the asset on the maps · The example values are ILLUSTRATIVE.</p>
+  </div>
+</div>
+
+
+<!-- PÁGINA 2 · CALCULAR CLIMATE VAR: controles de la app de R (izquierda) y estado del cálculo (derecha) -->
+<section id="page-climate-var" data-page="climate-var" class="app-page hidden fixed z-10 left-4 right-4 top-[68px] bottom-[52px]">
+  <div class="h-full flex gap-3 min-h-0">
+    <div class="w-[440px] shrink-0 flex flex-col min-h-0 rounded-2xl border border-slate-800/90 bg-[#0f172a]/40 shadow-2xl p-3">
+      <div class="shrink-0 flex items-center gap-2 text-[14px] font-bold text-slate-200 px-1 pb-2"><i class="fa-solid fa-calculator text-[13px] text-blue-400"></i><span>Calculate Climate VaR</span></div>
+      <div id="cv-form" data-no-i18n class="flex-1 min-h-0 overflow-y-auto custom-scrollbar pr-1 space-y-2"></div>
+    </div>
+    <div class="flex-1 min-w-0 flex flex-col min-h-0 rounded-2xl border border-slate-800/90 bg-[#0f172a]/40 shadow-2xl p-3">
+      <div class="shrink-0 flex items-center gap-2 text-[14px] font-bold text-slate-200 px-1 pb-1"><i class="fa-solid fa-gauge-high text-[13px] text-blue-400"></i><span>Calculation</span></div>
+      <p class="shrink-0 text-[11px] text-slate-400 px-1 pb-2">Flood (GIRI), heat and drought (Climate Impact Explorer), simulated year by year for each climate; the Climate VaR adds up the expected losses up to the horizon, discounted to today.</p>
+      <div id="cv-status" data-no-i18n class="flex-1 min-h-0 overflow-y-auto custom-scrollbar space-y-3 pr-1"></div>
+    </div>
+  </div>
+</section>
+<!-- PÁGINA 3 · RESULTADOS -->
+<section id="page-results" data-page="results" class="app-page hidden fixed z-10 left-4 right-4 top-[68px] bottom-[52px]">
+  <div class="h-full rounded-2xl border border-slate-800/90 bg-[#0f172a]/40 shadow-2xl p-4 flex flex-col min-h-0">
+    <div class="shrink-0 flex items-center gap-2 text-[15px] font-bold text-slate-200"><i class="fa-solid fa-chart-column text-[14px] text-blue-400"></i><span>Results</span></div>
+    <p class="shrink-0 mt-1 text-[12px] text-slate-400">Climate VaR, losses by year, hazard and asset, exceedance curves and the assumptions sheet.</p>
+    <div id="rs-body" data-no-i18n class="flex-1 min-h-0 overflow-y-auto custom-scrollbar mt-3 space-y-3 pr-1 flex flex-col"></div>
+  </div>
+</section>
+
+<!-- PÁGINA · GEOVISOR: mapas 2D y 3D del portafolio con las vistas de la pestaña "Mapas" de la app de R -->
+<section id="page-maps" data-page="maps" class="app-page hidden fixed z-10 left-4 right-4 top-[68px] bottom-[52px]">
+  <div id="maps-col" class="h-full flex flex-col gap-2 min-w-0 min-h-0 p-3 rounded-2xl border border-slate-800/90 bg-[#0f172a]/40 shadow-2xl">
+    <div class="shrink-0 flex items-baseline gap-3 flex-wrap px-1">
+      <span class="flex items-center gap-2 text-[15px] font-bold text-slate-200"><i class="fa-solid fa-map-location-dot text-[14px] text-blue-400"></i><span>Geovisor</span></span>
+      <span class="text-[12px] text-slate-400">2D and 3D maps of the portfolio, with the Climate VaR views: risk by asset, CIE climate exposure and GIRI flood exposure.</span>
+    </div>
+    <div class="layout-card-body flex flex-col gap-2 flex-1 min-h-0">
+      <div id="mp-body" data-no-i18n class="shrink-0"></div>
 
 <div id="map-controls" class="relative z-[65] shrink-0 flex flex-col gap-2">
 <!-- TOOLBAR DE NAVEGACIÓN MAPA (actúa sobre el mapa activo) -->
@@ -535,15 +600,7 @@
 </div>
 </div>
 
-      <section id="pane-3d" class="map-pane relative flex-1 min-h-0 rounded-2xl overflow-hidden border border-slate-800/90 shadow-2xl bg-slate-900" onpointerdown="setActiveMap('3d')">
-        <div id="cesiumContainer" data-no-i18n class="absolute inset-0 w-full h-full z-0"></div>
-        <div class="map-pane-bar absolute top-2 left-2 right-2 z-[5] flex items-center justify-between pointer-events-none">
-          <span class="map-pane-label pointer-events-auto flex items-center gap-1.5 text-[10px] font-bold text-white bg-[#0f172a]/80 backdrop-blur-md border border-slate-800/90 rounded-lg px-2 py-1 shadow"><i class="fa-solid fa-globe text-[10px] text-blue-400"></i><span>3D map</span></span>
-          <button type="button" onclick="toggleMapMaximize('3d')" title="Maximize" class="map-max-btn pointer-events-auto w-7 h-7 rounded-lg bg-[#0f172a]/80 backdrop-blur-md border border-slate-800/90 text-slate-300 hover:text-white flex items-center justify-center shadow">
-            <i class="fa-solid fa-expand text-[11px]"></i>
-          </button>
-        </div>
-      </section>
+      <div id="map-panes" class="flex-1 min-h-0 flex flex-row gap-3">
       <section id="pane-2d" class="map-pane relative flex-1 min-h-0 rounded-2xl overflow-hidden border border-slate-800/90 shadow-2xl bg-slate-900" onpointerdown="setActiveMap('2d')">
         <div id="map" data-no-i18n class="absolute inset-0 w-full h-full z-0"></div>
         <div class="map-pane-bar absolute top-2 left-2 right-2 z-[5] flex items-center justify-between pointer-events-none">
@@ -553,90 +610,19 @@
           </button>
         </div>
       </section>
-    </div>
-  </div>
- </div>
+      <section id="pane-3d" class="map-pane relative flex-1 min-h-0 rounded-2xl overflow-hidden border border-slate-800/90 shadow-2xl bg-slate-900" onpointerdown="setActiveMap('3d')">
+        <div id="cesiumContainer" data-no-i18n class="absolute inset-0 w-full h-full z-0"></div>
+        <div class="map-pane-bar absolute top-2 left-2 right-2 z-[5] flex items-center justify-between pointer-events-none">
+          <span class="map-pane-label pointer-events-auto flex items-center gap-1.5 text-[10px] font-bold text-white bg-[#0f172a]/80 backdrop-blur-md border border-slate-800/90 rounded-lg px-2 py-1 shadow"><i class="fa-solid fa-globe text-[10px] text-blue-400"></i><span>3D map</span></span>
+          <button type="button" onclick="toggleMapMaximize('3d')" title="Maximize" class="map-max-btn pointer-events-auto w-7 h-7 rounded-lg bg-[#0f172a]/80 backdrop-blur-md border border-slate-800/90 text-slate-300 hover:text-white flex items-center justify-center shadow">
+            <i class="fa-solid fa-expand text-[11px]"></i>
+          </button>
+        </div>
+      </section>
+      </div>
+      <p id="mp-nota" data-no-i18n class="shrink-0 cv-help px-1"></p>
 
-  <!-- DIVISOR HORIZONTAL: arrastrar para cambiar el alto de la tabla; doble clic = alto inicial -->
-  <div id="table-splitter" role="separator" aria-orientation="horizontal" tabindex="0" title="Drag to resize · double-click to reset"
-       class="group shrink-0 h-3 cursor-row-resize flex items-center justify-center focus:outline-none">
-    <span class="table-splitter-grip h-1 w-14 rounded-full bg-slate-700 group-hover:bg-blue-500 group-focus:bg-blue-500 transition-colors"></span>
-  </div>
-
-  <!-- TABLA DEL PORTAFOLIO: atributos de cada activo para el Climate VaR (como la pestaña "Portafolio" de la app de R) -->
-  <div id="portfolio-table-card" class="layout-card relative flex flex-col gap-2 min-w-0 min-h-0 p-2 rounded-2xl border border-slate-800/90 bg-[#0f172a]/40 shadow-2xl">
-    <div class="pt-toolbar shrink-0 flex items-center gap-2 flex-wrap px-1">
-      <span class="flex items-center gap-2 text-[13px] font-bold text-slate-200"><i class="fa-solid fa-table text-[12px] text-blue-400"></i><span>Portfolio table</span></span>
-      <span id="pt-summary" data-no-i18n class="text-[11px] text-slate-400"></span>
-      <span class="flex-1"></span>
-      <label class="pt-field" title="Currency unit of the values (as in the R app)"><span>Currency</span>
-        <input id="pt-currency" type="text" class="pt-ctl w-28" onchange="ptCambiarMoneda(this.value)">
-      </label>
-      <button type="button" onclick="ptCargarEjemplo()" class="pt-btn" title="Load the illustrative example (7 plants)"><i class="fa-solid fa-flask text-[10px]"></i><span>Example</span></button>
-      <span class="pt-group">
-        <select id="pt-new-tip" data-no-i18n class="pt-ctl max-w-[190px]" title="Typology of the new asset"></select>
-        <button type="button" onclick="ptAgregarActivo()" class="pt-btn" title="Add an asset with this typology at the center of the 2D map"><i class="fa-solid fa-plus text-[10px]"></i><span>Add asset</span></button>
-      </span>
-      <button type="button" id="pt-del-btn" onclick="ptBorrarSeleccionados()" class="pt-btn" title="Delete the selected assets"><i class="fa-solid fa-trash-can text-[10px]"></i><span>Delete selected</span></button>
-      <!-- 1. Tu portafolio (como en la app de R: cargar activos + plantilla) -->
-      <span class="pt-group">
-        <label class="pt-btn pt-btn-main cursor-pointer" title="Upload the assets file (CSV with the columns of the template). It replaces the table."><i class="fa-solid fa-file-arrow-up text-[10px]"></i><span>Upload assets (CSV)</span>
-          <input type="file" accept=".csv,.txt" class="hidden" onchange="handleFileUpload(event)">
-        </label>
-        <a class="pt-btn" href="https://api.ai-climate-risk-portfolio-explorer.org/v1/cvar/templates/assets" download title="Download the assets template (CSV)"><i class="fa-solid fa-download text-[10px]"></i><span>Template</span></a>
-      </span>
-      <!-- 2. Historial de pérdidas (opcional): cargar historial + plantilla -->
-      <span class="pt-group">
-        <label class="pt-btn pt-btn-main cursor-pointer" title="Upload the loss history (CSV, optional): used to calibrate the model"><i class="fa-solid fa-file-arrow-up text-[10px]"></i><span>Upload loss history (CSV)</span>
-          <input type="file" accept=".csv,.txt" class="hidden" onchange="ptCargarHistorial(event)">
-        </label>
-        <a class="pt-btn" href="https://api.ai-climate-risk-portfolio-explorer.org/v1/cvar/templates/history" download title="Download the loss history template (CSV)"><i class="fa-solid fa-download text-[10px]"></i><span>Template</span></a>
-        <span id="pt-history-status" data-no-i18n class="text-[10px]"></span>
-      </span>
-      <button type="button" id="pt-toggle-btn" onclick="togglePortfolioTable()" title="Collapse" class="layout-card-btn w-7 h-7 rounded-lg bg-slate-900/60 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-white flex items-center justify-center shrink-0">
-        <i class="fa-solid fa-angles-down text-[11px]"></i>
-      </button>
     </div>
-    <div class="layout-card-body flex-1 min-h-0 overflow-auto custom-scrollbar rounded-xl border border-slate-800/80 bg-slate-950/40">
-      <table id="pt-table" data-no-i18n class="pt-table">
-        <thead id="pt-thead"></thead>
-        <tbody id="pt-tbody"></tbody>
-      </table>
-    </div>
-    <p class="layout-card-body shrink-0 text-[10px] text-slate-500 px-1"><span class="text-rose-400">*</span> Required for Climate VaR · Double-click a cell to edit it · Click a row to see the asset on the maps · The example values are ILLUSTRATIVE.</p>
-  </div>
-</div>
-
-
-<!-- PÁGINA 2 · CALCULAR CLIMATE VAR: controles de la app de R (izquierda) y estado del cálculo (derecha) -->
-<section id="page-climate-var" data-page="climate-var" class="app-page hidden fixed z-10 left-4 right-4 top-[68px] bottom-[52px]">
-  <div class="h-full flex gap-3 min-h-0">
-    <div class="w-[440px] shrink-0 flex flex-col min-h-0 rounded-2xl border border-slate-800/90 bg-[#0f172a]/40 shadow-2xl p-3">
-      <div class="shrink-0 flex items-center gap-2 text-[14px] font-bold text-slate-200 px-1 pb-2"><i class="fa-solid fa-calculator text-[13px] text-blue-400"></i><span>Calculate Climate VaR</span></div>
-      <div id="cv-form" data-no-i18n class="flex-1 min-h-0 overflow-y-auto custom-scrollbar pr-1 space-y-2"></div>
-    </div>
-    <div class="flex-1 min-w-0 flex flex-col min-h-0 rounded-2xl border border-slate-800/90 bg-[#0f172a]/40 shadow-2xl p-3">
-      <div class="shrink-0 flex items-center gap-2 text-[14px] font-bold text-slate-200 px-1 pb-1"><i class="fa-solid fa-gauge-high text-[13px] text-blue-400"></i><span>Calculation</span></div>
-      <p class="shrink-0 text-[11px] text-slate-400 px-1 pb-2">Flood (GIRI), heat and drought (Climate Impact Explorer), simulated year by year for each climate; the Climate VaR adds up the expected losses up to the horizon, discounted to today.</p>
-      <div id="cv-status" data-no-i18n class="flex-1 min-h-0 overflow-y-auto custom-scrollbar space-y-3 pr-1"></div>
-    </div>
-  </div>
-</section>
-<!-- PÁGINA 3 · RESULTADOS -->
-<section id="page-results" data-page="results" class="app-page hidden fixed z-10 left-4 right-4 top-[68px] bottom-[52px]">
-  <div class="h-full rounded-2xl border border-slate-800/90 bg-[#0f172a]/40 shadow-2xl p-4 flex flex-col min-h-0">
-    <div class="shrink-0 flex items-center gap-2 text-[15px] font-bold text-slate-200"><i class="fa-solid fa-chart-column text-[14px] text-blue-400"></i><span>Results</span></div>
-    <p class="shrink-0 mt-1 text-[12px] text-slate-400">Climate VaR, losses by year, hazard and asset, exceedance curves and the assumptions sheet.</p>
-    <div id="rs-body" data-no-i18n class="flex-1 min-h-0 overflow-y-auto custom-scrollbar mt-3 space-y-3 pr-1 flex flex-col"></div>
-  </div>
-</section>
-
-<!-- PÁGINA · MAPAS: réplica de la pestaña "Mapas" de la app de R -->
-<section id="page-maps" data-page="maps" class="app-page hidden fixed z-10 left-4 right-4 top-[68px] bottom-[52px]">
-  <div class="h-full rounded-2xl border border-slate-800/90 bg-[#0f172a]/40 shadow-2xl p-4 flex flex-col min-h-0">
-    <div class="shrink-0 flex items-center gap-2 text-[15px] font-bold text-slate-200"><i class="fa-solid fa-map-location-dot text-[14px] text-blue-400"></i><span>Maps</span></div>
-    <p class="shrink-0 mt-1 text-[12px] text-slate-400">Risk by asset, CIE climate exposure and GIRI flood exposure, for each climate.</p>
-    <div id="mp-body" data-no-i18n class="flex-1 min-h-0 overflow-y-auto custom-scrollbar mt-3 pr-1 flex flex-col"></div>
   </div>
 </section>
 
