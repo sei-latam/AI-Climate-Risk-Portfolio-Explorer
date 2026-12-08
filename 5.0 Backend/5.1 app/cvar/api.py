@@ -107,6 +107,32 @@ def public_quota(request: Request):
             "max_assets": config.CVAR_ANON_MAX_ASSETS}
 
 
+# Pestaña "Mapas": grilla CIE de la caché y ventanas del raster GIRI (no cuentan como cálculo)
+@router.get("/public/cie_grid")
+@limiter.limit(config.RATE_LIMIT_MAPS)
+def public_cie_grid(request: Request, state: str = Query(..., max_length=40), var: str = Query(..., max_length=40),
+                    agg: str = Query("gdp", max_length=8)):
+    try:
+        g = svc.grilla_cie(state, var, agg)
+    except svc.InputError as e:
+        _error_entrada(e)
+    if g is None:
+        raise HTTPException(status_code=404, detail={"code": "not_cached", "message": "No CIE data for this state and variable."})
+    return g
+
+
+@router.post("/public/giri_layers")
+@limiter.limit(config.RATE_LIMIT_MAPS)
+def public_giri_layers(request: Request, body: svc.GiriIn):
+    capas = []
+    for lat, lon in body.points:
+        try:
+            capas.append(svc.giri_capa(body.rcp, body.w85, body.rp, lat, lon, body.radio_km, body.unidad))
+        except Exception:  # noqa: BLE001 - tryCatch(..., error = function(err) NULL) en R
+            capas.append(None)
+    return {"layers": capas}
+
+
 @router.post("/public/run")
 @limiter.limit(config.RATE_LIMIT_CVAR)
 def public_run(request: Request, body: svc.RunIn):

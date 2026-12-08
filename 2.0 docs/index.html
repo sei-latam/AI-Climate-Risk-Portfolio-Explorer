@@ -29,8 +29,9 @@
         <button type="button" data-tab="portfolio" onclick="showPage('portfolio')" title="Portfolio" class="app-tab"><i class="fa-solid fa-briefcase"></i><span>Portfolio</span></button>
         <button type="button" data-tab="climate-var" onclick="showPage('climate-var')" title="Climate VaR" class="app-tab"><i class="fa-solid fa-calculator"></i><span>Climate VaR</span></button>
         <button type="button" data-tab="results" onclick="showPage('results')" title="Results" class="app-tab"><i class="fa-solid fa-chart-column"></i><span>Results</span></button>
+        <button type="button" data-tab="maps" onclick="showPage('maps')" title="Maps" class="app-tab"><i class="fa-solid fa-map-location-dot"></i><span>Maps</span></button>
         <button type="button" data-tab="ai" onclick="showPage('ai')" title="AI & Reports" class="app-tab"><i class="fa-solid fa-robot"></i><span>AI & Reports</span></button>
-        <button type="button" data-tab="guide" onclick="showPage('guide')" title="User guide" class="app-tab"><i class="fa-solid fa-book-open"></i><span>User guide</span></button>
+        <button type="button" data-tab="guide" onclick="showPage('guide')" title="User guide & help" class="app-tab"><i class="fa-solid fa-book-open"></i><span>User guide & help</span></button>
       </nav>
       <div class="flex items-center justify-end gap-3 shrink-0">
             <div class="hidden lg:flex items-center border-l border-r border-slate-800 px-2">
@@ -625,6 +626,15 @@
   </div>
 </section>
 
+<!-- PÁGINA · MAPAS: réplica de la pestaña "Mapas" de la app de R -->
+<section id="page-maps" data-page="maps" class="app-page hidden fixed z-10 left-4 right-4 top-[68px] bottom-[52px]">
+  <div class="h-full rounded-2xl border border-slate-800/90 bg-[#0f172a]/40 shadow-2xl p-4 flex flex-col min-h-0">
+    <div class="shrink-0 flex items-center gap-2 text-[15px] font-bold text-slate-200"><i class="fa-solid fa-map-location-dot text-[14px] text-blue-400"></i><span>Maps</span></div>
+    <p class="shrink-0 mt-1 text-[12px] text-slate-400">Risk by asset, CIE climate exposure and GIRI flood exposure, for each climate.</p>
+    <div id="mp-body" data-no-i18n class="flex-1 min-h-0 overflow-y-auto custom-scrollbar mt-3 pr-1 flex flex-col"></div>
+  </div>
+</section>
+
 <!-- PÁGINA · IA Y REPORTES: el panel de agentes vive aquí -->
 <section id="page-ai" data-page="ai" class="app-page hidden fixed z-10 left-4 right-4 top-[68px] bottom-[52px] flex flex-col">
 <div id="ai-chat-panel" class="relative z-30 w-full shrink-0 bg-[#0f172a]/80 backdrop-blur-md border border-slate-800/90 rounded-2xl shadow-2xl flex flex-col overflow-hidden transition-all duration-300">
@@ -689,16 +699,12 @@
     </div>
   </div>
 </section>
-<!-- PÁGINA · USER GUIDE (en construcción) -->
+<!-- PÁGINA · USER GUIDE & HELP: réplica de "Ayuda y datos" de la app de R -->
 <section id="page-guide" data-page="guide" class="app-page hidden fixed z-10 left-4 right-4 top-[68px] bottom-[52px]">
-  <div class="h-full rounded-2xl border border-slate-800/90 bg-[#0f172a]/40 shadow-2xl p-5 flex flex-col">
-    <div class="flex items-center gap-2 text-[15px] font-bold text-slate-200"><i class="fa-solid fa-book-open text-[14px] text-blue-400"></i><span>User guide</span></div>
-    <p class="mt-1 text-[12px] text-slate-400">How to use the platform, methodology, data sources and limitations.</p>
-    <div class="flex-1 flex flex-col items-center justify-center gap-2 text-slate-500">
-      <i class="fa-solid fa-person-digging text-3xl"></i>
-      <span class="text-sm font-semibold">Under construction</span>
-      <span class="text-[11px]">This page will be completed in the next steps.</span>
-    </div>
+  <div class="h-full rounded-2xl border border-slate-800/90 bg-[#0f172a]/40 shadow-2xl p-4 flex flex-col min-h-0">
+    <div class="shrink-0 flex items-center gap-2 text-[15px] font-bold text-slate-200"><i class="fa-solid fa-book-open text-[14px] text-blue-400"></i><span>User guide & help</span></div>
+    <p class="shrink-0 mt-1 text-[12px] text-slate-400">How to use the platform, methodology, data sources and limitations.</p>
+    <div id="gu-body" data-no-i18n class="flex-1 min-h-0 overflow-y-auto custom-scrollbar mt-3 space-y-2 pr-1"></div>
   </div>
 </section>
 
@@ -796,6 +802,8 @@
 <script src="portfolio.js"></script>
 <script src="climatevar.js"></script>
 <script src="results.js"></script>
+<script src="maps.js"></script>
+<script src="guide.js"></script>
 
 <!-- Pop-up flotante personalizado para Cesium 3D (Unificado) -->
 <div id="cesium-popup-container" class="hidden absolute z-50 bg-white rounded-xl shadow-2xl border border-slate-300 p-3 text-slate-900 pointer-events-auto transform -translate-x-1/2 -translate-y-full mb-3 min-w-[200px]">

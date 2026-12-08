@@ -315,3 +315,96 @@ html[data-theme="light"] .rs-box { background: #eff6ff; border-color: #bfdbfe; }
 html[data-theme="light"] .rs-box-v { color: #0f172a; }
 html[data-theme="light"] .rs-box-t { color: #1d4ed8; }
 html[data-theme="light"] .rs-box-s { color: #334155; }
+
+/* Pestaña 3 · Resultados (réplica de la app de R: alertas, value boxes de bslib, gráficas ggplot) */
+.rs-h4 { font-size: 16px; font-weight: 700; color: #e2e8f0; margin-top: 8px; }
+.rs-h6 { font-size: 12px; font-weight: 700; color: #e2e8f0; margin: 12px 0 6px; }
+.rs-muted { font-size: 11.5px; color: #94a3b8; line-height: 1.5; margin-bottom: 8px; }
+.rs-small { font-size: 11.5px; line-height: 1.45; margin-bottom: 4px; }
+.rs-ul { list-style: disc; padding-left: 20px; margin-bottom: 6px; }
+.rs-ul li { margin-bottom: 3px; }
+.rs-dl { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.rs-alert { border-radius: 10px; padding: 10px 14px; font-size: 12px; line-height: 1.55; border: 1px solid; }
+.rs-alert-info { color: #bfdbfe; background: rgba(59,130,246,.12); border-color: rgba(59,130,246,.4); }
+.rs-alert-warning { color: #fde68a; background: rgba(245,158,11,.10); border-color: rgba(245,158,11,.4); }
+.rs-alert-success { color: #a7f3d0; background: rgba(16,185,129,.10); border-color: rgba(16,185,129,.4); }
+.rs-alert-secondary { color: #e2e8f0; background: rgba(148,163,184,.10); border-color: rgba(148,163,184,.3); }
+.rs-alert-light { color: #cbd5e1; background: rgba(2,6,23,.35); border-color: #334155; }
+.rs-cols { display: grid; gap: 12px; }
+.rs-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rs-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .rs-cols-2, .rs-cols-3 { grid-template-columns: minmax(0, 1fr); } }
+.rs-vbox { border-radius: 10px; padding: 14px 16px; color: #fff; }
+.rs-vbox p { margin-bottom: 4px; }
+.rs-vbox-t { font-size: 12px; font-weight: 600; opacity: .95; }
+.rs-vbox-v { font-size: 24px; font-weight: 800; line-height: 1.3; margin: 2px 0 4px; }
+.rs-vbox-primary { background: #0d6efd; }
+.rs-vbox-danger { background: #dc3545; }
+.rs-vbox-success { background: #198754; }
+.rs-vbox-warning { background: #ffc107; color: #000; }
+.rs-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: rgba(255,255,255,.35); margin: 6px 0; }
+.rs-bar-a { background: rgba(255,255,255,.95); }
+.rs-bar-b { background: rgba(0,0,0,.45); }
+.rs-svg { width: 100%; height: auto; display: block; }
+.rs-svg .rs-grid { stroke: rgba(148,163,184,.22); stroke-width: 1; }
+.rs-svg .rs-ax { font-size: 11px; fill: #94a3b8; }
+.rs-svg .rs-ax-t { font-size: 11.5px; fill: #cbd5e1; }
+.rs-svg .rs-nota { font-size: 10px; }
+.rs-table { font-variant-numeric: tabular-nums; }
+html[data-theme="light"] .rs-h4, html[data-theme="light"] .rs-h6 { color: #0f172a; }
+html[data-theme="light"] .rs-muted { color: #64748b; }
+html[data-theme="light"] .rs-alert-info { color: #055160; background: #cff4fc; border-color: #9eeaf9; }
+html[data-theme="light"] .rs-alert-warning { color: #664d03; background: #fff3cd; border-color: #ffe69c; }
+html[data-theme="light"] .rs-alert-success { color: #0a3622; background: #d1e7dd; border-color: #a3cfbb; }
+html[data-theme="light"] .rs-alert-secondary { color: #2b2f32; background: #e2e3e5; border-color: #c4c8cb; }
+html[data-theme="light"] .rs-alert-light { color: #495057; background: #fcfcfd; border-color: #dee2e6; }
+html[data-theme="light"] .rs-svg .rs-grid { stroke: #e5e7eb; }
+html[data-theme="light"] .rs-svg .rs-ax { fill: #4b5563; }
+html[data-theme="light"] .rs-svg .rs-ax-t { fill: #111827; }
+
+/* ---- Pestaña 5: guía de usuario y ayuda (accordion de "Ayuda y datos" en R) ---- */
+.gu-panel { background: rgba(2,6,23,.35); border: 1px solid rgba(30,41,59,.9); border-radius: 12px; overflow: hidden; }
+.gu-panel > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 14px; font-size: 13px; font-weight: 600; color: #e2e8f0; }
+.gu-panel > summary::-webkit-details-marker { display: none; }
+.gu-panel > summary i { font-size: 11px; color: #94a3b8; transition: transform .2s; }
+.gu-panel[open] > summary { background: rgba(59,130,246,.10); border-bottom: 1px solid rgba(30,41,59,.9); }
+.gu-panel[open] > summary i { transform: rotate(180deg); }
+.gu-body { padding: 12px 14px; }
+.gu-texto p, .gu-p { font-size: 12.5px; line-height: 1.65; color: #cbd5e1; margin: 0 0 10px; }
+.gu-texto b, .gu-p b { color: #f1f5f9; }
+.gu-muted { color: #94a3b8 !important; }
+.gu-h6 { font-size: 12px; font-weight: 700; color: #e2e8f0; margin: 0 0 6px; }
+.gu-tm { margin-top: 16px; }
+.gu-table td { white-space: normal; vertical-align: top; }
+.gu-table td.gu-ok { background: rgba(25,135,84,.22); }
+.gu-table td.gu-bad { background: rgba(220,53,69,.22); }
+.gu-table td.gu-ctx { background: rgba(148,163,184,.14); }
+.gu-rcp { padding: 2px 6px; font-size: 11.5px; }
+.gu-link { text-decoration: underline; font-weight: 600; margin-left: 4px; }
+html[data-theme="light"] .gu-panel { background: #fff; border-color: #e2e8f0; }
+html[data-theme="light"] .gu-panel > summary { color: #0f172a; }
+html[data-theme="light"] .gu-panel[open] > summary { background: #dbeafe; border-color: #e2e8f0; }
+html[data-theme="light"] .gu-texto p, html[data-theme="light"] .gu-p { color: #334155; }
+html[data-theme="light"] .gu-texto b, html[data-theme="light"] .gu-p b, html[data-theme="light"] .gu-h6 { color: #0f172a; }
+html[data-theme="light"] .gu-table td.gu-ok { background: #d4edda; }
+html[data-theme="light"] .gu-table td.gu-bad { background: #f8d7da; }
+html[data-theme="light"] .gu-table td.gu-ctx { background: #f1f1f1; }
+
+/* ---- Pestaña Mapas (réplica de "Mapas" en R) ---- */
+.mp-controles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 10px; }
+.mp-radio { display: flex; align-items: flex-start; gap: 7px; font-size: 12px; color: #cbd5e1; margin-top: 5px; cursor: pointer; line-height: 1.35; }
+.mp-radio input { margin-top: 2px; accent-color: #3b82f6; }
+.mp-wrap { position: relative; flex: 1 1 auto; min-height: 420px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(30,41,59,.9); }
+#mp-map { position: absolute; inset: 0; background: #0b1220; }
+.mp-msg { position: absolute; z-index: 500; top: 12px; left: 50%; transform: translateX(-50%); background: rgba(15,23,42,.92); color: #e2e8f0; font-size: 12px; padding: 6px 12px; border-radius: 8px; border: 1px solid #334155; }
+.mp-nota { margin-top: 8px; }
+.mp-raster { image-rendering: pixelated; image-rendering: crisp-edges; }
+.mp-leg-box { background: rgba(255,255,255,.92); color: #333; padding: 6px 8px; border-radius: 5px; box-shadow: 0 0 15px rgba(0,0,0,.2); font: 11px/1.3 Helvetica, Arial, sans-serif; }
+.mp-leg-t { font-weight: 700; margin-bottom: 5px; }
+.mp-leg-b { display: flex; gap: 6px; }
+.mp-leg-bar { width: 18px; }
+.mp-leg-l { position: relative; min-width: 34px; }
+.mp-leg-l span { position: absolute; left: 0; transform: translateY(-50%); white-space: nowrap; }
+html[data-theme="light"] .mp-radio { color: #334155; }
+html[data-theme="light"] .mp-wrap { border-color: #e2e8f0; }
+@media (max-width: 900px) { .mp-controles { grid-template-columns: 1fr; } }

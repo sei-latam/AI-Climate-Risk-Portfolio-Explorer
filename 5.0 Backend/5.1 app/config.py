@@ -66,6 +66,7 @@ CVAR_MAX_HISTORY_ROWS = int(os.getenv("CVAR_MAX_HISTORY_ROWS", "5000"))
 CVAR_MAX_CONCURRENT = int(os.getenv("CVAR_MAX_CONCURRENT", "2"))     # cálculos simultáneos en toda la VM
 CVAR_STALE_MIN = int(os.getenv("CVAR_STALE_MIN", "30"))              # una corrida "running" más vieja se da por interrumpida
 RATE_LIMIT_CVAR = os.getenv("RATE_LIMIT_CVAR", "5/minute")
+RATE_LIMIT_MAPS = os.getenv("RATE_LIMIT_MAPS", "60/minute")   # pestaña Mapas (grilla CIE y raster GIRI)
 IP_HASH_SALT = os.getenv("IP_HASH_SALT", "")                         # secreto para no guardar IPs en claro
 
 APP_VERSION = "1.2.0"

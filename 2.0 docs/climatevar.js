@@ -336,6 +336,7 @@ function cvCuerpo() {
     exclude_without_history: p.exclude_without_history,
     history_prices: p.history_prices, inflation_pct: p.inflation_pct,
     modes: hist ? p.modes : {},
+    rcp_overrides: p.rcp_overrides || {},
     advanced: { ...p.adv, anio_base: Math.round(p.adv.anio_base), rp_cero: Math.round(p.adv.rp_cero), n_sim: Math.round(p.adv.n_sim), k_credibilidad: p.adv.k_credibilidad }
   };
 }
@@ -365,10 +366,12 @@ async function cvCalcular() {
       results: data.results, zipB64: data.csv_zip_b64,
       meta: { duration_ms: data.duration_ms, engine_version: data.engine_version, data_version: data.data_version,
               n_assets: state.assets.filter(a => a.enabled).length, n_states: cvEstados().length,
-              params: JSON.parse(JSON.stringify(cvState.params)), currency: ptState.currency, when: new Date(), saved: data.saved }
+              params: JSON.parse(JSON.stringify(cvState.params)), currency: ptState.currency, when: new Date(), saved: data.saved,
+              coords: state.assets.filter(a => a.enabled).map(a => ({ activo: String(a.name).trim(), lat: +a.lat, lon: +a.lng })) }
     };
     if (cvState.quota) { cvState.quota.remaining = data.remaining_today; cvState.quota.used = cvState.quota.limit - data.remaining_today; }
     if (typeof renderResultados === 'function') renderResultados();
+    if (typeof renderGuia === 'function') renderGuia();
   } catch (e) {
     cvState.error = e.message === 'Failed to fetch' ? t('Could not reach the server. Check your connection and try again.') : e.message;
   } finally {

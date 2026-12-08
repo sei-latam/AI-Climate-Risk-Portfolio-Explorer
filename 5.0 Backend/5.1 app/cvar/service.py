@@ -3,13 +3,16 @@
 El motor (climate_var.py, rcompat.py) no se toca: aquí solo se traduce la petición web a los mismos
 argumentos que usa la interfaz de R, y el resultado a JSON y a los mismos CSV que descarga R.
 """
+import base64
 import hashlib
 import io
 import json
 import math
 import os
+import re
 import tempfile
 import zipfile
+import zlib
 from datetime import date, datetime
 from typing import Literal, Optional
 
@@ -277,4 +280,123 @@ def opciones() -> dict:
         "limits": {"anon_daily": config.CVAR_ANON_DAILY, "anon_max_assets": config.CVAR_ANON_MAX_ASSETS,
                    "user_max_assets": config.CVAR_USER_MAX_ASSETS, "max_states": config.CVAR_MAX_STATES},
         "engine_version": ENGINE_VERSION, "data_version": DATA_VERSION,
+        "help": ayuda(),
     }
+
+
+def ayuda() -> dict:
+    """Pestaña "Ayuda y datos" de la app de R: tipologías (solo lectura) y archivos GIRI."""
+    T = tipologias()
+    inv = cv.inventario_giri(config.GIRI_ROOT, cv.definir_estados())
+    inv["archivo"] = [os.path.relpath(f, config.GIRI_ROOT).replace(os.sep, "/") for f in inv["archivo"]]
+    return {
+        "typologies": _valor(T),
+        "typologies_source": T.attrs.get("fuente"),
+        "typologies_notice": T.attrs.get("aviso"),
+        "params_version": cv.PARAMS_VERSION,
+        "giri_inventory": _valor(inv),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Pestaña "Mapas" de la app de R
+# ---------------------------------------------------------------------------
+_ESTADO_ID = re.compile(r"^(wl\d+p\d+|[a-z0-9_]+_\d{4})$")
+
+
+def grilla_cie(estado: str, var: str, agg: str) -> Optional[dict]:
+    """Grilla CIE (0.5°) de un estado y variable, leída de la caché que dejó el cálculo (r$grillas en R)."""
+    if not _ESTADO_ID.match(estado or "") or var not in cv.CIE_VARS or agg not in ("gdp", "pop", "area"):
+        raise InputError("Parámetros no válidos.")
+    nombre = re.sub(r"[^A-Za-z0-9_.-]", "_", f"cie_{var}_{estado}_{agg}.csv")
+    f = os.path.join(config.CIE_CACHE_DIR, nombre)
+    if not os.path.exists(f):
+        return None
+    with open(f, encoding="utf-8") as fh:
+        g = cv.cie_parsear("\n".join(fh.read().splitlines()))["grilla"]
+    return {"lat": [float(x) for x in g["lat"]], "lon": [float(x) for x in g["lon"]],
+            "valor": [None if not np.isfinite(x) else float(x) for x in g["valor"]]}
+
+
+def _agregar_max(a: np.ndarray, fct: int) -> np.ndarray:
+    """terra::aggregate(fact = fct, fun = "max", na.rm = TRUE): bloques de fct x fct (los bordes se completan)."""
+    nr, nc = a.shape
+    R, C = -(-nr // fct), -(-nc // fct)
+    b = np.full((R * fct, C * fct), np.nan)
+    b[:nr, :nc] = a
+    b = b.reshape(R, fct, C, fct)
+    with np.errstate(all="ignore"):
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            return np.nanmax(b, axis=(1, 3))
+
+
+def giri_capa(rcp: str, w85: Optional[float], rp: int, lat: float, lon: float, radio_km: float, unidad: str,
+              max_px: int = 700) -> Optional[dict]:
+    """giri_capa_activo() de R: profundidad GIRI (m) en una ventana alrededor de un activo; secas = NA."""
+    dlat = radio_km / 111.32
+    dlon = radio_km / (111.32 * math.cos(lat * math.pi / 180))
+
+    def leer(r_):
+        f = cv.ruta_giri(config.GIRI_ROOT, r_, rp)
+        if not os.path.exists(f):
+            return None
+        ras = cv._Raster(f)
+        try:
+            w = ras.ventana(lon - dlon, lon + dlon, lat - dlat, lat + dlat)
+            if w is None:
+                return None
+            r0, r1, c0, c1 = w
+            x = ras.leer(r0, r1, c0, c1)
+            ext = [ras.xmin + c0 * ras.xres, ras.ymax - (r1 + 1) * ras.yres, ras.xres, ras.yres]
+        finally:
+            ras.cerrar()
+        if x.size == 0:
+            return None
+        fct = math.ceil(max(x.shape) / max_px)
+        if fct > 1:
+            x = _agregar_max(x, fct)
+            ext[2] *= fct; ext[3] *= fct
+            ext[1] = ext[1] + (r1 - r0 + 1) * ras.yres - x.shape[0] * ext[3]
+        return x, ext
+
+    if w85 is not None and np.isfinite(w85):
+        d26, d85 = leer("rcp26"), leer("rcp85")
+        if d26 is None and d85 is None:
+            return None
+        if d26 is None:
+            d26 = (np.where(np.isnan(d85[0]), np.nan, 0.0), d85[1])
+        if d85 is None:
+            d85 = d26
+        a, ext = d26
+        b = d85[0]
+        if b.shape != a.shape:   # misma grilla en GIRI; por si acaso, se recorta al tamaño común
+            n0, n1 = min(a.shape[0], b.shape[0]), min(a.shape[1], b.shape[1])
+            a, b = a[:n0, :n1], b[:n0, :n1]
+        seco = np.isnan(a) & np.isnan(b)
+        a0 = np.where(np.isnan(a), 0, a)
+        b0 = np.maximum(np.where(np.isnan(b), 0, b), a0)
+        out = np.where(seco, np.nan, (1 - w85) * a0 + w85 * b0)
+    else:
+        d = leer(rcp)
+        if d is None:
+            return None
+        out, ext = d
+    out = out * cv.factor_unidad(unidad)
+    out = np.where(out > 0.01, out, np.nan)   # bajo 1 cm se considera seco
+    nr, nc = out.shape
+    # profundidad en cm (uint16, 0 = seco), comprimida con zlib
+    cm = np.where(np.isnan(out), 0, np.clip(np.round(out * 100), 1, 65535)).astype("<u2")
+    return {"west": ext[0], "south": ext[1], "east": ext[0] + nc * ext[2], "north": ext[1] + nr * ext[3],
+            "ncol": nc, "nrow": nr, "max_m": float(np.nanmax(out)) if np.isfinite(out).any() else 0.0,
+            "cm_zlib_b64": base64.b64encode(zlib.compress(cm.tobytes(), 6)).decode()}
+
+
+class GiriIn(BaseModel):
+    rcp: Literal["rcp26", "rcp85"]
+    w85: Optional[float] = Field(default=None, ge=0, le=1)
+    rp: Literal[25, 50, 100, 500]
+    unidad: Literal["mm", "cm", "m"]
+    radio_km: float = Field(default=25, ge=2, le=100)
+    points: list[tuple[float, float]] = Field(min_length=1, max_length=200)   # (lat, lon) de cada activo

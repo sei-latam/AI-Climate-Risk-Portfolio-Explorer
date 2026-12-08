@@ -480,7 +480,7 @@ document.addEventListener('DOMContentLoaded', () => { initDivisor(); pintarPesta
 // --- Páginas de la plataforma (pestañas del encabezado) ---
 // Una sola página web: cambiar de pestaña no recarga nada, así que el portafolio
 // y los mapas se conservan. La pestaña activa queda en la dirección (#results, …).
-const APP_PAGES = ['portfolio', 'climate-var', 'results', 'ai', 'guide'];
+const APP_PAGES = ['portfolio', 'climate-var', 'results', 'maps', 'ai', 'guide'];
 let currentPage = 'portfolio';
 
 function showPage(id, actualizarDireccion = true) {
@@ -498,6 +498,8 @@ function showPage(id, actualizarDireccion = true) {
   if (id === 'portfolio') refrescarTamanoMapas();
   if (id === 'climate-var' && typeof cvAlMostrar === 'function') cvAlMostrar();
   if (id === 'results' && typeof renderResultados === 'function') renderResultados();
+  if (id === 'maps' && typeof mpAlMostrar === 'function') mpAlMostrar();
+  if (id === 'guide' && typeof renderGuia === 'function') renderGuia();
   if (actualizarDireccion) {
     const hash = id === 'portfolio' ? '' : `#${id}`;
     if (location.hash !== hash) history.pushState(null, '', hash || (location.pathname + location.search));
@@ -2918,6 +2920,8 @@ function refreshDynamicUI() {
   if (typeof ptPoblarTipologias === 'function') ptPoblarTipologias();
   if (typeof renderCvForm === 'function') { renderCvForm(); renderCvStatus(); }
   if (typeof renderResultados === 'function') renderResultados();
+  if (typeof renderGuia === 'function') renderGuia();
+  if (currentPage === 'maps' && typeof renderMapas === 'function') renderMapas();
   renderActiveLayers();
   renderPortfolio();
   if (lastClimateStatus) setClimateStatus(...lastClimateStatus);
