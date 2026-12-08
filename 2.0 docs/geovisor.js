@@ -1908,6 +1908,8 @@ function parseCSVData(csvText, fileName) {
   const nameIdx = exacto >= 0 ? exacto : headers.findIndex(h => /name|nombre|asset|activo|planta|punto/.test(h));
   if (latIdx < 0 || lngIdx < 0) { alert(t("No latitude ('lat') and longitude ('lon'/'lng') columns were found.")); return; }
 
+  // Plantilla de activos del Climate VaR: reemplaza el portafolio, como fileInput en la app de R
+  if (esPlantillaActivos(headers)) vaciarPortafolio();
   let added = 0;
   lines.slice(1).forEach((line, i) => {
     const c = splitCSVLine(line, sep).map(v => v.replace(/^"|"$/g, ''));
@@ -1925,6 +1927,7 @@ function parseCSVData(csvText, fileName) {
 function parseGeoJSONData(geoJson, fileName) {
   const features = geoJson.type === 'Feature' ? [geoJson] : geoJson.features;
   if (!Array.isArray(features)) { alert('GeoJSON sin "features".'); return; }
+  if (esPlantillaActivos(Object.keys(features[0]?.properties || {}).map(k => k.toLowerCase()))) vaciarPortafolio();
   let added = 0;
   features.forEach((f, i) => {
     const g = f.geometry;
@@ -1941,6 +1944,22 @@ function parseGeoJSONData(geoJson, fileName) {
   zoomToAllAssets();
   abrirPanelConsultas();
   alert(t('{n} locations imported from {f}.', { n: added, f: fileName }));
+}
+
+/** Un archivo con las columnas de la plantilla de activos (tipologia, valor_reposicion, ingresos_anuales) */
+function esPlantillaActivos(headers) {
+  return ['tipologia', 'valor_reposicion', 'ingresos_anuales'].every(h => headers.includes(h));
+}
+
+/** Quita todos los activos del portafolio (antes de cargar una plantilla) */
+function vaciarPortafolio() {
+  [...state.assets].forEach(a => {
+    if (a.marker2D && leafletMap) leafletMap.removeLayer(a.marker2D);
+    if (a.entity3D && cesiumViewer) cesiumViewer.entities.remove(a.entity3D);
+    if (cesiumPopupAssetId === a.id) cerrarCesiumPopup();
+  });
+  state.assets = [];
+  if (typeof ptState !== 'undefined') ptState.selected.clear();
 }
 
 function zoomToAllAssets() {
