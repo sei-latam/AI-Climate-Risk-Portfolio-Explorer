@@ -578,14 +578,19 @@
         <button type="button" onclick="ptAgregarActivo()" class="pt-btn" title="Add an asset with this typology at the center of the 2D map"><i class="fa-solid fa-plus text-[10px]"></i><span>Add asset</span></button>
       </span>
       <button type="button" id="pt-del-btn" onclick="ptBorrarSeleccionados()" class="pt-btn" title="Delete the selected assets"><i class="fa-solid fa-trash-can text-[10px]"></i><span>Delete selected</span></button>
+      <!-- 1. Tu portafolio (como en la app de R: cargar activos + plantilla) -->
       <span class="pt-group">
-        <a class="pt-btn" href="https://api.ai-climate-risk-portfolio-explorer.org/v1/cvar/templates/assets" download title="Download the assets template (CSV)"><i class="fa-solid fa-download text-[10px]"></i><span>Assets template</span></a>
-        <a class="pt-btn" href="https://api.ai-climate-risk-portfolio-explorer.org/v1/cvar/templates/history" download title="Download the loss history template (CSV)"><i class="fa-solid fa-download text-[10px]"></i><span>History template</span></a>
+        <label class="pt-btn pt-btn-main cursor-pointer" title="Upload the assets file (CSV with the columns of the template). It replaces the table."><i class="fa-solid fa-file-arrow-up text-[10px]"></i><span>Upload assets (CSV)</span>
+          <input type="file" accept=".csv,.txt" class="hidden" onchange="handleFileUpload(event)">
+        </label>
+        <a class="pt-btn" href="https://api.ai-climate-risk-portfolio-explorer.org/v1/cvar/templates/assets" download title="Download the assets template (CSV)"><i class="fa-solid fa-download text-[10px]"></i><span>Template</span></a>
       </span>
+      <!-- 2. Historial de pérdidas (opcional): cargar historial + plantilla -->
       <span class="pt-group">
-        <label class="pt-btn cursor-pointer" title="Upload the loss history (CSV, optional): used to calibrate the model"><i class="fa-solid fa-clock-rotate-left text-[10px]"></i><span>Loss history</span>
+        <label class="pt-btn pt-btn-main cursor-pointer" title="Upload the loss history (CSV, optional): used to calibrate the model"><i class="fa-solid fa-file-arrow-up text-[10px]"></i><span>Upload loss history (CSV)</span>
           <input type="file" accept=".csv,.txt" class="hidden" onchange="ptCargarHistorial(event)">
         </label>
+        <a class="pt-btn" href="https://api.ai-climate-risk-portfolio-explorer.org/v1/cvar/templates/history" download title="Download the loss history template (CSV)"><i class="fa-solid fa-download text-[10px]"></i><span>Template</span></a>
         <span id="pt-history-status" data-no-i18n class="text-[10px]"></span>
       </span>
       <button type="button" id="pt-toggle-btn" onclick="togglePortfolioTable()" title="Collapse" class="layout-card-btn w-7 h-7 rounded-lg bg-slate-900/60 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-white flex items-center justify-center shrink-0">

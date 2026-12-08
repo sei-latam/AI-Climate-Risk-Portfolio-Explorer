@@ -1462,6 +1462,8 @@ Object.assign(I18N_ONLINE.pt, {
 // Pestañas del encabezado y páginas en construcción
 Object.assign(I18N_ONLINE.es, {
   'Portfolio': 'Portafolio', 'Results': 'Resultados', 'Maps': 'Mapas', 'AI & Reports': 'IA y reportes', 'User guide': 'Guía de usuario', 'User guide & help': 'Guía de usuario y ayuda',
+  'Upload assets (CSV)': 'Cargar activos (CSV)', 'Upload loss history (CSV)': 'Cargar historial (CSV)', 'Template': 'Plantilla',
+  'Upload the assets file (CSV with the columns of the template). It replaces the table.': 'Carga el archivo de activos (CSV con las columnas de la plantilla). Reemplaza la tabla.',
   'Calculate Climate VaR': 'Calcular Climate VaR',
   'Upload the loss history, choose scenarios and horizon, and run the Climate VaR calculation (flood, heat and drought).': 'Cargue el historial de pérdidas, elija escenarios y horizonte, y calcule el Climate VaR (inundación, calor y sequía).',
   'Climate VaR, losses by year, hazard and asset, exceedance curves and the assumptions sheet.': 'Climate VaR, pérdidas por año, amenaza y activo, curvas de excedencia y hoja de supuestos.',
@@ -1472,6 +1474,8 @@ Object.assign(I18N_ONLINE.es, {
 });
 Object.assign(I18N_ONLINE.pt, {
   'Portfolio': 'Portfólio', 'Results': 'Resultados', 'Maps': 'Mapas', 'AI & Reports': 'IA e relatórios', 'User guide': 'Guia do usuário', 'User guide & help': 'Guia do usuário e ajuda',
+  'Upload assets (CSV)': 'Carregar ativos (CSV)', 'Upload loss history (CSV)': 'Carregar histórico (CSV)', 'Template': 'Modelo',
+  'Upload the assets file (CSV with the columns of the template). It replaces the table.': 'Carrega o arquivo de ativos (CSV com as colunas do modelo). Substitui a tabela.',
   'Calculate Climate VaR': 'Calcular o Climate VaR',
   'Upload the loss history, choose scenarios and horizon, and run the Climate VaR calculation (flood, heat and drought).': 'Carregue o histórico de perdas, escolha cenários e horizonte e calcule o Climate VaR (inundação, calor e seca).',
   'Climate VaR, losses by year, hazard and asset, exceedance curves and the assumptions sheet.': 'Climate VaR, perdas por ano, ameaça e ativo, curvas de excedência e planilha de premissas.',

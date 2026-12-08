@@ -408,3 +408,5 @@ html[data-theme="light"] .gu-table td.gu-ctx { background: #f1f1f1; }
 html[data-theme="light"] .mp-radio { color: #334155; }
 html[data-theme="light"] .mp-wrap { border-color: #e2e8f0; }
 @media (max-width: 900px) { .mp-controles { grid-template-columns: 1fr; } }
+.pt-btn.pt-btn-main { border-color: rgba(59,130,246,.55); color: #bfdbfe; background: rgba(37,99,235,.18); }
+html[data-theme="light"] .pt-btn.pt-btn-main { color: #1d4ed8; background: #dbeafe; border-color: #93c5fd; }
