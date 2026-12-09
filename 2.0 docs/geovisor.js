@@ -496,6 +496,9 @@ function showPage(id, actualizarDireccion = true) {
   // El globo 3D solo se dibuja cuando su página está visible (ahorra procesador)
   if (cesiumViewer) cesiumViewer.useDefaultRenderLoop = id === 'maps';
   if (id === 'maps') refrescarTamanoMapas();
+  // La ficha del globo 3D flota sobre la página: fuera del Geovisor no se muestra (al volver reaparece)
+  const fichaCesium = document.getElementById('cesium-popup-container');
+  if (fichaCesium && id !== 'maps') fichaCesium.style.display = 'none';
   if (id === 'climate-var' && typeof cvAlMostrar === 'function') cvAlMostrar();
   if (id === 'results' && typeof renderResultados === 'function') renderResultados();
   if (id === 'maps' && typeof mpAlMostrar === 'function') mpAlMostrar();
