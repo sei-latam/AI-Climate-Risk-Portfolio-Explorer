@@ -514,7 +514,7 @@ function paginaDesdeDireccion() {
   return APP_PAGES.includes(h) ? h : 'portfolio';
 }
 window.addEventListener('popstate', () => showPage(paginaDesdeDireccion(), false));
-document.addEventListener('DOMContentLoaded', () => showPage(paginaDesdeDireccion(), false));
+document.addEventListener('DOMContentLoaded', () => { showPage(paginaDesdeDireccion(), false); if (typeof renderBienvenida === 'function') renderBienvenida(); });
 
 function mapaMaximizado() {
   return document.querySelector('.map-pane-max')?.id?.replace('pane-', '') || null;
@@ -1912,7 +1912,7 @@ function handleFileUpload(event) {
   reader.readAsText(file);
 }
 
-function parseCSVData(csvText, fileName) {
+function parseCSVData(csvText, fileName, opts = {}) {
   const lines = csvText.replace(/\r/g, '').split('\n').filter(l => l.trim());
   if (lines.length < 2) return;
   const sep = lines[0].includes(';') ? ';' : lines[0].includes('\t') ? '\t' : ',';
@@ -1938,7 +1938,7 @@ function parseCSVData(csvText, fileName) {
   finalizarCargaMasiva();
   zoomToAllAssets();
   abrirPanelConsultas();
-  alert(t('{n} locations imported from {f}.', { n: added, f: fileName }));
+  if (!opts.silent) alert(t('{n} locations imported from {f}.', { n: added, f: fileName }));
 }
 
 function parseGeoJSONData(geoJson, fileName) {
@@ -2944,6 +2944,8 @@ function setLanguage(lang, opts = {}) {
 
 /** Vuelve a pintar lo que se genera desde JS en el idioma activo */
 function refreshDynamicUI() {
+  if (typeof renderBienvenida === 'function') renderBienvenida();
+  if (typeof tourPintar === 'function') tourPintar();
   const srcSel = document.getElementById('climate-source');
   if (srcSel) {
     const v = srcSel.value;

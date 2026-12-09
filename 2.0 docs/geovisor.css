@@ -430,3 +430,48 @@ html[data-theme="light"] .man-tab { color: #334155; }
 .man-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .man-in::placeholder { color: #475569; }
 html[data-theme="light"] .man-in::placeholder { color: #94a3b8; }
+/* ---- Bienvenida ---- */
+.bv-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; }
+.bv-tabs li { display: flex; gap: 9px; align-items: flex-start; font-size: 12px; line-height: 1.45; text-align: left; }
+.bv-tabs li i { color: #60a5fa; font-size: 12px; margin-top: 3px; width: 14px; text-align: center; }
+.bv-tabs li b { display: block; color: #f1f5f9; }
+.bv-tabs li span { color: #94a3b8; }
+@media (max-width: 640px) { .bv-tabs { grid-template-columns: 1fr; } }
+.bv-btn-sec { padding: 8px 20px; font-size: 13px; font-weight: 500; color: #94a3b8; border: 1px solid rgba(51,65,85,.5); border-radius: 8px; }
+.bv-btn-sec:hover { color: #fff; background: #1e293b; }
+.bv-btn-pri { padding: 8px 22px; font-size: 13px; font-weight: 600; color: #fff; background: #059669; border-radius: 8px; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 10px 15px -3px rgba(0,0,0,.3); }
+.bv-btn-pri:hover { background: #10b981; }
+
+/* ---- Recorrido guiado ---- */
+.tour-hole { position: fixed; z-index: 10000; border-radius: 12px; pointer-events: none; box-shadow: 0 0 0 9999px rgba(2,6,23,.62), 0 0 0 2px #3b82f6; transition: left .25s, top .25s, width .25s, height .25s; }
+.tour-pop { position: fixed; z-index: 10001; width: 350px; max-width: calc(100vw - 16px); background: #0f172a; color: #cbd5e1; border: 1px solid #334155; border-radius: 14px; box-shadow: 0 25px 50px -12px rgba(0,0,0,.6); padding: 14px 16px 12px; font-size: 12.5px; line-height: 1.55; transition: left .25s, top .25s; }
+.tour-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.tour-paso { font-size: 10.5px; font-weight: 700; color: #60a5fa; letter-spacing: .03em; }
+.tour-x { width: 24px; height: 24px; border-radius: 6px; color: #94a3b8; }
+.tour-x:hover { color: #fff; background: #1e293b; }
+.tour-t { font-size: 14.5px; font-weight: 700; color: #f8fafc; margin: 0 0 6px; }
+.tour-p { margin: 0 0 10px; }
+.tour-p b { color: #f1f5f9; }
+.tour-accion { width: 100%; margin: 2px 0 8px; padding: 7px 10px; border-radius: 8px; font-weight: 700; font-size: 12px; color: #fff; background: #2563eb; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.tour-accion:hover { background: #3b82f6; }
+.tour-accion:disabled { background: #065f46; color: #d1fae5; cursor: default; }
+.tour-nota { font-size: 11px; color: #fbbf24; margin: 0 0 8px; }
+.tour-nota.tour-err { color: #fca5a5; }
+.tour-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid #1e293b; padding-top: 10px; }
+.tour-btn { padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; color: #cbd5e1; border: 1px solid #334155; display: inline-flex; align-items: center; gap: 6px; }
+.tour-btn:hover { color: #fff; border-color: #3b82f6; }
+.tour-btn:disabled { opacity: .35; pointer-events: none; }
+.tour-btn-pri { color: #fff; background: #2563eb; border-color: #2563eb; }
+.tour-btn-pri:hover { background: #3b82f6; }
+.tour-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; max-width: 150px; }
+.tour-dots span { width: 5px; height: 5px; border-radius: 50%; background: #334155; }
+.tour-dots span.on { background: #60a5fa; }
+html[data-theme="light"] .tour-pop { background: #fff; color: #334155; border-color: #cbd5e1; }
+html[data-theme="light"] .tour-t, html[data-theme="light"] .tour-p b { color: #0f172a; }
+html[data-theme="light"] .tour-foot { border-color: #e2e8f0; }
+html[data-theme="light"] .tour-btn { color: #334155; border-color: #cbd5e1; }
+html[data-theme="light"] .tour-btn-pri { color: #fff; }
+html[data-theme="light"] .tour-dots span { background: #cbd5e1; }
+html[data-theme="light"] .tour-nota { color: #b45309; }
+html[data-theme="light"] .bv-tabs li b { color: #0f172a; }
+html[data-theme="light"] .bv-tabs li span { color: #475569; }

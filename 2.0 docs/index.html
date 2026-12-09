@@ -712,7 +712,7 @@
         <span class="font-bold text-slate-200 tracking-tight">Stockholm Environment Institute (SEI)</span>
       </div>
       <span class="text-slate-200">|</span>
-      <div class="flex gap-4 font-bold text-[10px] tracking-tight">
+      <div class="flex items-center gap-4 font-bold text-[10px] tracking-tight leading-none">
         <a href="https://www.sei.org/centres/latinoamerica/" target="_blank" class="text-slate-300 hover:text-blue-400 no-underline transition-all font-medium">About SEI</a>
         <span class="footer-clock flex items-center gap-1.5 font-medium text-slate-300 whitespace-nowrap bg-slate-900/70 border border-slate-700/80 rounded-full px-2.5 py-0.5">
           <span class="w-1.5 h-1.5 bg-blue-500 rounded-full animate-pulse"></span>
@@ -723,7 +723,7 @@
         <a href="https://github.com/sei-latam" target="_blank" class="text-slate-300 hover:text-blue-400 no-underline transition-all font-medium flex items-center gap-1"><i class="fab fa-github"></i> GitHub</a>
       </div>
       <span class="text-slate-200">|</span>
-      <div class="text-slate-200 font-bold text-[10px] tracking-tight">
+      <div class="text-slate-200 font-bold text-[10px] tracking-tight leading-none">
         © 2026 All rights reserved.
       </div>
     </div>
@@ -731,34 +731,8 @@
 
 <!-- MODAL DE BIENVENIDA / TERMINOS -->
 <div id="welcome-modal" class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-  <div class="bg-slate-900 text-slate-200 border border-slate-700 rounded-xl shadow-2xl max-w-2xl w-full flex flex-col max-h-[85vh] overflow-hidden">
-    
-    <div class="px-6 py-4 border-b border-slate-800 flex justify-between items-center bg-slate-950/50">
-      <div class="flex items-center gap-3">
-        <img src="logo-inst1.png" alt="Institutional Logo" class="h-8 w-auto object-contain">
-        <div class="h-6 w-[1px] bg-slate-700"></div>
-        <div>
-          <h2 class="text-lg font-bold text-white tracking-wide leading-none">AI Climate Risk Explorer Agent</h2>
-          <p class="text-[11px] text-slate-400 font-medium mt-0.5">Terms and Conditions of Use</p>
-        </div>
-      </div>
-    </div>
-    <div class="p-6 overflow-y-auto space-y-4 text-sm leading-relaxed text-slate-300 text-justify">
-      <p class="font-bold text-white text-center">Please read the following terms and conditions carefully</p>
-      <p data-i18n-html="welcome.p1"></p>
-      <div class="bg-slate-800/50 p-2 rounded-lg border-l-4 border-blue-500 text-slate-300 text-xs">
-        SEI is not responsible for the results and/or decisions derived from the use of data or combinations of layers displayed on the platform.
-      </div>
-    </div>
-    <div class="px-6 py-4 border-t border-slate-800 bg-slate-950/50 flex justify-end gap-3">
-      <button onclick="document.getElementById('welcome-modal').classList.add('hidden')" class="px-5 py-2 text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors border border-slate-700/50">
-        Decline
-      </button>
-      <button onclick="document.getElementById('welcome-modal').classList.add('hidden')" class="px-6 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg shadow-lg transition-all flex items-center gap-2">
-        <i class="fa-solid fa-check text-xs"></i> Accept
-      </button>
-    </div>
-  </div>
+  <!-- Contenido en tour.js (renderBienvenida): qué hace cada pestaña, términos y oferta del recorrido guiado -->
+  <div id="welcome-box" data-no-i18n class="bg-slate-900 text-slate-200 border border-slate-700 rounded-xl shadow-2xl max-w-2xl w-full flex flex-col max-h-[85vh] overflow-hidden"></div>
 </div>
 
 <!-- MODAL DE BIENVENIDA PARA USUARIOS DE SEI (tras iniciar sesión en Administration) -->
@@ -800,6 +774,7 @@
 <script src="results.js"></script>
 <script src="maps.js"></script>
 <script src="guide.js"></script>
+<script src="tour.js"></script>
 
 <!-- Pop-up flotante personalizado para Cesium 3D (Unificado) -->
 <div id="cesium-popup-container" class="hidden absolute z-50 bg-white rounded-xl shadow-2xl border border-slate-300 p-3 text-slate-900 pointer-events-auto transform -translate-x-1/2 -translate-y-full mb-3 min-w-[200px]">
