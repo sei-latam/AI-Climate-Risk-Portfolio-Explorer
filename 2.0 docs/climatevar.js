@@ -113,7 +113,7 @@ function renderCvForm() {
       <h3 class="cv-h">1. ${t('Your portfolio')}</h3>
       <p class="cv-txt">${t('{n} assets on the map', { n: activos.length })} ·
         <span class="${incompletos.length ? 'text-amber-400' : 'text-emerald-400'}">${t('{k} ready for Climate VaR', { k: activos.length - incompletos.length })}</span> ·
-        ${t('Currency')}: <b>${escapeHtml(ptState.currency)}</b></p>
+        ${t('Currency')}: <b>${escapeHtml(ptMoneda())}</b></p>
       ${incompletos.length ? `<p class="cv-warn"><i class="fa-solid fa-triangle-exclamation"></i> ${t('Complete these assets in the portfolio table: {a}', { a: escapeHtml(incompletos.slice(0, 6).map(a => a.name).join(', ')) + (incompletos.length > 6 ? '…' : '') })}</p>` : ''}
       <button type="button" class="pt-btn mt-1" onclick="showPage('portfolio')"><i class="fa-solid fa-table text-[10px]"></i><span>${t('Edit the portfolio')}</span></button>
     </section>
@@ -138,7 +138,7 @@ function renderCvForm() {
       <span class="cv-lbl">${t('Compare warming levels (°C)')}</span>
       ${cvChips('wls', CV_WLS, w => `+${w} °C`)}
       <span class="cv-lbl mt-2">${t('Scenarios for the Climate VaR (NGFS)')}</span>
-      <div class="cv-list">${CV_ESCENARIOS.map(s => `<label class="cv-check"><input type="checkbox" data-list="scenarios" value="${s.id}" ${p.scenarios.includes(s.id) ? 'checked' : ''}><span>${escapeHtml(escNombre(s.id))} <span class="text-slate-500 font-mono text-[10px]">${s.id}</span></span></label>`).join('')}</div>
+      <div class="cv-list">${CV_ESCENARIOS.map(s => `<label class="cv-check"><input type="checkbox" data-list="scenarios" value="${s.id}" ${p.scenarios.includes(s.id) ? 'checked' : ''}><span>${escapeHtml(escNombre(s.id))}</span></label>`).join('')}</div>
       <span class="cv-lbl mt-2">${t('Reference years of each scenario')}</span>
       ${cvChips('years', CV_ANIOS, a => a)}
       <div class="grid grid-cols-2 gap-2 mt-2">
@@ -283,7 +283,7 @@ function renderCvStatus() {
   const resumen = `<div class="cv-card">
       <div class="cv-card-h"><i class="fa-solid fa-list-check text-blue-400"></i>${t('What will be calculated')}</div>
       <ul class="cv-ul">
-        <li>${t('{n} assets', { n: activos.length })} · ${escapeHtml(ptState.currency)}</li>
+        <li>${t('{n} assets', { n: activos.length })} · ${escapeHtml(ptMoneda())}</li>
         <li>${t('{n} climate states', { n: estados.length })}: ${escapeHtml(estados.map(e => e.label).join(', ') || '—')}</li>
         <li>${t('Baseline')}: ${escapeHtml(estados.find(e => e.id === cvState.params.base_state)?.label || '—')} · ${t('Horizon')} ${cvState.params.horizon_year} · ${t('Discount')} ${cvState.params.discount_pct}%</li>
         <li>${t('Loss history')}: ${ptHistorial() && cvState.params.apply_history ? escapeHtml(ptHistorial().name) : t('not used')}</li>

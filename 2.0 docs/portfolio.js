@@ -48,10 +48,13 @@ const PT_COLS = [
 ];
 const PT_ATTRS = PT_COLS.filter(c => !['name', 'lat', 'lng'].includes(c.k)).map(c => c.k);
 
+const PT_MONEDAS_DEFECTO = ['millones COP', 'COP millions', 'milhões COP'];
+function ptMonedaGuardada() { const m = storageGet('ace-currency'); return m && !PT_MONEDAS_DEFECTO.includes(m) ? m : null; }
+
 const ptState = {
   selected: new Set(),
   focusId: null,
-  currency: storageGet('ace-currency') || 'millones COP',
+  currency: ptMonedaGuardada(),   // null = la unidad por defecto, en el idioma elegido (ptMoneda)
   historyFile: null,   // historial subido en Upload Data: { name, text, rows, unknownAssets }
   historyManual: [],   // pérdidas agregadas en Manual Data: [{ anio, canal, activo, perdida }]
   assetsFile: null,    // archivo de activos subido en Upload Data: { name, n }
@@ -292,9 +295,15 @@ function ptCargarEjemplo() {
   if (!nuevos && !completados) alert(t('The example assets are already in the portfolio.'));
 }
 
+/** Unidad de los valores: la que escribió el usuario o, por defecto, millones de COP en el idioma elegido */
+function ptMoneda() {
+  return ptState.currency || ({ en: 'COP millions', es: 'millones COP', pt: 'milhões COP' }[currentLang] || 'COP millions');
+}
+
 function ptCambiarMoneda(v) {
-  ptState.currency = String(v || '').trim() || 'millones COP';
-  storageSet('ace-currency', ptState.currency);
+  const v2 = String(v || '').trim();
+  ptState.currency = v2 && !PT_MONEDAS_DEFECTO.includes(v2) ? v2 : null;
+  storageSet('ace-currency', ptState.currency || '');
 }
 
 // --- Lo que el usuario sube (Upload Data) o crea (Manual Data) se muestra en esos mismos paneles ---
@@ -424,7 +433,7 @@ function ptPoblarTipologias() {
     if (v) sel.value = v;
   });
   const cur = document.getElementById('pt-currency');
-  if (cur && document.activeElement !== cur) cur.value = ptState.currency;
+  if (cur && document.activeElement !== cur) cur.value = ptMoneda();
 }
 
 // -------------------------------------------------------------------------

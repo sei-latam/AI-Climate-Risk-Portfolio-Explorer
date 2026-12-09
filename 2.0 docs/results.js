@@ -51,7 +51,7 @@ const rsFmt = (x, d = 0) => cvNum(Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : x, 
 /** formatRound() de DT: siempre con d decimales */
 const rsFmtFijo = (x, d) => (x == null || !Number.isFinite(+x)) ? '' :
   (Math.abs(+x) < 0.5 * Math.pow(10, -d) ? 0 : +x).toLocaleString(currentLang === 'en' ? 'en-US' : currentLang === 'pt' ? 'pt-BR' : 'es-CO', { minimumFractionDigits: d, maximumFractionDigits: d });
-const rsMoneda = () => escapeHtml(cvState.result?.meta?.currency || ptState.currency);
+const rsMoneda = () => escapeHtml(cvState.result?.meta?.currency || ptMoneda());
 
 // --- Descargas: los mismos CSV que descarga la app de R (vienen en el ZIP del servidor) ---
 let rsZipCache = null;
@@ -97,14 +97,14 @@ const rsBotonCsv = (nombre, etiqueta) =>
 // --- Tablas (datatable() de R: mismas columnas y redondeos) --------------
 function rsTablaR(filas, columnas, redondeo = {}) {
   if (!filas.length) return `<p class="cv-help">${t('No data')}</p>`;
+  const r = cvState.result?.results;
   const celda = (v, c) => {
     if (v == null) return '';
-    if (typeof v === 'boolean') return v ? 'true' : 'false';
     if (typeof v === 'number') return c in redondeo ? rsFmtFijo(v, redondeo[c]) : String(v);
-    return escapeHtml(String(v));
+    return escapeHtml(String(lbValor(c, v, r)));   // nombres internos del motor → idioma elegido
   };
   const num = c => typeof filas[0][c] === 'number' || c in redondeo;
-  return `<div class="rs-tw"><table class="rs-table"><thead><tr>${columnas.map(c => `<th class="${num(c) ? 'text-right' : ''}">${escapeHtml(c)}</th>`).join('')}</tr></thead>
+  return `<div class="rs-tw"><table class="rs-table"><thead><tr>${columnas.map(c => `<th class="${num(c) ? 'text-right' : ''}">${escapeHtml(lbCol(c))}</th>`).join('')}</tr></thead>
     <tbody>${filas.map(f => `<tr>${columnas.map(c => `<td class="${num(c) ? 'text-right font-mono' : ''}">${celda(f[c], c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 
@@ -284,7 +284,7 @@ function rsAvisoParams(r) {
   const ver = sup.find(f => f.parametro === 'version_parametros')?.valor || '';
   const fuente = sup.find(f => f.parametro === 'fuente_tipologias')?.valor || '';
   if (!/ilustrativos/.test(ver) && !/ilustrativos/.test(fuente)) return '';
-  return rsAlerta('warning', t('The parameters by typology are ILLUSTRATIVE ({v}). Do not use these results as an official figure until they are calibrated.', { v: escapeHtml(ver) }));
+  return rsAlerta('warning', t('The parameters by typology are ILLUSTRATIVE ({v}). Do not use these results as an official figure until they are calibrated.', { v: escapeHtml(lbVersion(ver)) }));
 }
 
 // output$aviso_cal
@@ -296,7 +296,7 @@ function rsAvisoCal(r) {
 
 // output$aviso_hist
 function rsAvisoHist(r) {
-  let s = (r.avisos_historial || []).map(x => rsAlerta('warning', escapeHtml(x))).join('');
+  let s = (r.avisos_historial || []).map(x => rsAlerta('warning', escapeHtml(lbMotor(x)))).join('');
   if ((r.canales_excluidos || []).length) {
     const eb = rsFilas(r.calibracion)[0]?.estado_base;
     const a = rsFilas(r.por_amenaza).filter(f => f.estado === eb && !f.incluido_en_total);
@@ -356,10 +356,10 @@ function rsClimateVaR(r) {
     <div class="rs-cols rs-cols-2">
       ${rsCard(t('Expected annual loss over time'), rsGrafica(w => rsGraficaLineas({ ancho: w,
         series: escenarios.map((e, i) => ({ nombre: escNombre(e), color: colEsc[i], puntos: rsFilas(cv.trayectoria).filter(f => f.escenario === e).map(f => [f.anio, f.perdida_anual_esperada]) })),
-        alto: 300, xFmt: v => String(Math.round(v)), yLab: t('Expected annual loss, {m}', { m: cvState.result?.meta?.currency || '' }),
+        alto: 300, xFmt: v => String(Math.round(v)), yLab: t('Expected annual loss, {m}', { m: cvState.result?.meta?.currency || ptMoneda() }),
         tituloLeyenda: t('Scenario'), nota: t('Between reference years it is interpolated; after the last one it is held.') })))}
       ${rsCard(t('Which hazard does the Climate VaR come from?'), rsGrafica(w => rsGraficaApiladas({ ancho: w,
-        categorias: escCv.map(escNombre), alto: 300, yLab: t('Average Climate VaR, {m}', { m: cvState.result?.meta?.currency || '' }),
+        categorias: escCv.map(escNombre), alto: 300, yLab: t('Average Climate VaR, {m}', { m: cvState.result?.meta?.currency || ptMoneda() }),
         pilas: amenazas.map(a => ({ nombre: rsAmenaza(a), color: RS_PAL_AMENAZA[a], valores: escCv.map(e => cvAm.find(f => f.escenario === e && f.amenaza === a)?.ClimateVaR || 0) })) })))}
     </div>
     ${rsCard(t('Climate VaR by asset'),
@@ -406,7 +406,7 @@ function rsCurva(r) {
     ancho: w, series: est.map(e => ({ nombre: rsEstado(e, r), color: rsColorEstado(r, e), puntos: cur.filter(f => f.estado === e).map(f => [f.prob_excedencia, f.perdida]) })),
     xLog: true, xFmt: v => `${cvNum(v * 100, 1)}%`, vline: 1 - r.alpha, tituloLeyenda: t('Climate'),
     xLab: t('Probability that the loss of one year is at least this (log scale)'),
-    yLab: t('Annual loss, {m}', { m: cvState.result?.meta?.currency || '' }),
+    yLab: t('Annual loss, {m}', { m: cvState.result?.meta?.currency || ptMoneda() }),
     nota: t('Dotted line: from there the loss in bad years is averaged. Simulation, not a forecast.')
   }));
 }
@@ -417,7 +417,7 @@ function rsAmenazaEstado(r) {
   const amenazas = Object.values(RS_AMENAZAS).filter(a => am.some(f => f.amenaza === a));
   return rsGrafica(w => rsGraficaApiladas({
     ancho: w, categorias: est.map(e => rsEstado(e, r)), rotar: true,
-    yLab: t('Expected annual loss, {m}', { m: cvState.result?.meta?.currency || '' }),
+    yLab: t('Expected annual loss, {m}', { m: cvState.result?.meta?.currency || ptMoneda() }),
     pilas: amenazas.map(a => ({ nombre: rsAmenaza(a), color: RS_PAL_AMENAZA[a], valores: est.map(e => am.find(f => f.estado === e && f.amenaza === a)?.EAL || 0) }))
   }));
 }
@@ -430,7 +430,7 @@ function rsActivos(r) {
   activos.sort((a, b) => media(a) - media(b));
   return rsGrafica(w => rsGraficaHorizontal({
     ancho: w, categorias: activos, alto: Math.max(340, 40 + activos.length * est.length * 9), tituloLeyenda: t('Climate'),
-    xLab: t('Average loss of the asset in the extreme years (contribution to the bad years), {m}', { m: cvState.result?.meta?.currency || '' }),
+    xLab: t('Average loss of the asset in the extreme years (contribution to the bad years), {m}', { m: cvState.result?.meta?.currency || ptMoneda() }),
     grupos: est.map(e => ({ nombre: rsEstado(e, r), color: rsColorEstado(r, e), valores: activos.map(a => pa.find(f => f.activo === a && f.estado === e)?.Cola_aporte || 0) }))
   }));
 }

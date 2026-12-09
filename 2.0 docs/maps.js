@@ -380,7 +380,7 @@ async function mpDibujar() {
         mpPunto(c.lat, c.lon, {
           radio: 8 + 22 * f.Cola_aporte / mx, borde: 'white', ancho: 1.5, relleno: pal.rgb(f.Cola_aporte), opacidad: 0.9,
           tooltip: escapeHtml(f.activo),
-          popup: `<b>${escapeHtml(f.activo)}</b><br>${escapeHtml(f.tipologia)}<br>${mpT('eal')}: ${rsFmt(f.EAL)}<br>${mpT('cola')}: ${rsFmt(f.Cola_aporte)}<br>${mpT('inund')}: ${rsFmt(f.EAL_inundacion)} | ${mpT('calor')}: ${rsFmt(f.EAL_calor)}<br>${mpT('sequia')}: ${rsFmt(f.EAL_sequia)}`
+          popup: `<b>${escapeHtml(f.activo)}</b><br>${escapeHtml(lbValor('tipologia', f.tipologia))}<br>${mpT('eal')}: ${rsFmt(f.EAL)}<br>${mpT('cola')}: ${rsFmt(f.Cola_aporte)}<br>${mpT('inund')}: ${rsFmt(f.EAL_inundacion)} | ${mpT('calor')}: ${rsFmt(f.EAL_calor)}<br>${mpT('sequia')}: ${rsFmt(f.EAL_sequia)}`
         });
       });
       if (d.length) leyenda = mpLeyenda(pal, mpT('leg_cola'));

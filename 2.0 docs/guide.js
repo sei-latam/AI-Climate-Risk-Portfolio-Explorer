@@ -22,8 +22,8 @@ const GU_TXT = {
     p_archivos: 'Data files and downloads',
     tip_1: 'Parameters by typology, read only. They are maintained by the technical team in the file parametros_tipologias.csv (next to the app); if it does not exist, the internal values are used.',
     tip_fuente: 'Current source: ', tip_version: 'Version: ',
-    tip_2: 'dano_X is the damage ratio (0 to 1) at X metres of flood depth. Vulnerability is fixed by typology; each asset only provides descriptive data.',
-    estados_nota: 'This column is only used in the GIRI file by climate mode (and as a fallback if the API does not report warming). The default values are an approximation (up to 2.0 °C or 1.5/2 °C scenarios: rcp26; the rest: rcp85). In the mix mode, the weight of each file comes from the warming of the state. Edit the rcp column with the selector.',
+    tip_2: '“Damage at X m” is the damage ratio (0 to 1) at X metres of flood depth. Vulnerability is fixed by typology; each asset only provides descriptive data.',
+    estados_nota: 'This column is only used in the GIRI file by climate mode (and as a fallback if the API does not report warming). The default values are an approximation (up to 2.0 °C or 1.5/2 °C scenarios: RCP 2.6; the rest: RCP 8.5). In the mix mode, the weight of each file comes from the warming of the state. Change the flood RCP with the selector.',
     tipo_wl: 'warming level', tipo_esc: 'scenario + year',
     h_wl: 'Warming level reported by the API for each state',
     h_expo: 'CIE hazards by asset',
@@ -46,8 +46,8 @@ const GU_TXT = {
     p_archivos: 'Archivos y descargas de datos',
     tip_1: 'Parámetros por tipología, solo lectura. Los mantiene el equipo técnico en el archivo parametros_tipologias.csv (junto a la app); si no existe se usan los valores internos.',
     tip_fuente: 'Fuente actual: ', tip_version: 'Versión: ',
-    tip_2: 'dano_X es la razón de daño (0 a 1) a X metros de profundidad de inundación. La vulnerabilidad es fija por tipología; por activo solo se aportan datos descriptivos.',
-    estados_nota: 'Esta columna solo se usa en el modo de archivo GIRI según el clima (y como respaldo si la API no reporta calentamiento). Los valores por defecto son una aproximación (hasta 2.0 °C o escenarios 1.5/2 °C: rcp26; el resto: rcp85). En el modo de mezcla, el peso de cada archivo sale del calentamiento del estado. Edita la columna rcp con el selector.',
+    tip_2: '“Daño a X m” es la razón de daño (0 a 1) a X metros de profundidad de inundación. La vulnerabilidad es fija por tipología; por activo solo se aportan datos descriptivos.',
+    estados_nota: 'Esta columna solo se usa en el modo de archivo GIRI según el clima (y como respaldo si la API no reporta calentamiento). Los valores por defecto son una aproximación (hasta 2.0 °C o escenarios 1.5/2 °C: RCP 2.6; el resto: RCP 8.5). En el modo de mezcla, el peso de cada archivo sale del calentamiento del estado. Cambie el RCP de inundación con el selector.',
     tipo_wl: 'nivel de calentamiento', tipo_esc: 'escenario + año',
     h_wl: 'Nivel de calentamiento que reporta la API para cada estado',
     h_expo: 'Amenazas CIE por activo',
@@ -59,7 +59,7 @@ const GU_TXT = {
     cargando: 'Cargando…',
     reintentar: 'Intentar de nuevo',
     rol: {},
-    fuente_interna: null
+    fuente_interna: 'valores internos (ilustrativos)'
   },
   pt: {
     p_metodo: 'Como é calculado',
@@ -70,8 +70,8 @@ const GU_TXT = {
     p_archivos: 'Arquivos e downloads de dados',
     tip_1: 'Parâmetros por tipologia, somente leitura. São mantidos pela equipe técnica no arquivo parametros_tipologias.csv (junto ao app); se ele não existir, são usados os valores internos.',
     tip_fuente: 'Fonte atual: ', tip_version: 'Versão: ',
-    tip_2: 'dano_X é a razão de dano (0 a 1) a X metros de profundidade de inundação. A vulnerabilidade é fixa por tipologia; cada ativo só fornece dados descritivos.',
-    estados_nota: 'Esta coluna só é usada no modo de arquivo GIRI por clima (e como reserva se a API não informar o aquecimento). Os valores padrão são uma aproximação (até 2.0 °C ou cenários de 1.5/2 °C: rcp26; o resto: rcp85). No modo de mistura, o peso de cada arquivo vem do aquecimento do estado. Edite a coluna rcp com o seletor.',
+    tip_2: '“Dano a X m” é a razão de dano (0 a 1) a X metros de profundidade de inundação. A vulnerabilidade é fixa por tipologia; cada ativo só fornece dados descritivos.',
+    estados_nota: 'Esta coluna só é usada no modo de arquivo GIRI por clima (e como reserva se a API não informar o aquecimento). Os valores padrão são uma aproximação (até 2.0 °C ou cenários de 1.5/2 °C: RCP 2.6; o resto: RCP 8.5). No modo de mistura, o peso de cada arquivo vem do aquecimento do estado. Mude o RCP de inundação com o seletor.',
     tipo_wl: 'nível de aquecimento', tipo_esc: 'cenário + ano',
     h_wl: 'Nível de aquecimento informado pela API para cada estado',
     h_expo: 'Ameaças CIE por ativo',
@@ -153,40 +153,40 @@ const GU_ROLES = [
     en: 'Flood: direct damage (depth-damage curve by typology) and interruption. CIE does not provide flood damage; GIRI is the only source.',
     pt: 'Inundação: dano direto (curva profundidade-dano por tipologia) e interrupção. O CIE não traz dano por inundação; o GIRI é a única fonte.',
     v_en: 'GIRI flood (RP 25 to 500)', v_pt: 'Inundação GIRI (RP 25 a 500)' },
-  { variable: 'labour-productivity-loss', rol: 'Genera pérdida',
+  { variable: 'labour-productivity-loss', codes: ['labour-productivity-loss'], rol: 'Genera pérdida',
     es: 'Calor: ingresos x intensidad laboral x pérdida de productividad (%). Ya integra temperatura y humedad (Foster et al. 2021).',
     en: 'Heat: revenue x labour intensity x productivity loss (%). It already integrates temperature and humidity (Foster et al. 2021).',
     pt: 'Calor: receita x intensidade de trabalho x perda de produtividade (%). Já integra temperatura e umidade (Foster et al. 2021).' },
-  { variable: 'spei_gamma_12 (nivel) y wsi (vulnerabilidad)', rol: 'Genera pérdida',
+  { variable: 'SPEI 12 meses (nivel) y estrés hídrico WSI (vulnerabilidad)', rol: 'Genera pérdida',
     es: 'Sequía y agua: SPEI define qué tan seco es el año; WSI (demanda/oferta de agua) modula cuánto duele. Ingresos x dependencia de agua x WSI x severidad por SPEI.',
     en: 'Drought and water: SPEI defines how dry the year is; WSI (water demand/supply) modulates how much it hurts. Revenue x water dependence x WSI x severity by SPEI.',
     pt: 'Seca e água: o SPEI define quão seco é o ano; o WSI (demanda/oferta de água) modula quanto dói. Receita x dependência de água x WSI x severidade pelo SPEI.',
-    v_en: 'spei_gamma_12 (level) and wsi (vulnerability)', v_pt: 'spei_gamma_12 (nível) e wsi (vulnerabilidade)' },
-  { variable: 'TXx, HI-danger, wet_bulb_temperature', rol: 'Solo contexto',
+    v_en: '12-month SPEI (level) and water stress WSI (vulnerability)', v_pt: 'SPEI 12 meses (nível) e estresse hídrico WSI (vulnerabilidade)' },
+  { variable: 'TXx, HI-danger, wet_bulb_temperature', codes: ['TXx', 'HI-danger', 'wet_bulb_temperature'], rol: 'Solo contexto',
     es: 'Son los insumos de la productividad laboral. Sumarlos duplicaría el calor.',
     en: 'They are the inputs of labour productivity. Adding them would double count heat.',
     pt: 'São os insumos da produtividade do trabalho. Somá-los duplicaria o calor.' },
-  { variable: 'consecutive_dry_days, spei_gamma_12_min', rol: 'Solo contexto',
+  { variable: 'consecutive_dry_days, spei_gamma_12_min', codes: ['consecutive_dry_days', 'spei_gamma_12_min'], rol: 'Solo contexto',
     es: 'Miden el mismo déficit de agua que el SPEI. Sumarlos duplicaría la sequía.',
     en: 'They measure the same water deficit as SPEI. Adding them would double count drought.',
     pt: 'Medem o mesmo déficit de água que o SPEI. Somá-los duplicaria a seca.' },
-  { variable: 'rx5day, rx1day', rol: 'Solo contexto',
+  { variable: 'rx5day, rx1day', codes: ['rx5day', 'rx1day'], rol: 'Solo contexto',
     es: 'CIE los entrega como cambio relativo (%), no en mm, así que no sirven para un umbral absoluto. Además se solapan con la inundación.',
     en: 'CIE delivers them as relative change (%), not in mm, so they cannot be used for an absolute threshold. They also overlap with flooding.',
     pt: 'O CIE os entrega como mudança relativa (%), não em mm, então não servem para um limiar absoluto. Além disso, se sobrepõem à inundação.' },
-  { variable: 'fwixd', rol: 'Solo contexto',
+  { variable: 'fwixd', codes: ['fwixd'], rol: 'Solo contexto',
     es: 'Incendio: no hay función de daño estándar por tipología todavía. Módulo candidato.',
     en: 'Wildfire: there is no standard damage function by typology yet. Candidate module.',
     pt: 'Incêndio: ainda não há função de dano padrão por tipologia. Módulo candidato.' },
-  { variable: 'tasAdjust, prAdjust', rol: 'Solo contexto',
+  { variable: 'tasAdjust, prAdjust', codes: ['tasAdjust', 'prAdjust'], rol: 'Solo contexto',
     es: 'Promedios climáticos sin función de daño.',
     en: 'Climate averages without a damage function.',
     pt: 'Médias climáticas sem função de dano.' },
-  { variable: 'dis (caudal de ríos, cambio %)', rol: 'Mueve la inundación en el tiempo',
+  { variable: 'Caudal de ríos (cambio %)', rol: 'Mueve la inundación en el tiempo',
     es: 'Inundación en el tiempo: solo se usa en el modo caudal, donde el cambio relativo del caudal (frente a la línea base) mueve el período de retorno de las profundidades de GIRI. No genera daño por sí solo.',
     en: 'Flood over time: only used in the discharge mode, where the relative change in discharge (against the baseline) shifts the return period of the GIRI depths. It does not generate damage on its own.',
     pt: 'Inundação no tempo: só é usado no modo vazão, onde a mudança relativa da vazão (frente à linha de base) desloca o período de retorno das profundidades do GIRI. Não gera dano por si só.',
-    v_en: 'dis (river discharge, % change)', v_pt: 'dis (vazão dos rios, mudança %)' }
+    v_en: 'River discharge (% change)', v_pt: 'Vazão dos rios (mudança %)' }
 ];
 
 // --- Datos del servidor (tipologías y archivos GIRI) ------------------------------------
@@ -212,14 +212,14 @@ const guFondo = { verde: 'gu-ok', rojo: 'gu-bad', gris: 'gu-ctx' };
 /** Tabla como datatable(): mismas columnas; colores por celda (formatStyle) */
 function guTabla(filas, columnas, { redondeo = {}, estilo = {} } = {}) {
   if (!filas.length) return `<p class="cv-help">${t('No data')}</p>`;
+  const r = cvState.result?.results;
   const celda = (v, c) => {
     if (v == null) return '';
-    if (typeof v === 'boolean') return v ? 'true' : 'false';
     if (typeof v === 'number') return c in redondeo ? rsFmtFijo(v, redondeo[c]) : String(v);
-    return escapeHtml(String(v));
+    return escapeHtml(String(lbValor(c, v, r)));   // nombres internos → idioma elegido
   };
   const num = c => c in redondeo || filas.some(f => typeof f[c] === 'number');
-  return `<div class="rs-tw"><table class="rs-table gu-table"><thead><tr>${columnas.map(c => `<th class="${num(c) ? 'text-right' : ''}">${escapeHtml(c)}</th>`).join('')}</tr></thead>
+  return `<div class="rs-tw"><table class="rs-table gu-table"><thead><tr>${columnas.map(c => `<th class="${num(c) ? 'text-right' : ''}">${escapeHtml(lbCol(c))}</th>`).join('')}</tr></thead>
     <tbody>${filas.map(f => `<tr>${columnas.map(c => {
       const cls = [num(c) ? 'text-right font-mono' : '', estilo[c] ? guFondo[estilo[c](f[c])] || '' : ''].join(' ');
       return `<td class="${cls}">${celda(f[c], c)}</td>`;
@@ -262,7 +262,7 @@ function renderGuia() {
 function guRoles() {
   const L = currentLang;
   const filas = GU_ROLES.map(x => ({
-    variable: (L === 'en' && x.v_en) || (L === 'pt' && x.v_pt) || x.variable,
+    variable: x.codes ? x.codes.map(mpVar).join(', ') : (L === 'en' && x.v_en) || (L === 'pt' && x.v_pt) || x.variable,
     rol: (GU_TXT[L] || GU_TXT.en).rol[x.rol] || x.rol,
     _rol: x.rol,
     canal_o_motivo: x[L] || x.en
@@ -279,10 +279,9 @@ function guTipologias() {
   return [
     h.typologies_notice ? `<div class="rs-alert rs-alert-warning">${escapeHtml(h.typologies_notice)}</div>` : '',
     `<p class="gu-p">${guT('tip_1')}</p>`,
-    `<p class="gu-p"><b>${guT('tip_fuente')}</b>${escapeHtml(fuente || '')} | <b>${guT('tip_version')}</b>${escapeHtml(h.params_version || '')}</p>`,
+    `<p class="gu-p"><b>${guT('tip_fuente')}</b>${escapeHtml(fuente || '')} | <b>${guT('tip_version')}</b>${escapeHtml(lbVersion(h.params_version || ''))}</p>`,
     `<p class="gu-p gu-muted">${guT('tip_2')}</p>`,
-    guTabla(rsFilas(h.typologies).map(f => ({ ...f, descripcion: currentLang === 'es' ? f.descripcion : tipNombre(f.tipologia) })),
-      h.typologies.columns)
+    guTabla(rsFilas(h.typologies), h.typologies.columns.filter(c => c !== 'descripcion'))
   ].join('');
 }
 
@@ -295,11 +294,11 @@ function guEstados() {
   const est = cvEstados();
   if (!est.length) return `<p class="cv-help">${t('No data')}</p>`;
   const ov = cvState.params.rcp_overrides || {};
-  return `<div class="rs-tw"><table class="rs-table gu-table"><thead><tr><th>estado</th><th>etiqueta</th><th>tipo</th><th>rcp</th></tr></thead><tbody>
+  return `<div class="rs-tw"><table class="rs-table gu-table"><thead><tr><th>${lbCol('etiqueta')}</th><th>${lbCol('tipo')}</th><th>${lbCol('rcp')}</th></tr></thead><tbody>
     ${est.map(e => {
       const v = ov[e.id] || guRcpDefecto(e);
-      return `<tr><td>${escapeHtml(e.id)}</td><td>${escapeHtml(e.label)}</td><td>${guT(e.tipo === 'wl' ? 'tipo_wl' : 'tipo_esc')}</td>
-        <td><select class="pt-ctl gu-rcp" onchange="guCambiarRcp('${e.id}', this.value)">${['rcp26', 'rcp85'].map(x => `<option ${x === v ? 'selected' : ''}>${x}</option>`).join('')}</select></td></tr>`;
+      return `<tr><td>${escapeHtml(e.label)}</td><td>${guT(e.tipo === 'wl' ? 'tipo_wl' : 'tipo_esc')}</td>
+        <td><select class="pt-ctl gu-rcp" onchange="guCambiarRcp('${e.id}', this.value)">${['rcp26', 'rcp85'].map(x => `<option value="${x}" ${x === v ? 'selected' : ''}>${lbValor('rcp', x)}</option>`).join('')}</select></td></tr>`;
     }).join('')}</tbody></table></div>`;
 }
 function guCambiarRcp(id, valor) {

@@ -964,7 +964,8 @@ async function loadClimateData() {
     const help = src.missingHelp || (state.source === 'cie_api'
       ? 'The live CIE API may block browser requests (CORS). Use the GitHub source or a proxy.'
       : 'Check your connection or the file name in the repository.');
-    setClimateStatus(() => `<i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(err.message)}<br><span class="text-slate-400">${t(help)}</span>`, 'error');
+    const sinRed = /failed to fetch|networkerror|load failed/i.test(err.message);
+    setClimateStatus(() => `<i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(sinRed ? t('Could not reach the server. Check your connection and try again.') : err.message)}<br><span class="text-slate-400">${t(help)}</span>`, 'error');
   } finally {
     if (token === state.loadToken) state.loading = false;
   }
