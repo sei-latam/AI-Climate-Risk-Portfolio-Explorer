@@ -632,7 +632,7 @@
 </section>
 
 <!-- PÁGINA · IA Y REPORTES: el panel de agentes vive aquí -->
-<section id="page-ai" data-page="ai" class="app-page hidden fixed z-10 left-4 right-4 top-[68px] bottom-[52px] flex flex-row gap-3">
+<section id="page-ai" data-page="ai" class="app-page hidden fixed z-10 left-4 right-4 top-[68px] bottom-[52px] flex flex-row">
 <div id="ai-chat-panel" class="relative z-30 w-full shrink-0 bg-[#0f172a]/80 backdrop-blur-md border border-slate-800/90 rounded-2xl shadow-2xl flex flex-col overflow-hidden transition-all duration-300">
     
   <div class="p-3 bg-gradient-to-r from-slate-800 via-slate-950 to-slate-800 border-b border-slate-800/80 flex items-center justify-between shrink-0 relative overflow-hidden">
@@ -695,6 +695,7 @@
     </div>
   </div>
   <!-- Gobernanza de la IA (aiadmin.js): solo con sesión @sei.org, al lado del chat y en tiempo real -->
+  <div id="gv-split" class="hidden" role="separator" aria-orientation="vertical"></div>
   <aside id="gov-panel" data-no-i18n class="hidden">
     <div class="gv-head">
       <div class="gv-title"><i class="fa-solid fa-user-shield"></i> <span data-t="govTitle"></span> <span class="proto" data-t="proto"></span></div>

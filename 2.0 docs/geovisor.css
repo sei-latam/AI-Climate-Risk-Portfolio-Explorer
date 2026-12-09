@@ -596,10 +596,16 @@ html[data-theme="light"] #gov-panel {
 #gov-panel .bars .fill { height:100%; background:var(--blue); border-radius:99px; }
 #page-ai #ai-chat-panel { min-width: 0; width: auto; }
 #page-ai.gv-wide #ai-chat-panel { display: none; }
-#gov-panel { container: gv / inline-size; flex: 0 0 min(46%, 820px); min-width: 380px; display: flex; flex-direction: column; min-height: 0;
+#gov-panel { container: gv / inline-size; flex: 0 0 var(--gv-w, min(46%, 820px)); min-width: 360px; display: flex; flex-direction: column; min-height: 0;
   background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; font: 13px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; box-shadow: var(--shadow); }
 #gov-panel.hidden { display: none; }
 #page-ai.gv-wide #gov-panel { flex: 1 1 auto; }
+/* divisor arrastrable entre el chat y la gobernanza */
+#gv-split { flex: 0 0 12px; cursor: col-resize; position: relative; touch-action: none; }
+#gv-split.hidden, #page-ai.gv-wide #gv-split { display: none; }
+#gv-split::after { content: ''; position: absolute; top: 50%; left: 50%; width: 4px; height: 48px; margin: -24px 0 0 -2px; border-radius: 4px; background: #475569; opacity: .6; transition: opacity .15s, background .15s; }
+#gv-split:hover::after, #gv-split.gv-drag::after { opacity: 1; background: #3b82f6; height: 80px; margin-top: -40px; }
+body.gv-arrastrando { cursor: col-resize; user-select: none; }
 #gov-panel .gv-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
 #gov-panel .gv-title { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--strong); font-size: 13px; }
 #gov-panel .gv-title > i { color: var(--green); }

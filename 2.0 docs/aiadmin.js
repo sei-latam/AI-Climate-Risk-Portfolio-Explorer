@@ -539,17 +539,17 @@ function govInit() {
       noticePanel:'<b>Prototype with sample data.</b> This panel shows, in real time, how SEI specialists review the work of the AI agents. Questions you ask on the left appear here at once (marked <b>Live</b>). Decisions are stored only in this browser.',
       liveTitle:'Live · agent workflow', liveIdle:'No question in progress. Ask the agents on the left and follow each step here.',
       st_wait:'Waiting', st_run:'Working…', st_done:'Done', inQueue:'In the review queue', openItem:'Review it',
-      fbIn:'Survey received: {r}/5', delivered:'Delivered: {c}', nAssets:'{n} assets', validatedN:'{n} assets with data' },
+      fbIn:'Survey received: {r}/5', dragResize:'Drag to resize · double-click to reset', delivered:'Delivered: {c}', nAssets:'{n} assets', validatedN:'{n} assets with data' },
     es: { govTitle:'Gobernanza de la IA', expand:'Ampliar el panel', collapse:'Volver a la vista lado a lado',
       noticePanel:'<b>Prototipo con datos de ejemplo.</b> Este panel muestra, en tiempo real, cómo los especialistas de SEI revisan el trabajo de los agentes de IA. Las preguntas que haga a la izquierda aparecen aquí de inmediato (marcadas <b>En vivo</b>). Las decisiones se guardan solo en este navegador.',
       liveTitle:'En vivo · flujo de agentes', liveIdle:'No hay ninguna pregunta en curso. Pregúntele a los agentes a la izquierda y siga cada paso aquí.',
       st_wait:'En espera', st_run:'Trabajando…', st_done:'Listo', inQueue:'En la cola de revisión', openItem:'Revisarla',
-      fbIn:'Encuesta recibida: {r}/5', delivered:'Entregada: {c}', nAssets:'{n} activos', validatedN:'{n} activos con datos' },
+      fbIn:'Encuesta recibida: {r}/5', dragResize:'Arrastre para ajustar el ancho · doble clic para restablecer', delivered:'Entregada: {c}', nAssets:'{n} activos', validatedN:'{n} activos con datos' },
     pt: { govTitle:'Governança da IA', expand:'Ampliar o painel', collapse:'Voltar à visão lado a lado',
       noticePanel:'<b>Protótipo com dados de exemplo.</b> Este painel mostra, em tempo real, como os especialistas do SEI revisam o trabalho dos agentes de IA. As perguntas que você fizer à esquerda aparecem aqui na hora (marcadas <b>Ao vivo</b>). As decisões ficam salvas apenas neste navegador.',
       liveTitle:'Ao vivo · fluxo de agentes', liveIdle:'Nenhuma pergunta em andamento. Pergunte aos agentes à esquerda e acompanhe cada passo aqui.',
       st_wait:'Aguardando', st_run:'Trabalhando…', st_done:'Pronto', inQueue:'Na fila de revisão', openItem:'Revisar',
-      fbIn:'Pesquisa recebida: {r}/5', delivered:'Entregue: {c}', nAssets:'{n} ativos', validatedN:'{n} ativos com dados' }
+      fbIn:'Pesquisa recebida: {r}/5', dragResize:'Arraste para ajustar a largura · clique duplo para restaurar', delivered:'Entregue: {c}', nAssets:'{n} ativos', validatedN:'{n} ativos com dados' }
   };
   ['en', 'es', 'pt'].forEach(function (l) { Object.assign(T[l], GV_EXTRA[l]); });
 
@@ -610,6 +610,45 @@ function govInit() {
     b.title = tr(ancho ? 'collapse' : 'expand');
     b.innerHTML = '<i class="fa-solid ' + (ancho ? 'fa-down-left-and-up-right-to-center' : 'fa-up-right-and-down-left-from-center') + '"></i>';
   }
+  // ---------------- Divisor arrastrable (ancho guardado en este navegador) ----------------
+  var GV_W_KEY = 'ace-gov-w', GV_MIN = 360, CHAT_MIN = 420;
+  function aplicarAncho(px, guardar) {
+    var pg = document.getElementById('page-ai'), W = pg.getBoundingClientRect().width;
+    if (!W) return;
+    px = Math.max(GV_MIN, Math.min(px, W - CHAT_MIN - 12));
+    pg.style.setProperty('--gv-w', Math.round(px) + 'px');
+    if (guardar) set(GV_W_KEY, (px / W).toFixed(4));
+  }
+  function anchoGuardado() {
+    var f = parseFloat(get(GV_W_KEY)), pg = document.getElementById('page-ai'), W = pg.getBoundingClientRect().width;
+    if (f > 0 && f < 1 && W) aplicarAncho(f * W, false);
+  }
+  (function () {
+    var sp = document.getElementById('gv-split');
+    sp.title = tr('dragResize');
+    sp.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); sp.setPointerCapture(e.pointerId);
+      sp.classList.add('gv-drag'); document.body.classList.add('gv-arrastrando');
+    });
+    sp.addEventListener('pointermove', function (e) {
+      if (!sp.classList.contains('gv-drag')) return;
+      var r = document.getElementById('page-ai').getBoundingClientRect();
+      aplicarAncho(r.right - e.clientX - 6, false);
+    });
+    function soltar(e) {
+      if (!sp.classList.contains('gv-drag')) return;
+      sp.classList.remove('gv-drag'); document.body.classList.remove('gv-arrastrando');
+      var r = document.getElementById('page-ai').getBoundingClientRect();
+      aplicarAncho(r.right - e.clientX - 6, true);
+    }
+    sp.addEventListener('pointerup', soltar);
+    sp.addEventListener('pointercancel', soltar);
+    sp.addEventListener('dblclick', function () {
+      del(GV_W_KEY); document.getElementById('page-ai').style.removeProperty('--gv-w');
+    });
+    window.addEventListener('resize', anchoGuardado);
+  })();
+
   // Cambios hechos en /admin/ en otra pestaña de este navegador
   window.addEventListener('storage', function (e) {
     if (e.key === ADMIN_KEY || e.key === 'ace-hitl-runs') govRefrescar();
@@ -620,15 +659,19 @@ function govInit() {
     if (!govVisible()) return;
     USER = cvSesion.user.email;
     renderAll(); renderLive(); pintarExpandir(); marcarPestana();
+    if (currentPage === 'ai') anchoGuardado();
+    var sp = document.getElementById('gv-split'); if (sp) sp.title = tr('dragResize');
   };
   window.govRefrescar = function () {
     S = loadState(); mergeLive(); saveState();
     window.govRender();
   };
+  window.govAlMostrar = function () { if (govVisible()) anchoGuardado(); };
   window.govVivo = function () { if (govVisible()) { renderLive(); } };
   window.govAcceso = function () {
     var on = govVisible();
     P().classList.toggle('hidden', !on);
+    document.getElementById('gv-split').classList.toggle('hidden', !on);
     document.getElementById('page-ai').classList.toggle('gv-on', on);
     if (!on) document.getElementById('page-ai').classList.remove('gv-wide');
     if (on) window.govRefrescar(); else marcarPestana();

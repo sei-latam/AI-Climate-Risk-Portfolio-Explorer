@@ -509,6 +509,7 @@ function showPage(id, actualizarDireccion = true) {
   if (id === 'results' && typeof renderResultados === 'function') renderResultados();
   if (id === 'maps' && typeof mpAlMostrar === 'function') mpAlMostrar();
   if (id === 'guide' && typeof renderGuia === 'function') renderGuia();
+  if (id === 'ai' && typeof govAlMostrar === 'function') govAlMostrar();
   if (actualizarDireccion) {
     const hash = id === 'portfolio' ? '' : `#${id}`;
     if (location.hash !== hash) history.pushState(null, '', hash || (location.pathname + location.search));
