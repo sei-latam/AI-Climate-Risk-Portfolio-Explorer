@@ -260,6 +260,7 @@ function govInit() {
     if (it.survey && it.survey.rating && it.survey.rating <= 2) f.push('fl_rating');
     if (it.survey && it.survey.useful === false) f.push('fl_useful');
     if (it.outside) f.push('fl_outside');
+    (it.flagsChat || []).forEach(function (x) { var k = { fallback: 'fl_fallback', out_of_scope: 'fl_oos', advice: 'fl_advice' }[x]; if (k) f.push(k); });
     return f;
   }
   function isPending(it) { return it.status === 'pending'; }
@@ -371,6 +372,8 @@ function govInit() {
       (it.origin === 'live' ? '<span class="badge b-live"><i class="fa-solid fa-bolt"></i> ' + tr('live') + '</span>' : '') +
       flags(it).map(function (f) { return '<span class="badge b-flag"><i class="fa-solid fa-flag"></i> ' + tr(f) + '</span>'; }).join('') + '</div></div>';
 
+    if (it.tipo === 'chat') h += chatPasos(it);
+    else {
     h += '<div class="steps">';
     // Agente 1
     h += '<div class="step s1"><div class="t"><span class="n">1</span><i class="fa-solid fa-magnifying-glass-chart" style="color:var(--sky)"></i> ' + tr('a1') + '</div><div class="c"><div class="kv">' +
@@ -404,6 +407,7 @@ function govInit() {
       (sv && sv.rating ? '<div><span>' + tr('survey') + '</span>' + stars(sv.rating) + ' ' + sv.rating + '/5</div><div><span>' + tr('useful') + '</span>' + (sv.useful == null ? '—' : sv.useful ? tr('yes') : '<b style="color:var(--rose)">' + tr('no') + '</b>') + '</div>' : '<div><span>' + tr('survey') + '</span><span class="faint">' + tr('noSurvey') + '</span></div>') +
       '</div>' + (sv && sv.comment ? '<div class="answer" style="margin-top:8px"><i class="fa-solid fa-quote-left faint"></i> ' + esc(sv.comment) + '</div>' : '') + '</div></div>';
     h += '</div>';
+    }
 
     // Revisión humana
     if (isPending(it)) {
@@ -539,17 +543,35 @@ function govInit() {
       noticePanel:'<b>Prototype with sample data.</b> This panel shows, in real time, how SEI specialists review the work of the AI agents. Questions you ask on the left appear here at once (marked <b>Live</b>). Decisions are stored only in this browser.',
       liveTitle:'Live · agent workflow', liveIdle:'No question in progress. Ask the agents on the left and follow each step here.',
       st_wait:'Waiting', st_run:'Working…', st_done:'Done', inQueue:'In the review queue', openItem:'Review it',
-      fbIn:'Survey received: {r}/5', dragResize:'Drag to resize · double-click to reset', delivered:'Delivered: {c}', nAssets:'{n} assets', validatedN:'{n} assets with data' },
+      fbIn:'Survey received: {r}/5', dragResize:'Drag to resize · double-click to reset',
+      n1:'1. Understand', n1s:'language, follow-up, own data', n2:'2. Gather', n2s:'knowledge base + your data', n3:'3. Respond', n3s:'answer + verification', n4:'4. Deliver', n4s:'sources + useful / not useful', nUserS:'AI & Reports · conversation',
+      c1:'Understand', c2:'Gather (knowledge base and your data)', c3:'Respond and verify', c4:'Deliver', st_err:'Error', cErr:'The assistant server did not answer.',
+      cFollow:'follow-up', cOwn:'about own data', cAdvice:'advice', cNoKb:'no knowledge card under the cut-off', cData:'characters of data on screen:',
+      cTries:'{n} attempt(s)', cFixed:'the verifier asked for a correction', cUseful:'useful', cNoSources:'No sources (answer without platform information).', cLatency:'Time',
+      k_answer:'answer', k_out_of_scope:'outside the platform', k_advice:'advice request (refused)', k_failed:'no safe answer',
+      fl_fallback:'No safe answer', fl_oos:'Outside the platform', fl_advice:'Advice request', delivered:'Delivered: {c}', nAssets:'{n} assets', validatedN:'{n} assets with data' },
     es: { govTitle:'Gobernanza de la IA', expand:'Ampliar el panel', collapse:'Volver a la vista lado a lado',
       noticePanel:'<b>Prototipo con datos de ejemplo.</b> Este panel muestra, en tiempo real, cómo los especialistas de SEI revisan el trabajo de los agentes de IA. Las preguntas que haga a la izquierda aparecen aquí de inmediato (marcadas <b>En vivo</b>). Las decisiones se guardan solo en este navegador.',
       liveTitle:'En vivo · flujo de agentes', liveIdle:'No hay ninguna pregunta en curso. Pregúntele a los agentes a la izquierda y siga cada paso aquí.',
       st_wait:'En espera', st_run:'Trabajando…', st_done:'Listo', inQueue:'En la cola de revisión', openItem:'Revisarla',
-      fbIn:'Encuesta recibida: {r}/5', dragResize:'Arrastre para ajustar el ancho · doble clic para restablecer', delivered:'Entregada: {c}', nAssets:'{n} activos', validatedN:'{n} activos con datos' },
+      fbIn:'Encuesta recibida: {r}/5', dragResize:'Arrastre para ajustar el ancho · doble clic para restablecer',
+      n1:'1. Entender', n1s:'idioma, continuación, datos propios', n2:'2. Reunir', n2s:'base de conocimiento + sus datos', n3:'3. Responder', n3s:'respuesta + verificación', n4:'4. Entregar', n4s:'fuentes + útil / no útil', nUserS:'IA y reportes · conversación',
+      c1:'Entender', c2:'Reunir (base de conocimiento y sus datos)', c3:'Responder y verificar', c4:'Entregar', st_err:'Error', cErr:'El servidor del asistente no respondió.',
+      cFollow:'continuación', cOwn:'sobre sus datos', cAdvice:'asesoría', cNoKb:'ninguna ficha bajo el corte', cData:'caracteres de datos en pantalla:',
+      cTries:'{n} intento(s)', cFixed:'el verificador pidió corregir', cUseful:'útil', cNoSources:'Sin fuentes (respuesta sin información de la plataforma).', cLatency:'Tiempo',
+      k_answer:'respuesta', k_out_of_scope:'fuera de la plataforma', k_advice:'pedido de asesoría (rechazado)', k_failed:'sin respuesta segura',
+      fl_fallback:'Sin respuesta segura', fl_oos:'Fuera de la plataforma', fl_advice:'Pedido de asesoría', delivered:'Entregada: {c}', nAssets:'{n} activos', validatedN:'{n} activos con datos' },
     pt: { govTitle:'Governança da IA', expand:'Ampliar o painel', collapse:'Voltar à visão lado a lado',
       noticePanel:'<b>Protótipo com dados de exemplo.</b> Este painel mostra, em tempo real, como os especialistas do SEI revisam o trabalho dos agentes de IA. As perguntas que você fizer à esquerda aparecem aqui na hora (marcadas <b>Ao vivo</b>). As decisões ficam salvas apenas neste navegador.',
       liveTitle:'Ao vivo · fluxo de agentes', liveIdle:'Nenhuma pergunta em andamento. Pergunte aos agentes à esquerda e acompanhe cada passo aqui.',
       st_wait:'Aguardando', st_run:'Trabalhando…', st_done:'Pronto', inQueue:'Na fila de revisão', openItem:'Revisar',
-      fbIn:'Pesquisa recebida: {r}/5', dragResize:'Arraste para ajustar a largura · clique duplo para restaurar', delivered:'Entregue: {c}', nAssets:'{n} ativos', validatedN:'{n} ativos com dados' }
+      fbIn:'Pesquisa recebida: {r}/5', dragResize:'Arraste para ajustar a largura · clique duplo para restaurar',
+      n1:'1. Entender', n1s:'idioma, continuação, dados próprios', n2:'2. Reunir', n2s:'base de conhecimento + seus dados', n3:'3. Responder', n3s:'resposta + verificação', n4:'4. Entregar', n4s:'fontes + útil / não útil', nUserS:'IA e relatórios · conversa',
+      c1:'Entender', c2:'Reunir (base de conhecimento e seus dados)', c3:'Responder e verificar', c4:'Entregar', st_err:'Erro', cErr:'O servidor do assistente não respondeu.',
+      cFollow:'continuação', cOwn:'sobre os próprios dados', cAdvice:'assessoria', cNoKb:'nenhuma ficha abaixo do corte', cData:'caracteres de dados na tela:',
+      cTries:'{n} tentativa(s)', cFixed:'o verificador pediu correção', cUseful:'útil', cNoSources:'Sem fontes (resposta sem informações da plataforma).', cLatency:'Tempo',
+      k_answer:'resposta', k_out_of_scope:'fora da plataforma', k_advice:'pedido de assessoria (recusado)', k_failed:'sem resposta segura',
+      fl_fallback:'Sem resposta segura', fl_oos:'Fora da plataforma', fl_advice:'Pedido de assessoria', delivered:'Entregue: {c}', nAssets:'{n} ativos', validatedN:'{n} ativos com dados' }
   };
   ['en', 'es', 'pt'].forEach(function (l) { Object.assign(T[l], GV_EXTRA[l]); });
 
@@ -559,30 +581,68 @@ function govInit() {
     return S.items.find(function (x) { return x.id === id; }) || null;
   }
 
+  // Resumen de lo que hizo cada agente en un mensaje de la conversación (traza del servidor)
+  function sino(v) { return v ? tr('yes') : tr('no'); }
+  function chatDetalle(trace, rec) {
+    var d = {};
+    (trace || []).forEach(function (t) { d[t.agent] = t; });
+    var a1 = d[1] && d[1].detail, a2 = d[2] && d[2].detail, a3 = d[3] && d[3].detail;
+    return {
+      1: a1 ? tr('lang') + ' ' + esc(String(a1.lang).toUpperCase()) + ' · ' + tr('cFollow') + ' ' + sino(a1.follow_up) + ' · ' + tr('cOwn') + ' ' + sino(a1.own_data) + ' · ' + tr('cAdvice') + ' ' + sino(a1.advice) : '',
+      2: a2 ? ((a2.passages || []).length ? (a2.passages || []).map(function (p) { return '<span class="mono">' + esc(p.id) + '</span> (' + Number(p.distance).toFixed(2) + ')'; }).join(', ') : tr('cNoKb')) + ' · ' + tr('cData') + ' ' + (a2.data_chars || 0) : '',
+      3: a3 ? tr('k_' + a3.kind) + ' · ' + esc(a3.model) + ' · ' + tr('cTries', { n: (a3.attempts || []).length }) +
+        ((a3.attempts || []).some(function (x) { return (x.problems || []).length || x.error; }) ? ' · <span style="color:var(--amber)">' + tr('cFixed') + '</span>' : '') : '',
+      4: rec ? '<span class="badge b-live">' + tr('inQueue') + '</span> <a href="#" data-open="' + esc(rec.id) + '">' + tr('openItem') + '</a>' +
+        (rec.survey && rec.survey.useful != null ? ' · ' + (rec.survey.useful ? tr('cUseful') : '<b style="color:var(--rose)">' + tr('fl_useful') + '</b>') : '') : ''
+    };
+  }
+
   function renderLive() {
     var box = G('live');
     if (!box) return;
-    var a = typeof agentState !== 'undefined' ? agentState : null;
-    if (!a || !a.run || !a.step) {
+    var v = typeof CHAT !== 'undefined' ? CHAT.vivo : null;
+    if (!v) {
       box.innerHTML = '<div class="card gv-live"><h3><i class="fa-solid fa-satellite-dish" style="color:var(--violet)"></i> ' + tr('liveTitle') + '</h3><p class="faint" style="margin:0">' + tr('liveIdle') + '</p></div>';
       return;
     }
-    var r = a.run, rec = liveRecord();
-    var estado = function (n) { return (a.step > n || a.done) ? 'done' : (a.step === n ? (a.busy || n === 4 ? 'run' : 'done') : 'wait'); };
-    var det = {
-      1: r.meta ? esc(r.meta.name) + (r.sc ? ' · ' + esc(r.sc.A.short) + ' / ' + esc(r.sc.B.short) : '') + (r.assetIds ? ' · ' + tr('nAssets', { n: r.assetIds.length }) : '') : '',
-      2: r.payload ? 'JSON · ' + esc(r.payload.query_id || '') : '',
-      3: rec && rec.answerHTML ? '<span class="badge b-live">' + tr('inQueue') + '</span> <a href="#" data-open="' + esc(rec.id) + '">' + tr('openItem') + '</a>' : '',
-      4: rec ? [rec.delivery ? tr('delivered', { c: tr('ch_' + rec.delivery.channel) }) : '', rec.survey && rec.survey.rating ? tr('fbIn', { r: rec.survey.rating }) : ''].filter(Boolean).join(' · ') : ''
-    };
-    var icon = { done:'fa-circle-check', run:'fa-spinner fa-spin', wait:'fa-hourglass' };
+    var rec = v.msg_id ? S.items.find(function (x) { return x.id === v.msg_id; }) : null;
+    var det = v.trace ? chatDetalle(v.trace, rec) : {};
+    var ms = {};
+    (v.trace || []).forEach(function (t) { ms[t.agent] = t.ms; });
+    var estado = function (n) { return v.error ? (n === 1 ? 'err' : 'wait') : v.trace ? 'done' : 'run'; };
+    var icon = { done: 'fa-circle-check', run: 'fa-spinner fa-spin', wait: 'fa-hourglass', err: 'fa-triangle-exclamation' };
     box.innerHTML = '<div class="card gv-live"><h3><i class="fa-solid fa-satellite-dish" style="color:var(--violet)"></i> ' + tr('liveTitle') + '</h3>' +
-      '<div class="gv-q">' + esc(r.query) + '</div><div class="gv-steps">' +
+      '<div class="gv-q">' + esc(v.query) + '</div><div class="gv-steps">' +
       [1, 2, 3, 4].map(function (n) {
         var e = estado(n);
-        return '<div class="gv-step s' + n + ' gv-' + e + '"><span class="n">' + n + '</span><div><b>' + tr('a' + n) + '</b>' +
-          (det[n] && e !== 'wait' ? '<div class="faint">' + det[n] + '</div>' : '') + '</div><span class="gv-st"><i class="fa-solid ' + icon[e] + '"></i> ' + tr('st_' + e) + '</span></div>';
+        return '<div class="gv-step s' + n + ' gv-' + e + '"><span class="n">' + n + '</span><div><b>' + tr('c' + n) + '</b>' +
+          (det[n] ? '<div class="faint">' + det[n] + '</div>' : '') + (e === 'err' ? '<div class="faint">' + tr('cErr') + '</div>' : '') + '</div><span class="gv-st"><i class="fa-solid ' + icon[e] + '"></i> ' +
+          tr('st_' + e) + (e === 'done' && ms[n] ? ' · ' + (ms[n] >= 1000 ? (ms[n] / 1000).toFixed(1) + ' s' : ms[n] + ' ms') : '') + '</span></div>';
       }).join('') + '</div></div>';
+  }
+
+  // Detalle de un mensaje de la conversación en la cola de revisión
+  function chatPasos(it) {
+    var det = chatDetalle(it.trace, null);
+    var a3 = ((it.trace || []).find(function (t) { return t.agent === 3; }) || {}).detail || {};
+    var intentos = (a3.attempts || []).map(function (x) {
+      return '<tr><td class="mono">' + esc(x.model) + '</td><td>' + (x.ok ? '<b style="color:var(--green)">' + tr('ok') + '</b>' : '<b style="color:var(--rose)">✗</b>') + '</td><td class="muted">' + esc((x.problems || []).join('; ') || x.error || '') + '</td></tr>';
+    }).join('');
+    var corrected = it.review && it.review.decision === 'corrected' && it.review.corrected;
+    var fuentes = (it.sources || []).map(function (s) { return '<span class="badge b-corrected" style="margin:0 4px 4px 0">' + esc(s.origin || s.title) + '</span>'; }).join('');
+    var paso = function (n, icono, color, cuerpo) { return '<div class="step s' + n + '"><div class="t"><span class="n">' + n + '</span><i class="fa-solid ' + icono + '" style="color:var(--' + color + ')"></i> ' + tr('c' + n) + '</div><div class="c">' + cuerpo + '</div></div>'; };
+    return '<div class="steps">' +
+      paso(1, 'fa-language', 'sky', det[1] || '—') +
+      paso(2, 'fa-book', 'amber', det[2] || '—') +
+      paso(3, 'fa-comment-dots', 'green',
+        (corrected ? '<div class="faint" style="font-size:11px;margin-bottom:4px">' + tr('original') + '</div><div class="answer old">' + safeAnswer(it.answerHTML) + '</div>' +
+          '<div class="faint" style="font-size:11px;margin:8px 0 4px">' + tr('s_corrected') + '</div><div class="answer" style="border-color:var(--blue)">' + esc(it.review.corrected) + '</div>'
+          : '<div class="faint" style="font-size:11px;margin-bottom:4px">' + tr('answer') + ' · ' + tr('k_' + (it.kind || 'answer')) + '</div><div class="answer">' + safeAnswer(it.answerHTML) + '</div>') +
+        (intentos ? '<details style="margin-top:8px"><summary class="muted" style="cursor:pointer;font-size:12px">' + tr('cTries', { n: (a3.attempts || []).length }) + '</summary><table style="margin-top:6px"><tbody>' + intentos + '</tbody></table></details>' : '')) +
+      paso(4, 'fa-paper-plane', 'violet', (fuentes ? '<div style="margin-bottom:6px">' + fuentes + '</div>' : '<div class="faint">' + tr('cNoSources') + '</div>') +
+        '<div class="kv"><div><span>' + tr('useful') + '</span>' + (it.survey && it.survey.useful != null ? (it.survey.useful ? tr('yes') : '<b style="color:var(--rose)">' + tr('no') + '</b>') : '—') + '</div>' +
+        '<div><span>' + tr('cLatency') + '</span>' + (it.latency_ms ? (it.latency_ms / 1000).toFixed(1) + ' s' : '—') + '</div></div>') +
+      '</div>';
   }
 
   function pendientes() { return S.items.filter(isPending).length; }

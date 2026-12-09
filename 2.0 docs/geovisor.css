@@ -637,8 +637,35 @@ body.gv-arrastrando { cursor: col-resize; user-select: none; }
 #gov-panel .gv-step .gv-st { font-size: 11px; white-space: nowrap; color: var(--faint); }
 #gov-panel .gv-step.gv-run { border-color: var(--blue); }
 #gov-panel .gv-step.gv-run .gv-st { color: var(--blue); }
+#gov-panel .gv-step.gv-err { border-color: var(--rose); }
+#gov-panel .gv-step.gv-err .gv-st { color: var(--rose); }
 #gov-panel .gv-step.gv-done .gv-st { color: var(--green); }
 #gov-panel .gv-step.gv-wait { opacity: .55; }
 #gov-panel .gv-step a { color: var(--blue); }
 /* contador de pendientes en la pestaña del encabezado */
 .app-tab .gv-dot { margin-left: 4px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: #e11d48; color: #fff; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+
+/* ---- AI & Reports: conversación (aichat.js) ---- */
+.ch-burbuja { background: rgba(15,23,42,.9); border: 1px solid #1e293b; padding: 10px 12px; border-radius: 16px; border-top-left-radius: 4px; max-width: 90%; color: #cbd5e1; font-size: 12px; line-height: 1.55; display: flex; flex-direction: column; gap: 7px; }
+.ch-burbuja b { color: #f1f5f9; }
+.ch-fuerte { color: #f1f5f9; }
+.ch-usuario { background: rgba(37,99,235,.2); border: 1px solid rgba(59,130,246,.3); padding: 8px 12px; border-radius: 16px; border-top-right-radius: 4px; max-width: 85%; color: #e2e8f0; font-size: 12px; line-height: 1.5; white-space: pre-wrap; }
+.ch-nota { font-size: 11px; color: #94a3b8; }
+.ch-nota.ch-ok { color: #34d399; }
+.ch-ejemplo { text-align: left; padding: 6px 10px; border-radius: 8px; border: 1px solid #334155; background: rgba(2,6,23,.6); color: #cbd5e1; font-size: 11px; transition: border-color .15s, color .15s; }
+.ch-ejemplo:hover { border-color: rgba(59,130,246,.6); color: #fff; }
+.ch-fuentes { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; font-size: 10.5px; color: #64748b; border-top: 1px solid #1e293b; padding-top: 6px; }
+.ch-fuente { background: rgba(14,165,233,.1); color: #7dd3fc; border: 1px solid rgba(14,165,233,.25); border-radius: 999px; padding: 1px 8px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ch-opinion { display: flex; gap: 6px; align-items: center; }
+.ch-opinion button { font-size: 10.5px; color: #94a3b8; border: 1px solid #334155; border-radius: 999px; padding: 2px 9px; background: transparent; }
+.ch-opinion button:hover { color: #f1f5f9; border-color: #3b82f6; }
+html[data-theme="light"] .ch-burbuja { background: #ffffff; border-color: #e2e8f0; color: #334155; }
+html[data-theme="light"] .ch-burbuja b, html[data-theme="light"] .ch-fuerte { color: #0f172a; }
+html[data-theme="light"] .ch-usuario { background: #eff6ff; border-color: #bfdbfe; color: #1e293b; }
+html[data-theme="light"] .ch-nota { color: #64748b; }
+html[data-theme="light"] .ch-nota.ch-ok { color: #047857; }
+html[data-theme="light"] .ch-ejemplo { background: #f8fafc; border-color: #cbd5e1; color: #334155; }
+html[data-theme="light"] .ch-ejemplo:hover { color: #0f172a; border-color: #3b82f6; }
+html[data-theme="light"] .ch-fuentes { border-color: #e2e8f0; color: #64748b; }
+html[data-theme="light"] .ch-fuente { background: #f0f9ff; color: #0369a1; border-color: #bae6fd; }
+html[data-theme="light"] .ch-opinion button { color: #475569; border-color: #cbd5e1; }

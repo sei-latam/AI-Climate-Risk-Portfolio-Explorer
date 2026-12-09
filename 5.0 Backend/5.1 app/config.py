@@ -67,6 +67,13 @@ CVAR_MAX_CONCURRENT = int(os.getenv("CVAR_MAX_CONCURRENT", "2"))     # cálculos
 CVAR_STALE_MIN = int(os.getenv("CVAR_STALE_MIN", "30"))              # una corrida "running" más vieja se da por interrumpida
 RATE_LIMIT_CVAR = os.getenv("RATE_LIMIT_CVAR", "5/minute")
 RATE_LIMIT_MAPS = os.getenv("RATE_LIMIT_MAPS", "60/minute")   # pestaña Mapas (grilla CIE y raster GIRI)
+
+# Conversación de AI & Reports (base de conocimiento: carpeta 6.0 Knowledge base)
+KB_LAYER = os.getenv("KB_LAYER", "ace-kb")
+RAG_CHAT_MAX_DISTANCE = float(os.getenv("RAG_CHAT_MAX_DISTANCE", "0.52"))   # medido con probar_busqueda.py
+RAG_CHAT_TOP_K = int(os.getenv("RAG_CHAT_TOP_K", "4"))
+RAG_CHAT_SURE_DISTANCE = float(os.getenv("RAG_CHAT_SURE_DISTANCE", "0.42"))   # tan cerca que "fuera de alcance" es un error
+RATE_LIMIT_CHAT = os.getenv("RATE_LIMIT_CHAT", "12/minute;300/day")
 IP_HASH_SALT = os.getenv("IP_HASH_SALT", "")                         # secreto para no guardar IPs en claro
 
-APP_VERSION = "1.2.0"
+APP_VERSION = "1.3.0"

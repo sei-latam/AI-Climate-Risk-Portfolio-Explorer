@@ -19,7 +19,7 @@ const BV_TXT = {
       ['fa-book-open', 'User guide & help', 'Methodology, variables, typologies, climate states and data files.']
     ],
     terminos: 'Terms and conditions',
-    aviso: 'SEI is not responsible for the results and/or decisions derived from the use of data or combinations of layers displayed on the platform.',
+    aviso: 'SEI is not responsible for the results and/or decisions derived from the use of data or combinations of layers displayed on the platform. The platform does not provide investment, financial or legal advice: its results serve to prioritise and compare the physical climate risk of the assets.',
     rechazar: 'Decline', aceptar: 'Accept',
     tour_t: 'Would you like a guided tour?',
     tour_p: 'In a few steps you will build the example portfolio, calculate the Climate VaR, read the results, look at the maps and learn how to ask the AI agents. You can go back or leave at any moment.',
@@ -37,7 +37,7 @@ const BV_TXT = {
       ['fa-book-open', 'Guía de usuario y ayuda', 'Metodología, variables, tipologías, estados climáticos y archivos de datos.']
     ],
     terminos: 'Términos y condiciones',
-    aviso: 'SEI no se hace responsable de los resultados ni de las decisiones derivadas del uso de los datos o de las combinaciones de capas que se muestran en la plataforma.',
+    aviso: 'SEI no se hace responsable de los resultados ni de las decisiones derivadas del uso de los datos o de las combinaciones de capas que se muestran en la plataforma. La plataforma no ofrece asesoría de inversión, financiera ni legal: sus resultados sirven para priorizar y comparar el riesgo físico del clima en los activos.',
     rechazar: 'Rechazar', aceptar: 'Aceptar',
     tour_t: '¿Quiere hacer el recorrido guiado?',
     tour_p: 'En unos pasos va a armar el portafolio de ejemplo, calcular el Climate VaR, leer los resultados, ver los mapas y aprender a consultar a los agentes de IA. Puede volver atrás o salir en cualquier momento.',
@@ -55,7 +55,7 @@ const BV_TXT = {
       ['fa-book-open', 'Guia do usuário e ajuda', 'Metodologia, variáveis, tipologias, estados climáticos e arquivos de dados.']
     ],
     terminos: 'Termos e condições',
-    aviso: 'O SEI não se responsabiliza pelos resultados nem pelas decisões derivadas do uso dos dados ou das combinações de camadas exibidas na plataforma.',
+    aviso: 'O SEI não se responsabiliza pelos resultados nem pelas decisões derivadas do uso dos dados ou das combinações de camadas exibidas na plataforma. A plataforma não oferece assessoria de investimento, financeira nem jurídica: seus resultados servem para priorizar e comparar o risco físico do clima nos ativos.',
     rechazar: 'Recusar', aceptar: 'Aceitar',
     tour_t: 'Quer fazer o tour guiado?',
     tour_p: 'Em poucos passos você vai montar o portfólio de exemplo, calcular o Climate VaR, ler os resultados, ver os mapas e aprender a consultar os agentes de IA. Você pode voltar ou sair a qualquer momento.',

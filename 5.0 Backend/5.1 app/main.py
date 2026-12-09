@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
 
-from . import agents, config, db, llm, mailer
+from . import agents, chat, config, db, llm, mailer
 from .cvar.api import router as cvar_router
 from .security import client_ip, require_admin
 
@@ -77,6 +77,23 @@ def health(deep: bool = False):
 @limiter.limit(config.RATE_LIMIT_RUN)
 def run_agents(request: Request, body: agents.RunIn):
     return agents.run_pipeline(body)
+
+
+# ---------------------------------------------------------------------------
+# Conversación de AI & Reports (mismas funciones para todos; sin sesión no se guarda nada para el usuario)
+# ---------------------------------------------------------------------------
+@app.post("/v1/chat")
+@limiter.limit(config.RATE_LIMIT_CHAT)
+def chat_message(request: Request, body: chat.ChatIn):
+    return chat.run_chat(body)
+
+
+@app.post("/v1/chat/{msg_id}/feedback")
+@limiter.limit(config.RATE_LIMIT_SMALL)
+def chat_feedback(request: Request, msg_id: str, body: chat.FeedbackIn):
+    if not chat.save_feedback(msg_id, body):
+        raise HTTPException(status_code=404, detail="Not found")
+    return {"ok": True}
 
 
 class DeliveryIn(BaseModel):

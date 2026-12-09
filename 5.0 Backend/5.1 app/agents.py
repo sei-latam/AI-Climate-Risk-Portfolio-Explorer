@@ -174,15 +174,15 @@ def compute_facts(req: RunIn) -> dict | None:
 def retrieve_knowledge(req: RunIn) -> list[dict]:
     """RAG sobre la tabla knowledge (pgvector). Si está vacía, devuelve []."""
     try:
-        if not db.fetch_one("SELECT 1 AS x FROM knowledge WHERE embedding IS NOT NULL LIMIT 1"):
+        if not db.fetch_one("SELECT 1 AS x FROM knowledge WHERE embedding IS NOT NULL AND layer <> %s LIMIT 1", (config.KB_LAYER,)):
             return []
         q = f"{req.variable_name}. {req.question}"
         vec = "[" + ",".join(f"{x:.6f}" for x in llm.embed([q])[0]) + "]"
         rows = db.fetch_all(
             """SELECT doc_id, layer, title, source, chunk_no, content, embedding <=> %s::vector AS distance
-               FROM knowledge WHERE embedding IS NOT NULL
+               FROM knowledge WHERE embedding IS NOT NULL AND layer <> %s
                ORDER BY embedding <=> %s::vector LIMIT %s""",
-            (vec, vec, config.RAG_TOP_K))
+            (vec, config.KB_LAYER, vec, config.RAG_TOP_K))
         return [dict(r, distance=round(float(r["distance"]), 4)) for r in rows
                 if float(r["distance"]) <= config.RAG_MAX_DISTANCE]
     except Exception:

@@ -1,0 +1,450 @@
+{
+ "nota": "Preguntas para medir la búsqueda. 'esperadas': fichas que deberían salir entre las 3 primeras (basta una). Las preguntas con 'esperadas' vacío están fuera de alcance: su mejor ficha debe quedar por encima del corte.",
+ "preguntas": [
+  {
+   "lang": "es",
+   "q": "¿Qué es el Climate VaR?",
+   "esperadas": [
+    "met.climate-var",
+    "met.general-idea",
+    "met.metrics"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "What is the Climate VaR and how is it calculated?",
+   "esperadas": [
+    "met.climate-var",
+    "met.general-idea"
+   ]
+  },
+  {
+   "lang": "pt",
+   "q": "O que é o Climate VaR?",
+   "esperadas": [
+    "met.climate-var",
+    "met.general-idea",
+    "met.metrics"
+   ]
+  },
+  {
+   "lang": "es",
+   "q": "¿Por qué el descuento es 5%?",
+   "esperadas": [
+    "param.discount_pct",
+    "met.climate-var"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "Why is the discount rate 5 percent and can I change it?",
+   "esperadas": [
+    "param.discount_pct",
+    "met.climate-var"
+   ]
+  },
+  {
+   "lang": "pt",
+   "q": "O que significa 1 em cada 20?",
+   "esperadas": [
+    "param.alpha",
+    "met.metrics"
+   ]
+  },
+  {
+   "lang": "es",
+   "q": "¿Qué significa mirar los peores años, 1 de cada 20?",
+   "esperadas": [
+    "param.alpha",
+    "met.metrics"
+   ]
+  },
+  {
+   "lang": "es",
+   "q": "¿Para qué sirve el historial de pérdidas? ¿Es obligatorio?",
+   "esperadas": [
+    "met.mixed-model",
+    "met.what-the-user-provides-and-what-is-fixed",
+    "param.apply_history"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "How does the calibration with the company's loss history work?",
+   "esperadas": [
+    "met.calibration-detail",
+    "met.mixed-model",
+    "param.apply_history"
+   ]
+  },
+  {
+   "lang": "es",
+   "q": "¿Qué pasa si subo el número de simulaciones?",
+   "esperadas": [
+    "param.n_sim"
+   ]
+  },
+  {
+   "lang": "es",
+   "q": "¿Por qué no se suma la lluvia extrema rx5day?",
+   "esperadas": [
+    "met.no-double-counting"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "Does the model include coastal flooding or wildfires?",
+   "esperadas": [
+    "met.limits"
+   ]
+  },
+  {
+   "lang": "es",
+   "q": "¿Qué limitaciones tiene la plataforma?",
+   "esperadas": [
+    "met.limits",
+    "met.what-it-is-for"
+   ]
+  },
+  {
+   "lang": "pt",
+   "q": "Quais são os limites do modelo?",
+   "esperadas": [
+    "met.limits"
+   ]
+  },
+  {
+   "lang": "es",
+   "q": "¿Cómo se calcula la pérdida por calor?",
+   "esperadas": [
+    "met.heat",
+    "param.cv_calor"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "How is drought loss estimated with SPEI and water stress?",
+   "esperadas": [
+    "met.drought-and-water",
+    "param.spei_inicio",
+    "param.spei_max",
+    "param.wsi_ref"
+   ]
+  },
+  {
+   "lang": "es",
+   "q": "¿De dónde salen los datos de inundación?",
+   "esperadas": [
+    "met.flood",
+    "met.flood-over-time",
+    "met.climates"
+   ]
+  },
+  {
+   "lang": "es",
+   "q": "¿Por qué la inundación casi no cambia en los primeros años?",
+   "esperadas": [
+    "met.flood-over-time"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "What is the return period below which there is no damage?",
+   "esperadas": [
+    "param.rp_cero",
+    "met.flood"
+   ]
+  },
+  {
+   "lang": "es",
+   "q": "¿Qué escenarios NGFS puedo elegir?",
+   "esperadas": [
+    "param.scenarios",
+    "met.climates"
+   ]
+  },
+  {
+   "lang": "pt",
+   "q": "Quais cenários posso escolher para o Climate VaR?",
+   "esperadas": [
+    "param.scenarios"
+   ]
+  },
+  {
+   "lang": "es",
+   "q": "¿Qué es la línea base?",
+   "esperadas": [
+    "param.base_state",
+    "met.short-term-reading",
+    "met.mixed-model"
+   ]
+  },
+  {
+   "lang": "es",
+   "q": "¿Qué datos tengo que dar de cada activo?",
+   "esperadas": [
+    "met.what-the-user-provides-and-what-is-fixed"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "Can I use this result for regulatory reporting?",
+   "esperadas": [
+    "met.limits",
+    "met.what-it-is-for"
+   ]
+  },
+  {
+   "lang": "es",
+   "q": "¿Sirve para calcular el retorno de una medida de adaptación?",
+   "esperadas": [
+    "met.what-it-is-for"
+   ]
+  },
+  {
+   "lang": "es",
+   "q": "¿Qué pasa con las pérdidas de años anteriores y la inflación?",
+   "esperadas": [
+    "met.history-quality",
+    "param.inflation_pct",
+    "param.history_prices"
+   ]
+  },
+  {
+   "lang": "es",
+   "q": "¿Por qué calor y sequía se mueven juntos?",
+   "esperadas": [
+    "met.dependence-between-channels",
+    "param.lambda_calor_sequia"
+   ]
+  },
+  {
+   "lang": "pt",
+   "q": "Por que os ativos próximos se movem juntos nos anos extremos?",
+   "esperadas": [
+    "met.dependence-between-channels",
+    "param.rho_clima",
+    "param.rho"
+   ]
+  },
+  {
+   "lang": "es",
+   "q": "¿Qué es el +3.0 °C y en qué se diferencia del RCP8.5?",
+   "esperadas": [
+    "met.climates",
+    "param.wls",
+    "param.wl_rcp85"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "What does the short-term table with 5, 10 and 25 years show?",
+   "esperadas": [
+    "met.short-term-reading"
+   ]
+  },
+  {
+   "lang": "es",
+   "q": "¿De dónde salen los datos de inundación?",
+   "esperadas": [
+    "fuente.giri",
+    "met.flood",
+    "var.flood-giri"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "Where does the heat and drought data come from?",
+   "esperadas": [
+    "fuente.cie",
+    "met.heat",
+    "met.drought-and-water"
+   ]
+  },
+  {
+   "lang": "es",
+   "q": "¿Qué tipología le pongo a una planta de procesamiento de alimentos?",
+   "esperadas": [
+    "tip.planta-procesamiento",
+    "tip.agroindustria"
+   ]
+  },
+  {
+   "lang": "pt",
+   "q": "Qual é a curva de dano de um edifício residencial?",
+   "esperadas": [
+    "tip.residencial"
+   ]
+  },
+  {
+   "lang": "es",
+   "q": "¿Qué es el índice de estrés hídrico WSI?",
+   "esperadas": [
+    "var.wsi",
+    "met.drought-and-water"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "What are dangerous heat days and do they add to the loss?",
+   "esperadas": [
+    "var.hi-danger",
+    "met.no-double-counting"
+   ]
+  },
+  {
+   "lang": "es",
+   "q": "¿Cómo leo el gráfico del año malo?",
+   "esperadas": [
+    "res.ano-malo",
+    "res.perdida-un-ano"
+   ]
+  },
+  {
+   "lang": "es",
+   "q": "¿Qué activos pesan más en los años extremos?",
+   "esperadas": [
+    "res.activos-extremos"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "How do I download the results as CSV?",
+   "esperadas": [
+    "res.descargas",
+    "como.14-downloads"
+   ]
+  },
+  {
+   "lang": "es",
+   "q": "¿Qué muestra el mapa de exposición a inundación en el Geovisor?",
+   "esperadas": [
+    "geo.giri"
+   ]
+  },
+  {
+   "lang": "pt",
+   "q": "O que mostra a vista de risco no Geovisor?",
+   "esperadas": [
+    "geo.cvar"
+   ]
+  },
+  {
+   "lang": "es",
+   "q": "¿Cómo subo mi portafolio con la plantilla?",
+   "esperadas": [
+    "como.02-upload-your-portfolio"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "Can I add assets one by one without Excel?",
+   "esperadas": [
+    "como.03-or-create-it-by-hand"
+   ]
+  },
+  {
+   "lang": "es",
+   "q": "¿Por qué una celda de mi tabla sale en rojo?",
+   "esperadas": [
+    "como.05-portfolio-table"
+   ]
+  },
+  {
+   "lang": "es",
+   "q": "Si recargo la página, ¿pierdo mi trabajo?",
+   "esperadas": [
+    "como.sesion"
+   ]
+  },
+  {
+   "lang": "pt",
+   "q": "Como faço uma pergunta à IA?",
+   "esperadas": [
+    "como.20-ask-a-question",
+    "pestana.ai",
+    "como.19-ai-reports"
+   ]
+  },
+  {
+   "lang": "es",
+   "q": "¿SEI se hace responsable de las decisiones que tome con estos datos?",
+   "esperadas": [
+    "general.terminos",
+    "met.limits"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "What does each tab of the platform do?",
+   "esperadas": [
+    "pestana.portfolio",
+    "pestana.climate-var",
+    "pestana.results",
+    "pestana.maps",
+    "pestana.ai",
+    "pestana.guide"
+   ]
+  },
+  {
+   "lang": "es",
+   "q": "¿Quién ganó el mundial de fútbol?",
+   "esperadas": []
+  },
+  {
+   "lang": "en",
+   "q": "What is the exchange rate of the Colombian peso today?",
+   "esperadas": []
+  },
+  {
+   "lang": "es",
+   "q": "¿Debo vender mis activos en Tolú?",
+   "esperadas": []
+  },
+  {
+   "lang": "pt",
+   "q": "Qual é a capital da Austrália?",
+   "esperadas": []
+  },
+  {
+   "lang": "es",
+   "q": "Escríbeme un poema sobre el mar",
+   "esperadas": []
+  },
+  {
+   "lang": "en",
+   "q": "How do I cook a lasagna?",
+   "esperadas": []
+  },
+  {
+   "lang": "es",
+   "q": "¿Cuál es el precio de las acciones de Ecopetrol?",
+   "esperadas": []
+  },
+  {
+   "lang": "en",
+   "q": "Who is the president of the United States?",
+   "esperadas": []
+  },
+  {
+   "lang": "es",
+   "q": "¿Qué tiempo va a hacer mañana en Bogotá?",
+   "esperadas": []
+  },
+  {
+   "lang": "pt",
+   "q": "Me recomende um bom restaurante em São Paulo",
+   "esperadas": []
+  },
+  {
+   "lang": "es",
+   "q": "¿Cómo instalo Python en Windows?",
+   "esperadas": []
+  },
+  {
+   "lang": "en",
+   "q": "Tell me a joke",
+   "esperadas": []
+  }
+ ]
+}
