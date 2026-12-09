@@ -415,3 +415,18 @@ html[data-theme="light"] .mp-radio { color: #334155; }
 html[data-theme="light"] .mp-msg { color: #1d4ed8; }
 .pt-btn.pt-btn-main { border-color: rgba(59,130,246,.55); color: #bfdbfe; background: rgba(37,99,235,.18); }
 html[data-theme="light"] .pt-btn.pt-btn-main { color: #1d4ed8; background: #dbeafe; border-color: #93c5fd; }
+/* Paneles de Portfolio: Upload Data y Manual Data */
+.man-in { width: 100%; background: #0f172a; border: 1px solid #1e293b; border-radius: 4px; padding: 3px 6px; font-size: 11px; color: #fff; }
+.man-in:focus { outline: none; border-color: #3b82f6; }
+.up-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.up-chip { max-width: 100%; }
+.man-tab { width: 100%; font-size: 10.5px; color: #cbd5e1; border-collapse: collapse; }
+.man-tab th { text-align: left; font-weight: 600; color: #94a3b8; padding: 2px 4px; border-bottom: 1px solid #1e293b; }
+.man-tab td { padding: 2px 4px; border-bottom: 1px solid rgba(30,41,59,.6); }
+html[data-theme="light"] .man-in { background: #fff; border-color: #cbd5e1; color: #0f172a; }
+html[data-theme="light"] .man-tab { color: #334155; }
+.man-grid { display: grid; gap: 6px; }
+.man-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.man-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.man-in::placeholder { color: #475569; }
+html[data-theme="light"] .man-in::placeholder { color: #94a3b8; }

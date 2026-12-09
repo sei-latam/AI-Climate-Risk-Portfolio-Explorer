@@ -83,7 +83,7 @@
       <div class="w-5 h-5 rounded-lg bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 shadow-[0_0_10px_rgba(59,130,246,0.2)]">
         <i class="fa-solid fa-layer-group text-[10px]"></i>
       </div>
-      <span class="text-xs font-bold text-white tracking-wide">Navigation Panel</span>
+      <span class="text-xs font-bold text-white tracking-wide">Climate Data Panel</span>
     </div>
     <div class="flex items-center gap-2 z-10">
       <button onclick="toggleNavigationPanel()" class="w-6 h-6 rounded-lg bg-slate-900/60 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-white transition-all flex items-center justify-center focus:outline-none group">
@@ -118,20 +118,8 @@
       <p id="climate-var-desc" class="text-[9px] text-slate-500 leading-snug mt-1 px-0.5"></p>
     </div>
 
-    <!-- Opciones específicas de la API CIE en vivo -->
-    <div id="climate-cie-options" class="hidden">
-      <label class="block text-[9px] text-slate-400 mb-0.5">RCP scenario</label>
-      <select id="climate-rcp" class="w-full bg-slate-900 border border-slate-800 rounded px-1.5 py-1 text-[10px] text-white focus:outline-none focus:border-blue-500">
-        <option value="rcp26">RCP 2.6</option>
-        <option value="rcp45" selected>RCP 4.5</option>
-        <option value="rcp85">RCP 8.5</option>
-      </select>
-    </div>
-
-    <div>
-      <label class="block text-[9px] text-slate-400 mb-0.5">Scenario shown on map</label>
-      <div id="climate-scenario-buttons" data-no-i18n class="flex bg-slate-900 p-0.5 rounded border border-slate-800 text-[10px]"></div>
-    </div>
+    <!-- El escenario (RCP / año) no se elige aquí: los escenarios se eligen en la pestaña Climate VaR.
+         Las estadísticas básicas usan el escenario por defecto de la fuente. -->
 
     <div id="climate-status" class="text-[9px] text-slate-400 px-0.5">Waiting for data…</div>
 
@@ -219,11 +207,35 @@
           <input type="number" step="any" min="0" id="manual-ingresos" placeholder="400000" class="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-blue-500">
         </div>
       </div>
+      <!-- Columnas opcionales de la plantilla de activos -->
+      <div class="man-grid man-grid-3">
+        <div><label class="block text-[9px] text-slate-400 mb-0.5">Start year</label><input type="number" step="1" id="manual-anio" placeholder="2005" class="man-in"></div>
+        <div><label class="block text-[9px] text-slate-400 mb-0.5">Floors</label><input type="number" step="1" min="0" id="manual-pisos" class="man-in"></div>
+        <div><label class="block text-[9px] text-slate-400 mb-0.5">Basement</label><input type="text" id="manual-sotano" class="man-in"></div>
+        <div><label class="block text-[9px] text-slate-400 mb-0.5">Ground floor height (m)</label><input type="number" step="any" min="0" id="manual-altura" class="man-in"></div>
+        <div><label class="block text-[9px] text-slate-400 mb-0.5">Protection measures</label><input type="text" id="manual-medidas" class="man-in"></div>
+        <div><label class="block text-[9px] text-slate-400 mb-0.5">Est. downtime days</label><input type="number" step="any" min="0" id="manual-dias" class="man-in"></div>
+      </div>
     </div>
 
     <button onclick="addManualLocation()" class="w-full mt-1 bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold py-1.5 rounded transition-colors flex items-center justify-center gap-1.5 shadow cursor-pointer">
       <i class="fa-solid fa-plus text-[9px]"></i> Add Location
     </button>
+
+    <!-- Pérdidas del historial, una por una (mismas columnas de la plantilla de historial) -->
+    <div class="space-y-1.5 pt-2 border-t border-slate-800/80">
+      <span class="block text-[10px] font-bold text-slate-300">Loss history (optional)</span>
+      <div class="man-grid man-grid-4">
+        <div><label class="block text-[9px] text-slate-400 mb-0.5">Year</label><input type="number" step="1" id="manual-h-anio" placeholder="2020" class="man-in"></div>
+        <div><label class="block text-[9px] text-slate-400 mb-0.5">Channel</label><select id="manual-h-canal" data-no-i18n class="man-in"></select></div>
+        <div><label class="block text-[9px] text-slate-400 mb-0.5">Asset</label><select id="manual-h-activo" data-no-i18n class="man-in"></select></div>
+        <div><label class="block text-[9px] text-slate-400 mb-0.5">Loss</label><input type="number" step="any" min="0" id="manual-h-perdida" placeholder="3000" class="man-in"></div>
+      </div>
+      <button onclick="ptAgregarPerdidaManual()" class="w-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-[10px] font-bold py-1.5 rounded transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
+        <i class="fa-solid fa-plus text-[9px]"></i> Add loss
+      </button>
+      <div id="manual-h-list" data-no-i18n></div>
+    </div>
   </div>
 </div>
 
@@ -239,15 +251,23 @@
         <i id="icon-toggle-uploads" class="fa-solid fa-chevron-down text-[10px] inline-block text-slate-400 group-hover:text-blue-400 transition-transform duration-200"></i>
       </button>
       <div id="body-panel-uploads" class="p-2 space-y-2">
-        <p class="text-[9px] text-slate-400 leading-relaxed px-0.5" data-i18n-html="upload.help"></p>
-        <div id="dropzone-vector" class="border-2 border-dashed border-slate-700/80 hover:border-blue-500/80 bg-slate-900/50 hover:bg-slate-900/80 rounded-lg p-2.5 flex flex-col items-center justify-center text-center transition-all cursor-pointer group">
-          <i class="fa-solid fa-file-arrow-up text-lg text-slate-500 group-hover:text-blue-400 mb-1 transition-colors"></i>
-          <span class="text-[9px] font-semibold text-slate-300 group-hover:text-white">Import files</span>
-          <label for="input-vector-file" class="mt-1.5 bg-blue-600 hover:bg-blue-500 text-white text-[9px] font-bold px-2 py-0.5 rounded cursor-pointer transition-colors shadow">
-            Browse
+        <p class="text-[9px] text-slate-400 leading-relaxed px-0.5">Use the templates (CSV, they open in Excel): the assets file replaces the portfolio; the loss history is optional and calibrates the model.</p>
+        <!-- 1. Activos (como "Cargar activos (CSV)" en la app de R) -->
+        <div class="up-row">
+          <label class="pt-btn pt-btn-main cursor-pointer" title="Upload the assets file (CSV with the columns of the template). It replaces the table."><i class="fa-solid fa-file-arrow-up text-[10px]"></i><span>Upload assets (CSV)</span>
+            <input type="file" id="input-vector-file" accept=".csv,.txt,.geojson,.json" class="hidden" onchange="handleFileUpload(event)">
           </label>
-          <input type="file" id="input-vector-file" accept=".csv,.txt,.geojson,.json" class="hidden" onchange="handleFileUpload(event)">
+          <a class="pt-btn" href="https://api.ai-climate-risk-portfolio-explorer.org/v1/cvar/templates/assets" download title="Download the assets template (CSV)"><i class="fa-solid fa-download text-[10px]"></i><span>Template</span></a>
         </div>
+        <div id="up-assets-status" data-no-i18n class="text-[10px]"></div>
+        <!-- 2. Historial de pérdidas (como "Cargar historial (CSV)" en la app de R) -->
+        <div class="up-row">
+          <label class="pt-btn pt-btn-main cursor-pointer" title="Upload the loss history (CSV, optional): used to calibrate the model"><i class="fa-solid fa-file-arrow-up text-[10px]"></i><span>Upload loss history (CSV)</span>
+            <input type="file" accept=".csv,.txt" class="hidden" onchange="ptCargarHistorial(event)">
+          </label>
+          <a class="pt-btn" href="https://api.ai-climate-risk-portfolio-explorer.org/v1/cvar/templates/history" download title="Download the loss history template (CSV)"><i class="fa-solid fa-download text-[10px]"></i><span>Template</span></a>
+        </div>
+        <div id="pt-history-status" data-no-i18n class="text-[10px]"></div>
       </div>
     </div>
 
@@ -263,7 +283,7 @@
       <div class="w-5 h-5 rounded-lg bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 shadow-[0_0_10px_rgba(59,130,246,0.2)]">
         <i class="fa-solid fa-chart-line text-[10px]"></i>
       </div>
-      <span class="text-xs font-bold text-white tracking-wide">Query Panel</span>
+      <span class="text-xs font-bold text-white tracking-wide">Portfolio Metrics</span>
     </div>
     <div class="flex items-center gap-2 z-10">
       <button onclick="toggleConsultasPanel()" class="w-6 h-6 rounded-lg bg-slate-900/60 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-white transition-all flex items-center justify-center focus:outline-none group">
@@ -281,7 +301,7 @@
           <div class="w-5 h-5 rounded bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400">
             <i class="fa-solid fa-chart-pie text-[10px]"></i>
           </div>
-          <span class="text-xs font-bold text-slate-200 group-hover:text-white transition-colors">Portfolio Metrics</span>
+          <span class="text-xs font-bold text-slate-200 group-hover:text-white transition-colors">Summary</span>
         </div>
         <i id="icon-toggle-metricas" class="fa-solid fa-chevron-down text-[10px] inline-block text-slate-400 group-hover:text-blue-400 transition-transform duration-200"></i>
       </button>
@@ -418,21 +438,6 @@
         <button type="button" onclick="ptAgregarActivo()" class="pt-btn" title="Add an asset with this typology at the center of the 2D map"><i class="fa-solid fa-plus text-[10px]"></i><span>Add asset</span></button>
       </span>
       <button type="button" id="pt-del-btn" onclick="ptBorrarSeleccionados()" class="pt-btn" title="Delete the selected assets"><i class="fa-solid fa-trash-can text-[10px]"></i><span>Delete selected</span></button>
-      <!-- 1. Tu portafolio (como en la app de R: cargar activos + plantilla) -->
-      <span class="pt-group">
-        <label class="pt-btn pt-btn-main cursor-pointer" title="Upload the assets file (CSV with the columns of the template). It replaces the table."><i class="fa-solid fa-file-arrow-up text-[10px]"></i><span>Upload assets (CSV)</span>
-          <input type="file" accept=".csv,.txt" class="hidden" onchange="handleFileUpload(event)">
-        </label>
-        <a class="pt-btn" href="https://api.ai-climate-risk-portfolio-explorer.org/v1/cvar/templates/assets" download title="Download the assets template (CSV)"><i class="fa-solid fa-download text-[10px]"></i><span>Template</span></a>
-      </span>
-      <!-- 2. Historial de pérdidas (opcional): cargar historial + plantilla -->
-      <span class="pt-group">
-        <label class="pt-btn pt-btn-main cursor-pointer" title="Upload the loss history (CSV, optional): used to calibrate the model"><i class="fa-solid fa-file-arrow-up text-[10px]"></i><span>Upload loss history (CSV)</span>
-          <input type="file" accept=".csv,.txt" class="hidden" onchange="ptCargarHistorial(event)">
-        </label>
-        <a class="pt-btn" href="https://api.ai-climate-risk-portfolio-explorer.org/v1/cvar/templates/history" download title="Download the loss history template (CSV)"><i class="fa-solid fa-download text-[10px]"></i><span>Template</span></a>
-        <span id="pt-history-status" data-no-i18n class="text-[10px]"></span>
-      </span>
       <button type="button" id="pt-toggle-btn" onclick="togglePortfolioTable()" title="Collapse" class="layout-card-btn w-7 h-7 rounded-lg bg-slate-900/60 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-white flex items-center justify-center shrink-0">
         <i class="fa-solid fa-angles-down text-[11px]"></i>
       </button>

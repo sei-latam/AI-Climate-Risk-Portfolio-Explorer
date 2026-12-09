@@ -106,7 +106,7 @@ function renderCvForm() {
   const { activos, incompletos } = cvResumenPortafolio();
   const estados = cvEstados();
   if (!estados.some(e => e.id === p.base_state)) p.base_state = estados[0]?.id || '';
-  const hist = ptState.history;
+  const hist = ptHistorial();
 
   cont.innerHTML = `
     <section class="cv-sec">
@@ -130,7 +130,7 @@ function renderCvForm() {
           ${['inundacion', 'calor', 'sequia'].map(h => cvCampoSelect(`modes.${h}`, { inundacion: 'Flood', calor: 'Heat', sequia: 'Drought and water' }[h],
             [['historico', 'Historical base (recommended)'], ['curvas', 'Calibrated curves']])).join('')}
           <p class="cv-help">${t('Years without rows in the history count as years without loss. Record all the losses of the period, not only the bad years.')}</p>` : ''}`
-      : `<p class="cv-txt text-slate-400">${t('No history: the model is not calibrated. Upload it in the portfolio table (Loss history).')}</p>`}
+      : `<p class="cv-txt text-slate-400">${t('No history: the model is not calibrated. Upload it (Upload Data) or add it (Manual Data) in the Portfolio tab.')}</p>`}
     </section>
 
     <section class="cv-sec">
@@ -286,7 +286,7 @@ function renderCvStatus() {
         <li>${t('{n} assets', { n: activos.length })} · ${escapeHtml(ptState.currency)}</li>
         <li>${t('{n} climate states', { n: estados.length })}: ${escapeHtml(estados.map(e => e.label).join(', ') || '—')}</li>
         <li>${t('Baseline')}: ${escapeHtml(estados.find(e => e.id === cvState.params.base_state)?.label || '—')} · ${t('Horizon')} ${cvState.params.horizon_year} · ${t('Discount')} ${cvState.params.discount_pct}%</li>
-        <li>${t('Loss history')}: ${ptState.history && cvState.params.apply_history ? escapeHtml(ptState.history.name) : t('not used')}</li>
+        <li>${t('Loss history')}: ${ptHistorial() && cvState.params.apply_history ? escapeHtml(ptHistorial().name) : t('not used')}</li>
       </ul>
       ${errores.length ? `<div class="cv-warn mt-2">${errores.map(e => `<div><i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(e)}</div>`).join('')}</div>` : ''}
     </div>`;
@@ -324,7 +324,8 @@ async function cvActualizarCupo() {
 
 function cvCuerpo() {
   const p = cvState.params;
-  const hist = ptState.history && p.apply_history ? ptState.history.text : null;
+  const h = ptHistorial();
+  const hist = h && p.apply_history ? h.text : null;
   return {
     assets_csv: portfolioCsv(),
     history_csv: hist,

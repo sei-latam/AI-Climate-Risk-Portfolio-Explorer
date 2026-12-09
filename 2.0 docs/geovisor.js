@@ -1548,10 +1548,16 @@ function addManualLocation() {
   if (Math.abs(lat) > 90 || Math.abs(lng) > 180) { alert(t('Coordinates are out of the valid range.')); return; }
 
   // Datos para el Climate VaR (opcionales aquí; se completan también en la tabla del portafolio)
-  const attrs = attrsDesdeRegistro(k => ({ tipologia: val('manual-tip'), valor_reposicion: val('manual-valor'), ingresos_anuales: val('manual-ingresos') })[k]);
+  // (todas las columnas de la plantilla de activos)
+  const attrs = attrsDesdeRegistro(k => ({
+    tipologia: val('manual-tip'), valor_reposicion: val('manual-valor'), ingresos_anuales: val('manual-ingresos'),
+    anio_inicio: val('manual-anio'), pisos: val('manual-pisos'), sotano: val('manual-sotano'),
+    altura_primer_piso_m: val('manual-altura'), medidas_proteccion: val('manual-medidas'), dias_parada_estimados: val('manual-dias')
+  })[k]);
   agregarPuntoAlSistema(name, lat, lng, 'Manual', { attrs });
 
-  ['manual-name', 'manual-lat', 'manual-lng', 'lat-deg', 'lat-min', 'lat-sec', 'lng-deg', 'lng-min', 'lng-sec', 'manual-tip', 'manual-valor', 'manual-ingresos']
+  ['manual-name', 'manual-lat', 'manual-lng', 'lat-deg', 'lat-min', 'lat-sec', 'lng-deg', 'lng-min', 'lng-sec', 'manual-tip', 'manual-valor', 'manual-ingresos',
+    'manual-anio', 'manual-pisos', 'manual-sotano', 'manual-altura', 'manual-medidas', 'manual-dias']
     .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
 }
 
@@ -1735,6 +1741,7 @@ function renderPortfolio() {
   const tbody = document.getElementById('asset-productivity-list');
 
   if (!data.length) {
+    miniChartLast = null;   // sin activos no queda nada de antes en el gráfico
     if (metricA) { metricA.textContent = '—'; if (metricA.nextElementSibling) metricA.nextElementSibling.textContent = t('No data'); }
     if (metricB) { metricB.textContent = '—'; if (metricB.nextElementSibling) metricB.nextElementSibling.textContent = t('No data'); }
     if (changeEl) changeEl.textContent = '—';
@@ -1914,7 +1921,8 @@ function parseCSVData(csvText, fileName) {
   if (latIdx < 0 || lngIdx < 0) { alert(t("No latitude ('lat') and longitude ('lon'/'lng') columns were found.")); return; }
 
   // Plantilla de activos del Climate VaR: reemplaza el portafolio, como fileInput en la app de R
-  if (esPlantillaActivos(headers)) vaciarPortafolio();
+  const plantilla = esPlantillaActivos(headers);
+  if (plantilla) vaciarPortafolio();
   let added = 0;
   lines.slice(1).forEach((line, i) => {
     const c = splitCSVLine(line, sep).map(v => v.replace(/^"|"$/g, ''));
@@ -1923,6 +1931,7 @@ function parseCSVData(csvText, fileName) {
     const attrs = attrsDesdeRegistro(k => { const j = headers.indexOf(k); return j >= 0 ? c[j] : null; });
     if (agregarPuntoAlSistema(name, c[latIdx], c[lngIdx], fileName, { silent: true, attrs })) added++;
   });
+  if (typeof ptState !== 'undefined') ptState.assetsFile = { name: fileName };   // se muestra en Upload Data
   finalizarCargaMasiva();
   zoomToAllAssets();
   abrirPanelConsultas();
@@ -1945,6 +1954,7 @@ function parseGeoJSONData(geoJson, fileName) {
       if (agregarPuntoAlSistema(name, lat, lng, fileName, { silent: true, attrs })) added++;
     });
   });
+  if (typeof ptState !== 'undefined') ptState.assetsFile = { name: fileName };   // se muestra en Upload Data
   finalizarCargaMasiva();
   zoomToAllAssets();
   abrirPanelConsultas();

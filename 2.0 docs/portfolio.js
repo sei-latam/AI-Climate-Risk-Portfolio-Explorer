@@ -52,7 +52,9 @@ const ptState = {
   selected: new Set(),
   focusId: null,
   currency: storageGet('ace-currency') || 'millones COP',
-  history: null,       // { name, text, rows, unknownAssets }
+  historyFile: null,   // historial subido en Upload Data: { name, text, rows, unknownAssets }
+  historyManual: [],   // pérdidas agregadas en Manual Data: [{ anio, canal, activo, perdida }]
+  assetsFile: null,    // archivo de activos subido en Upload Data: { name, n }
   editing: null        // { id, k }
 };
 
@@ -163,14 +165,7 @@ function renderResumenTabla(rep = nombresRepetidos()) {
   }
   const del = document.getElementById('pt-del-btn');
   if (del) del.disabled = ptState.selected.size === 0;
-  const h = document.getElementById('pt-history-status');
-  if (h) {
-    h.innerHTML = ptState.history
-      ? `<span class="pt-chip" title="${escapeHtml(ptState.history.unknownAssets.length ? t('Assets in the history that are not in the portfolio: {a}', { a: ptState.history.unknownAssets.join(', ') }) : ptState.history.name)}">
-           <i class="fa-solid fa-clock-rotate-left text-[9px]"></i>${escapeHtml(ptState.history.name)} · ${t('{n} rows', { n: ptState.history.rows })}${ptState.history.unknownAssets.length ? ' <i class="fa-solid fa-triangle-exclamation text-amber-400 text-[9px]"></i>' : ''}
-           <button type="button" onclick="ptQuitarHistorial()" title="${t('Remove history')}" class="pt-chip-x"><i class="fa-solid fa-xmark text-[9px]"></i></button></span>`
-      : `<span class="text-slate-500">${t('No loss history (optional)')}</span>`;
-  }
+  renderEstadoCargas();
 }
 
 // --- Selección y foco ---
@@ -302,6 +297,98 @@ function ptCambiarMoneda(v) {
   storageSet('ace-currency', ptState.currency);
 }
 
+// --- Lo que el usuario sube (Upload Data) o crea (Manual Data) se muestra en esos mismos paneles ---
+const PT_CANALES = [['inundacion', 'Flood'], ['calor', 'Heat'], ['sequia', 'Drought and water'], ['', 'No channel (split by the model)']];
+
+function renderEstadoCargas() {
+  const chip = (icono, texto, titulo, quitar, alerta = false) => `<span class="pt-chip up-chip" title="${escapeHtml(titulo)}">
+      <i class="fa-solid ${icono} text-[9px]"></i><span class="truncate">${texto}</span>${alerta ? ' <i class="fa-solid fa-triangle-exclamation text-amber-400 text-[9px]"></i>' : ''}
+      <button type="button" onclick="${quitar}" title="${t('Remove')}" class="pt-chip-x"><i class="fa-solid fa-xmark text-[9px]"></i></button></span>`;
+  // Activos subidos
+  const ua = document.getElementById('up-assets-status');
+  if (ua) {
+    const f = ptState.assetsFile;
+    const n = f ? state.assets.filter(a => a.source === f.name).length : 0;
+    if (f && !n) ptState.assetsFile = null;
+    ua.innerHTML = f && n
+      ? chip('fa-file-csv', `${escapeHtml(f.name)} · ${t('{n} assets', { n })}`, f.name, 'ptQuitarArchivoActivos()')
+      : `<span class="text-slate-500">${t('No assets file loaded')}</span>`;
+  }
+  // Historial subido
+  const h = document.getElementById('pt-history-status');
+  if (h) {
+    const f = ptState.historyFile;
+    h.innerHTML = f
+      ? chip('fa-clock-rotate-left', `${escapeHtml(f.name)} · ${t('{n} rows', { n: f.rows })}`,
+          f.unknownAssets.length ? t('Assets in the history that are not in the portfolio: {a}', { a: f.unknownAssets.join(', ') }) : f.name,
+          'ptQuitarHistorial()', f.unknownAssets.length > 0)
+      : `<span class="text-slate-500">${t('No loss history (optional)')}</span>`;
+  }
+  // Pérdidas agregadas a mano
+  const ml = document.getElementById('manual-h-list');
+  if (ml) {
+    const canal = c => t((PT_CANALES.find(x => x[0] === c) || PT_CANALES[3])[1]);
+    ml.innerHTML = ptState.historyManual.length
+      ? `<table class="man-tab"><thead><tr><th>${t('Year')}</th><th>${t('Channel')}</th><th>${t('Asset')}</th><th class="text-right">${t('Loss')}</th><th></th></tr></thead><tbody>
+          ${ptState.historyManual.map((r, i) => `<tr><td>${r.anio}</td><td>${escapeHtml(canal(r.canal))}</td><td>${escapeHtml(r.activo || t('Company'))}</td>
+            <td class="text-right font-mono">${cvNum(r.perdida, 0)}</td>
+            <td><button type="button" onclick="ptQuitarPerdidaManual(${i})" title="${t('Remove')}" class="pt-chip-x"><i class="fa-solid fa-xmark text-[9px]"></i></button></td></tr>`).join('')}
+        </tbody></table>`
+      : '';
+  }
+  // Opciones del formulario de pérdidas (los activos cambian)
+  const sc = document.getElementById('manual-h-canal');
+  if (sc) { const v = sc.value; sc.innerHTML = PT_CANALES.map(([k, l]) => `<option value="${k}">${escapeHtml(t(l))}</option>`).join(''); sc.value = v || 'inundacion'; }
+  const sa = document.getElementById('manual-h-activo');
+  if (sa) {
+    const v = sa.value;
+    const nombres = [...new Set(state.assets.map(a => String(a.name).trim()))];
+    sa.innerHTML = `<option value="">${escapeHtml(t('Company (all assets)'))}</option>` + nombres.map(n => `<option>${escapeHtml(n)}</option>`).join('');
+    sa.value = nombres.includes(v) ? v : '';
+  }
+}
+
+function ptQuitarArchivoActivos() {
+  const f = ptState.assetsFile;
+  if (!f) return;
+  state.assets.filter(a => a.source === f.name).map(a => a.id).forEach(id => deleteLocation(null, id));
+  ptState.assetsFile = null;
+  renderPortfolioTable();
+}
+
+function ptAgregarPerdidaManual() {
+  const v = id => document.getElementById(id)?.value ?? '';
+  const anio = parseInt(v('manual-h-anio'), 10), perdida = Number(v('manual-h-perdida'));
+  if (!Number.isInteger(anio) || anio < 1900 || anio > 2100) { alert(t('Enter a valid year.')); return; }
+  if (!Number.isFinite(perdida) || perdida < 0) { alert(t('Enter a valid loss (0 or more).')); return; }
+  ptState.historyManual.push({ anio, canal: v('manual-h-canal'), activo: v('manual-h-activo'), perdida });
+  ['manual-h-anio', 'manual-h-perdida'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  renderEstadoCargas();
+}
+
+function ptQuitarPerdidaManual(i) { ptState.historyManual.splice(i, 1); renderEstadoCargas(); }
+
+/** Historial completo para el cálculo: el archivo subido más las pérdidas agregadas a mano (columnas de la plantilla) */
+function ptHistorial() {
+  const f = ptState.historyFile, m = ptState.historyManual;
+  if (!f && !m.length) return null;
+  const q = x => `"${String(x ?? '').replace(/"/g, '""')}"`;
+  const filas = [];
+  if (f) {
+    const lines = f.text.replace(/\r/g, '').split('\n').filter(l => l.trim());
+    const sep = lines[0].includes(';') ? ';' : ',';
+    const hdr = splitCSVLine(lines[0], sep).map(h => h.toLowerCase().replace(/"/g, '').trim());
+    const ix = k => hdr.indexOf(k);
+    lines.slice(1).forEach(l => {
+      const c = splitCSVLine(l, sep).map(x => x.replace(/^"|"$/g, '').trim());
+      filas.push([c[ix('anio')], q(c[ix('canal')]), q(ix('activo') >= 0 ? c[ix('activo')] : ''), c[ix('perdida')]].join(','));
+    });
+  }
+  m.forEach(r => filas.push([r.anio, q(r.canal), q(r.activo), r.perdida].join(',')));
+  const nombre = [f?.name, m.length ? t('{n} manual losses', { n: m.length }) : null].filter(Boolean).join(' + ');
+  return { name: nombre, rows: filas.length, text: ['"anio","canal","activo","perdida"', ...filas].join('\n') };
+}
+
 // --- Historial de pérdidas (opcional) ---
 function ptCargarHistorial(event) {
   const file = event.target.files[0];
@@ -319,13 +406,13 @@ function ptCargarHistorial(event) {
     const nombres = new Set(state.assets.map(a => String(a.name).trim()));
     const desconocidos = new Set();
     if (iAct >= 0) lines.slice(1).forEach(l => { const v = (splitCSVLine(l, sep)[iAct] || '').replace(/"/g, '').trim(); if (v && !nombres.has(v)) desconocidos.add(v); });
-    ptState.history = { name: file.name, text, rows: lines.length - 1, unknownAssets: [...desconocidos] };
-    renderResumenTabla();
+    ptState.historyFile = { name: file.name, text, rows: lines.length - 1, unknownAssets: [...desconocidos] };
+    renderEstadoCargas();
   };
   reader.readAsText(file);
 }
 
-function ptQuitarHistorial() { ptState.history = null; renderResumenTabla(); }
+function ptQuitarHistorial() { ptState.historyFile = null; renderEstadoCargas(); }
 
 function ptPoblarTipologias() {
   const opciones = (vacio) => `${vacio ? `<option value="">${t('Typology (optional)')}</option>` : ''}${CVAR_TIPOLOGIAS.map(x => `<option value="${x.id}">${escapeHtml(tipNombre(x.id))}</option>`).join('')}`;
