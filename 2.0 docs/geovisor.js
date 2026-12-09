@@ -209,6 +209,11 @@ const BASEMAPS_3D = {
 // =========================================================================
 // 4. INICIALIZACIÓN
 // =========================================================================
+// Se cumple cuando el geovisor terminó de arrancar (mapas + portafolio de ejemplo).
+// La sesión lo espera antes de restaurar el último cálculo, para que el ejemplo no caiga encima.
+let geovisorListoFin;
+const geovisorListo = new Promise(r => { geovisorListoFin = r; });
+
 document.addEventListener('DOMContentLoaded', async () => {
   initTheme();
   initLanguage();
@@ -223,12 +228,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   const selectSort = document.getElementById('select-sort-assets');
   if (selectSort) selectSort.addEventListener('change', () => renderPortfolio());
 
-  await switchView('3d');
+  try { await switchView('3d'); } catch (e) { console.error(e); }
 
   DEFAULT_ASSETS.forEach(a => agregarPuntoAlSistema(a.name, a.lat, a.lng, 'Example', {
     silent: true, attrs: { ...attrsVacios(), tipologia: 'planta_procesamiento', valor_reposicion: a.valor, ingresos_anuales: a.ingresos }
   }));
   finalizarCargaMasiva();
+  geovisorListoFin();
   renderAgentIntro();
 
   loadClimateData();

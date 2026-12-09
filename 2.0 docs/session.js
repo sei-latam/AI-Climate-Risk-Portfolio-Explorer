@@ -84,6 +84,8 @@ async function sesionIniciar() {
     cvSesion.verificando = false;
   }
   if (!cvSesion.user) { renderCvStatus(); return; }
+  // esperar a que el geovisor ponga el ejemplo inicial; así lo restaurado lo reemplaza y no se mezcla
+  if (typeof geovisorListo !== 'undefined') await geovisorListo;
   // el encabezado muestra el correo aunque la identidad de /cdn-cgi no haya llegado
   if (typeof adminSession !== 'undefined' && !adminSession && typeof renderAdminSession === 'function') {
     adminSession = { email: cvSesion.user.email, ts: Date.now() };
