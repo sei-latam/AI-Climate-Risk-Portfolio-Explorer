@@ -1446,7 +1446,11 @@ Object.assign(I18N_ONLINE.es, {
   'Welcome to the administration area': 'Bienvenido al área de administración',
   'You are signed in as': 'Iniciaste sesión como',
   'Your SEI account has been verified. You now have access to the administration page of the tool.': 'Tu cuenta de SEI fue verificada. Ahora tienes acceso a la página de administración de la herramienta.',
-  'Stay in the explorer': 'Seguir en el visor'
+  'Stay in the explorer': 'Seguir en el visor',
+  'Go to the portfolio': 'Ir al portafolio',
+  'Start with your portfolio': 'Empieza con tu portafolio',
+  'Welcome, your SEI session is active': 'Bienvenido, tu sesión de SEI está activa',
+  'Your SEI account has been verified. Your Climate VaR calculations are saved to your account, and AI & Reports shows the AI governance panel next to the agents.': 'Tu cuenta de SEI fue verificada. Tus cálculos de Climate VaR se guardan en tu cuenta, y en IA y reportes verás el panel de gobernanza de la IA junto a los agentes.'
 });
 Object.assign(I18N_ONLINE.pt, {
   'Sign out': 'Sair',
@@ -1457,7 +1461,11 @@ Object.assign(I18N_ONLINE.pt, {
   'Welcome to the administration area': 'Bem-vindo à área de administração',
   'You are signed in as': 'Você entrou como',
   'Your SEI account has been verified. You now have access to the administration page of the tool.': 'Sua conta do SEI foi verificada. Agora você tem acesso à página de administração da ferramenta.',
-  'Stay in the explorer': 'Continuar no visualizador'
+  'Stay in the explorer': 'Continuar no visualizador',
+  'Go to the portfolio': 'Ir ao portfólio',
+  'Start with your portfolio': 'Comece pelo seu portfólio',
+  'Welcome, your SEI session is active': 'Bem-vindo, sua sessão do SEI está ativa',
+  'Your SEI account has been verified. Your Climate VaR calculations are saved to your account, and AI & Reports shows the AI governance panel next to the agents.': 'Sua conta do SEI foi verificada. Seus cálculos de Climate VaR ficam salvos na sua conta, e em IA e relatórios você verá o painel de governança da IA ao lado dos agentes.'
 });
 // Pestañas del encabezado y páginas en construcción
 Object.assign(I18N_ONLINE.es, {

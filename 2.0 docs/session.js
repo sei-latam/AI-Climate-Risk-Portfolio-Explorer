@@ -83,6 +83,7 @@ async function sesionIniciar() {
   } finally {
     cvSesion.verificando = false;
   }
+  if (typeof govAcceso === 'function') govAcceso();   // panel de gobernanza de la IA (solo @sei.org)
   if (!cvSesion.user) { renderCvStatus(); return; }
   // esperar a que el geovisor ponga el ejemplo inicial; así lo restaurado lo reemplaza y no se mezcla
   if (typeof geovisorListo !== 'undefined') await geovisorListo;

@@ -2460,6 +2460,7 @@ function updateStepButtons() {
       : active || n === 1 ? `<i class="fa-solid ${AGENTS[n].icon} text-[10px] ${active ? 'animate-pulse' : ''}"></i>`
       : '<i class="fa-solid fa-lock text-[10px]"></i>';
   }
+  if (typeof govVivo === 'function') govVivo();   // traza en vivo del panel de gobernanza
 }
 
 /** Clic en un paso: lleva al mensaje de ese agente */
@@ -2967,6 +2968,7 @@ function refreshDynamicUI() {
   if (typeof renderCvForm === 'function') { renderCvForm(); renderCvStatus(); }
   if (typeof renderResultados === 'function') renderResultados();
   if (typeof renderGuia === 'function') renderGuia();
+  if (typeof govRender === 'function') govRender();
   if (currentPage === 'maps' && typeof renderMapas === 'function') renderMapas();
   renderActiveLayers();
   renderPortfolio();
@@ -3069,7 +3071,7 @@ function renderAdminSession() {
   box.classList.remove('hidden'); box.classList.add('flex');
   const email = escapeAdminHTML(adminSession.email);
   box.innerHTML = `
-    <a href="/admin/" title="${t('Go to the administration page')}" class="flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-[#0f172a]/50 transition-all no-underline">
+    <a href="#portfolio" onclick="showPage('portfolio'); return false;" title="${t('Go to the portfolio')}" class="flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-[#0f172a]/50 transition-all no-underline">
       <i class="fa-solid fa-user-check text-[10px] text-emerald-400"></i>
       <span class="text-[11px] font-mono text-slate-200 truncate max-w-[170px]">${email}</span>
     </a>
@@ -3137,6 +3139,7 @@ function saveHitlRecord(patch) {
     if (patch.ranking) patch.ranking = patch.ranking.map(a => ({ name: a.name, vA: a.vA, vB: a.vB, diff: a.diff, tier: a.tier || 'NA' }));
     Object.assign(rec, patch);
     storageSet(HITL_KEY, JSON.stringify(all.slice(0, 30)));
+    if (typeof govRefrescar === 'function') govRefrescar();   // llega de inmediato a la gobernanza
   } catch { /* la demostración del chat sigue funcionando aunque no se pueda guardar */ }
 }
 
