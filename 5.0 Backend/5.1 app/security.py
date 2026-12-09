@@ -58,3 +58,17 @@ def require_user(request: Request,
     if email.rsplit("@", 1)[1] not in config.CVAR_USER_DOMAINS:
         raise HTTPException(status_code=403, detail="Not allowed")
     return email
+
+
+def clave_usuario(request: Request) -> str:
+    """Clave del límite de cálculos de los usuarios con sesión: su correo (sin verificar aquí; la ruta lo verifica).
+    Las consultas llegan por el Worker de la página, así que la IP no distingue a un usuario de otro."""
+    token = request.headers.get("cf-access-jwt-assertion")
+    if token:
+        try:
+            email = str(jwt.decode(token, options={"verify_signature": False}).get("email", "")).lower()
+            if email:
+                return "u:" + email
+        except Exception:  # noqa: BLE001
+            pass
+    return client_ip(request)

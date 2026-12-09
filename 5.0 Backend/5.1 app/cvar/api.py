@@ -22,7 +22,7 @@ from pydantic import BaseModel, Field
 from slowapi import Limiter
 
 from .. import config, db
-from ..security import client_ip, require_user
+from ..security import clave_usuario, client_ip, require_user
 from . import climate_var as cv
 from . import service as svc
 
@@ -212,7 +212,7 @@ def me(email: str = Depends(require_user)):
 
 
 @router.post("/me/run")
-@limiter.limit(config.RATE_LIMIT_CVAR)
+@limiter.limit(config.RATE_LIMIT_CVAR, key_func=clave_usuario)
 def me_run(request: Request, body: svc.RunIn, email: str = Depends(require_user)):
     _marcar_interrumpidas(email)
     try:

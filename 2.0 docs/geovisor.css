@@ -475,3 +475,11 @@ html[data-theme="light"] .tour-dots span { background: #cbd5e1; }
 html[data-theme="light"] .tour-nota { color: #b45309; }
 html[data-theme="light"] .bv-tabs li b { color: #0f172a; }
 html[data-theme="light"] .bv-tabs li span { color: #475569; }
+/* ---- Cálculos guardados (usuarios con sesión) ---- */
+.ss-tab { width: 100%; border-collapse: collapse; margin-top: 4px; }
+.ss-tab td { padding: 6px 4px; border-top: 1px solid rgba(30,41,59,.8); vertical-align: middle; font-size: 12px; color: #e2e8f0; }
+.ss-nom { max-width: 0; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ss-nom .cv-help { white-space: normal; }
+.ss-acc { white-space: nowrap; text-align: right; }
+.ss-acc .pt-btn { margin-left: 3px; }
+html[data-theme="light"] .ss-tab td { color: #0f172a; border-color: #e2e8f0; }

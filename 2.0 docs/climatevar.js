@@ -255,8 +255,11 @@ function cvValidar() {
   const p = cvState.params;
   if (!activos.length) errores.push(t('The portfolio has no assets.'));
   if (incompletos.length) errores.push(t('{n} assets are incomplete (see the portfolio table).', { n: incompletos.length }));
-  const max = cvState.quota?.max_assets ?? 10;
-  if (activos.length > max) errores.push(t('Without signing in you can calculate up to {m} assets; the portfolio has {n}.', { m: max, n: activos.length }));
+  const usuario = typeof cvSesion !== 'undefined' ? cvSesion.user : null;
+  const max = usuario ? usuario.max_assets : (cvState.quota?.max_assets ?? 10);
+  if (activos.length > max) errores.push(usuario
+    ? t('The portfolio has {n} assets; the maximum is {m}.', { m: max, n: activos.length })
+    : t('Without signing in you can calculate up to {m} assets; the portfolio has {n}.', { m: max, n: activos.length }));
   if (!estados.length) errores.push(t('Choose at least one warming level, or one scenario with a year.'));
   if (estados.length > CV_MAX_ESTADOS) errores.push(t('Too many climate states ({n}); the maximum is {m}.', { n: estados.length, m: CV_MAX_ESTADOS }));
   if (!(p.horizon_year > p.adv.anio_base)) errores.push(t('The horizon must be after the base year.'));
@@ -273,7 +276,7 @@ function renderCvStatus() {
   const r = cvState.result;
   const seg = cvState.running ? Math.round((Date.now() - cvState.t0) / 1000) : 0;
 
-  const acceso = `<div class="cv-card">
+  const acceso = (typeof sesionTarjeta === 'function' && sesionTarjeta()) || `<div class="cv-card">
       <div class="cv-card-h"><i class="fa-solid fa-user text-blue-400"></i>${t('Without signing in')}</div>
       <p class="cv-txt">${t('Up to {m} assets and {d} calculations per day. Nothing is saved: the results live on this page while it is open.', { m: q?.max_assets ?? 10, d: q?.limit ?? 10 })}</p>
       <p class="cv-txt">${q ? t('Calculations left today: {r} of {l}', { r: q.remaining, l: q.limit }) : t('Checking the server…')}</p>
@@ -291,17 +294,17 @@ function renderCvStatus() {
       ${errores.length ? `<div class="cv-warn mt-2">${errores.map(e => `<div><i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(e)}</div>`).join('')}</div>` : ''}
     </div>`;
 
-  let estado = '';
+  let estado = cvState.aviso && !cvState.running ? `<div class="cv-card"><p class="cv-txt"><i class="fa-solid fa-circle-info text-blue-400"></i> ${escapeHtml(cvState.aviso)}</p></div>` : '';
   if (cvState.running) {
-    estado = `<div class="cv-card cv-card-run"><div class="cv-card-h"><i class="fa-solid fa-spinner fa-spin text-blue-400"></i>${t('Calculating on the server…')}</div>
+    estado += `<div class="cv-card cv-card-run"><div class="cv-card-h"><i class="fa-solid fa-spinner fa-spin text-blue-400"></i>${t('Calculating on the server…')}</div>
       <p class="cv-txt">${t('{s} s', { s: seg })} · ${t('Monte Carlo simulation of flood, heat and drought. Usually a few seconds; the first time a new scenario is used it can take longer.')}</p></div>`;
   } else if (cvState.error) {
-    estado = `<div class="cv-card cv-card-err"><div class="cv-card-h"><i class="fa-solid fa-circle-exclamation text-rose-400"></i>${t('The calculation could not be completed')}</div>
+    estado += `<div class="cv-card cv-card-err"><div class="cv-card-h"><i class="fa-solid fa-circle-exclamation text-rose-400"></i>${t('The calculation could not be completed')}</div>
       <p class="cv-txt">${escapeHtml(cvState.error)}</p></div>`;
   } else if (r) {
     const cvp = r.results?.climate_var?.portafolio;
     const filas = cvp ? cvp.data.map(f => Object.fromEntries(cvp.columns.map((c, i) => [c, f[i]]))) : [];
-    estado = `<div class="cv-card cv-card-ok"><div class="cv-card-h"><i class="fa-solid fa-circle-check text-emerald-400"></i>${t('Calculation finished')}</div>
+    estado += `<div class="cv-card cv-card-ok"><div class="cv-card-h"><i class="fa-solid fa-circle-check text-emerald-400"></i>${t('Calculation finished')}</div>
       <p class="cv-txt">${t('{a} assets · {e} climate states · {s} s', { a: r.meta.n_assets, e: r.meta.n_states, s: cvNum(r.meta.duration_ms / 1000, 1) })}</p>
       ${filas.length ? `<table class="cv-mini"><tr><th>${t('Scenario')}</th><th>Climate VaR</th><th>%</th></tr>${filas.map(f =>
         `<tr><td>${escapeHtml(escNombre(f.escenario))}</td><td>${cvNum(f.ClimateVaR, 0)}</td><td>${cvNum(f.ClimateVaR_pct, 2)}%</td></tr>`).join('')}</table>` : ''}
@@ -346,6 +349,14 @@ async function cvCalcular() {
   if (cvState.running) return;
   const errores = cvValidar();
   if (errores.length) { cvState.error = errores.join(' '); renderCvStatus(); return; }
+  // Con sesión: se calcula y se guarda en la cuenta del usuario (session.js)
+  if (typeof cvSesion !== 'undefined' && cvSesion.user) return cvCalcularUsuario();
+  return cvCalcularPublico();
+}
+
+/** Sin sesión: ruta pública (no se guarda nada) */
+async function cvCalcularPublico() {
+  cvState.aviso = null;
   cvState.running = true; cvState.error = null; cvState.t0 = Date.now();
   renderCvForm(); renderCvStatus();
   cvState.timer = setInterval(renderCvStatus, 1000);
