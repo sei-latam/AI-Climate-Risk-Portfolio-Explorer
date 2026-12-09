@@ -303,12 +303,25 @@ document.addEventListener('DOMContentLoaded', () => setTimeout(chatPintar, 0));
 // -------------------------------------------------------------------------
 const chNorm = v => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 
+const CH_GENERICAS = new Set(['planta', 'plant', 'activo', 'asset', 'ativo', 'the', 'el', 'la', 'de', 'del', 'do', 'da', 'o', 'a', 'of']);
+const chPalabras = v => chNorm(v).split(/[^a-z0-9]+/).filter(w => w && !CH_GENERICAS.has(w));
+
+/** Busca el activo por nombre: exacto, o por las palabras que lo distinguen ("Tolu plant" → "Planta Tolu") */
 function chActivo(nombre) {
   const n = chNorm(nombre);
   const exacto = state.assets.find(a => chNorm(a.name) === n);
   if (exacto) return exacto;
-  const parecidos = state.assets.filter(a => chNorm(a.name).includes(n) || n.includes(chNorm(a.name)));
+  const pal = chPalabras(nombre);
+  if (!pal.length) return null;
+  const parecidos = state.assets.filter(a => { const pa = chPalabras(a.name); return pal.every(w => pa.some(x => x === w || x.startsWith(w) || w.startsWith(x))); });
   return parecidos.length === 1 ? parecidos[0] : null;
+}
+
+function chNombreNuevo() {
+  const nombres = new Set(state.assets.map(a => chNorm(a.name)));
+  let i = state.assets.length + 1;
+  while (nombres.has(chNorm(`${t('Asset')} ${i}`))) i++;
+  return `${t('Asset')} ${i}`;
 }
 
 function chEscenario(nombre) {
@@ -323,7 +336,7 @@ function chatDescribir(a) {
   switch (a.name) {
     case 'go_to': return chT('a_go_to', { x: t(pag[x.tab] || x.tab) });
     case 'open_guide': return chT('a_open_guide', { x: chT('g_' + x.panel) });
-    case 'add_asset': return chT('a_add_asset', { x: x.asset }) + ` (${[x.lat, x.lon].join(', ')}` +
+    case 'add_asset': if (!x.asset) x.asset = chNombreNuevo(); return chT('a_add_asset', { x: x.asset }) + ` (${[x.lat, x.lon].join(', ')}` +
       (x.typology ? ` · ${tipNombre(x.typology)}` : '') + (x.replacement_value != null ? ` · ${t('Replacement value')} ${rsFmt(x.replacement_value)}` : '') +
       (x.annual_revenue != null ? ` · ${t('Annual revenue')} ${rsFmt(x.annual_revenue)}` : '') + ')';
     case 'edit_asset': {
@@ -393,6 +406,7 @@ async function chatHacer(a) {
     case 'open_guide': GU.abiertos.add(x.panel); showPage('guide'); renderGuia(); return '';
     case 'load_example': await tourCargarEjemplo(); return '';
     case 'add_asset': {
+      if (!x.asset) x.asset = chNombreNuevo();
       if (state.assets.some(z => chNorm(z.name) === chNorm(x.asset))) throw err('e_dup');
       if (!Number.isFinite(+x.lat) || !Number.isFinite(+x.lon) || Math.abs(x.lat) > 90 || Math.abs(x.lon) > 180) throw err('e_coords');
       const attrs = { ...attrsVacios(), tipologia: x.typology || null, valor_reposicion: x.replacement_value ?? null, ingresos_anuales: x.annual_revenue ?? null };

@@ -311,7 +311,7 @@ def action_system_prompt(lang: str) -> str:
         "- open_guide: open a topic of the User guide. panel = metodo (methodology) | roles (variables) | tip (typologies) | "
         "estados (climate states) | expo (exposure tables) | archivos (data files).\n"
         "- load_example: load the example portfolio (assets and loss history).\n"
-        "- add_asset: new asset. asset = name; lat; lon; optional typology, replacement_value, annual_revenue.\n"
+        "- add_asset: new asset. lat; lon; optional asset (name), typology, replacement_value, annual_revenue.\n"
         "- edit_asset: change one field of an existing asset. asset = its name as in <data>; field = name | lat | lng | "
         "tipologia | valor_reposicion | ingresos_anuales | anio_inicio; value = new value.\n"
         "- delete_asset: asset = its name as in <data>.\n"
@@ -359,15 +359,13 @@ def check_action(a: ActionLLM, body: ChatIn) -> list[str]:
     if a.kind != "action":
         return p
     m, data = body.message, body.data
-    need = {"go_to": ["tab"], "open_guide": ["panel"], "add_asset": ["asset", "lat", "lon"], "edit_asset": ["asset", "field", "value"],
+    need = {"go_to": ["tab"], "open_guide": ["panel"], "add_asset": ["lat", "lon"], "edit_asset": ["asset", "field", "value"],
             "delete_asset": ["asset"], "download": ["download"], "set_currency": ["currency"]}.get(a.action, [])
     if a.action == "none":
         p.append("kind is \"action\" but action is \"none\"")
     for f in need:
         if getattr(a, f) in (None, ""):
             p.append(f"the action {a.action} needs the field {f}")
-    if a.action in ("edit_asset", "delete_asset") and a.asset and a.asset.lower() not in data.lower():
-        p.append(f"there is no asset called \"{a.asset}\" in <data>; use the exact name")
     if a.action == "set_params" and not any([a.scenarios, a.horizon, a.discount is not None, a.confidence]):
         p.append("set_params needs at least one of scenarios, horizon, discount or confidence")
     if a.horizon is not None and not 2027 <= a.horizon <= 2100:
@@ -400,6 +398,9 @@ def respond_action(body: ChatIn, und: dict) -> tuple[dict, list[dict]]:
         except llm.LLMError as e:
             attempts.append({"model": model, "ok": False, "error": str(e)[:200]})
             continue
+        # Los modelos pequeños a veces eligen bien la acción pero marcan kind "answer": manda la acción elegida
+        if a.action != "none" and a.kind in ("answer", "action"):
+            a.kind = "action"
         problems = check_action(a, body)
         if a.kind == "answer":
             problems += [x for x in verify(AnswerLLM(kind="answer", answer=a.answer, sources=[0]), body.data + "\n" + body.message, [])
