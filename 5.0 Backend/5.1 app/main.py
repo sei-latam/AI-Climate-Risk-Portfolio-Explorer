@@ -88,6 +88,14 @@ def chat_message(request: Request, body: chat.ChatIn):
     return chat.run_chat(body)
 
 
+@app.post("/v1/chat/{msg_id}/action")
+@limiter.limit(config.RATE_LIMIT_SMALL)
+def chat_action_status(request: Request, msg_id: str, body: chat.ActionStatusIn):
+    if not chat.save_action_status(msg_id, body):
+        raise HTTPException(status_code=404, detail="Not found")
+    return {"ok": True}
+
+
 @app.post("/v1/chat/{msg_id}/feedback")
 @limiter.limit(config.RATE_LIMIT_SMALL)
 def chat_feedback(request: Request, msg_id: str, body: chat.FeedbackIn):

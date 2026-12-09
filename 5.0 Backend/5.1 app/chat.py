@@ -115,6 +115,7 @@ def understand(body: ChatIn) -> dict:
         "query": f"{prev} {q}" if follow else q,
         "follow_up": follow,
         "advice": bool(INVESTMENT_RE.search(q)),
+        "action": bool(ACTION_RE.match(q)),
         "own_data": bool(OWN_DATA_RE.search(q)) or (follow and bool(OWN_DATA_RE.search(prev))),
     }
 
@@ -168,6 +169,9 @@ def system_prompt(lang: str) -> str:
         f"5. Write the answer in {LANG_NAME[lang]}: 2 to 4 short sentences, simple words, plain text. You may use "
         "**bold** for key figures. No lists, no headings.\n"
         "6. In sources, list the numbers of the <knowledge> passages you used, and 0 if you used <data>.\n"
+        "7. Never say that the platform does NOT have or cannot do something unless <knowledge> says so explicitly. If the "
+        "passages do not mention it, say what they do describe.\n"
+        "8. Do not copy the titles of the passages and do not repeat the same idea twice.\n"
         + SECURITY
     )
 
@@ -250,6 +254,172 @@ def respond(body: ChatIn, und: dict, passages: list[dict]) -> tuple[dict, list[d
 
 
 # ---------------------------------------------------------------------------
+# Acciones: la IA solo PROPONE; el navegador las ejecuta con los botones de la plataforma
+# (las importantes, después de que el usuario confirma)
+# ---------------------------------------------------------------------------
+_POLITE = r"(?:por\s+favor[, ]*|please[, ]*|pode[s]?\s+|puede[s]?\s+|podr[ií]as?\s+|can\s+you\s+|could\s+you\s+|voc[eê]\s+pode\s+|me\s+)?"
+ACTION_RE = re.compile(
+    r"^[¿¡\s]*" + _POLITE +
+    r"(ll[eé]v[ae]me|lleve|ve\s+a|vaya\s+a|abr[ae]|abre|mu[eé]str[ae]me|muestr[ae]|ens[eé][ñn]ame|agreg[ae]|agregue|a[ñn]ad[ae]|a[ñn]ada|"
+    r"cambi[ae]|ponga|pon|calcul[ae]|calcule|corr[ae]|ejecut[ae]|descarg[ae]|descargue|borr[ae]|borre|elimin[ae]|elimine|quit[ae]|"
+    r"carg[ae]|cargue|corrig[ae]|corrija|us[ae]|go\s+to|take\s+me|open|show|add|change|set|calculate|run|download|delete|remove|load|"
+    r"fix|use|switch|v[aá]\s+para|leve|me\s+leve|mostre|adicione|mude|altere|calcule|rode|baixe|apague|remova|carregue|corrija)\b",
+    re.IGNORECASE)
+
+ACTIONS = ["go_to", "open_guide", "load_example", "add_asset", "edit_asset", "delete_asset", "set_params",
+           "calculate", "download", "set_currency", "none"]
+CONFIRM = {"load_example", "add_asset", "edit_asset", "delete_asset", "set_params", "calculate", "set_currency"}
+TABS = ["portfolio", "climate-var", "results", "maps", "ai", "guide"]
+PANELS = ["metodo", "roles", "tip", "estados", "expo", "archivos"]
+FIELDS = ["name", "lat", "lng", "tipologia", "valor_reposicion", "ingresos_anuales", "anio_inicio"]
+DOWNLOADS = ["zip", "portfolio", "by_asset", "assumptions", "horizons", "bad_year"]
+TYPOLOGIES = {"industrial_manufactura": "industrial / manufacturing", "planta_procesamiento": "production and processing plants",
+              "energia_utilities": "energy and utilities", "comercial_oficinas": "commercial / offices / retail",
+              "residencial": "residential / buildings", "transporte_logistica": "transport and logistics",
+              "infraestructura_publica": "public infrastructure and services", "agroindustria": "agriculture and agribusiness"}
+
+
+class ActionLLM(BaseModel):
+    kind: Literal["action", "answer", "out_of_scope", "advice"]
+    answer: str = Field(max_length=600)                       # una frase: qué se va a hacer (o la respuesta)
+    action: Literal[tuple(ACTIONS)] = "none"                  # type: ignore[valid-type]
+    tab: Optional[Literal[tuple(TABS)]] = None                # type: ignore[valid-type]
+    panel: Optional[Literal[tuple(PANELS)]] = None            # type: ignore[valid-type]
+    asset: Optional[str] = Field(default=None, max_length=80)
+    field: Optional[Literal[tuple(FIELDS)]] = None            # type: ignore[valid-type]
+    value: Optional[str] = Field(default=None, max_length=80)
+    lat: Optional[float] = None
+    lon: Optional[float] = None
+    typology: Optional[Literal[tuple(TYPOLOGIES)]] = None     # type: ignore[valid-type]
+    replacement_value: Optional[float] = None
+    annual_revenue: Optional[float] = None
+    scenarios: Optional[list[str]] = Field(default=None, max_length=9)
+    horizon: Optional[int] = None
+    discount: Optional[float] = None
+    confidence: Optional[Literal["90", "95", "99"]] = None
+    download: Optional[Literal[tuple(DOWNLOADS)]] = None      # type: ignore[valid-type]
+    currency: Optional[str] = Field(default=None, max_length=30)
+
+
+def action_system_prompt(lang: str) -> str:
+    return (
+        "You are the assistant of the AI Climate Risk Portfolio Explorer (SEI). The user asks you to DO something on the "
+        "platform. Choose ONE action from the list and fill only its fields. You never execute it: the platform shows it "
+        "to the user, who confirms.\n"
+        "ACTIONS:\n"
+        "- go_to: open a tab. tab = portfolio | climate-var | results | maps (Geovisor) | ai | guide (User guide & help).\n"
+        "- open_guide: open a topic of the User guide. panel = metodo (methodology) | roles (variables) | tip (typologies) | "
+        "estados (climate states) | expo (exposure tables) | archivos (data files).\n"
+        "- load_example: load the example portfolio (assets and loss history).\n"
+        "- add_asset: new asset. asset = name; lat; lon; optional typology, replacement_value, annual_revenue.\n"
+        "- edit_asset: change one field of an existing asset. asset = its name as in <data>; field = name | lat | lng | "
+        "tipologia | valor_reposicion | ingresos_anuales | anio_inicio; value = new value.\n"
+        "- delete_asset: asset = its name as in <data>.\n"
+        "- set_params: Climate VaR settings. Any of: scenarios (names as written in <data> or by the user), horizon "
+        "(final year), discount (real discount rate %), confidence (90 | 95 | 99).\n"
+        "- calculate: calculate the Climate VaR.\n"
+        "- download: download results. download = zip | portfolio | by_asset | assumptions | horizons | bad_year.\n"
+        "- set_currency: currency = the unit the user writes.\n"
+        "TYPOLOGIES: " + "; ".join(f"{k} = {v}" for k, v in TYPOLOGIES.items()) + ".\n"
+        "RULES: Numbers for an action (coordinates, values, years, rates) must come from the user's message. If something "
+        "required is missing, or the request is not one of these actions, set action to \"none\", kind to \"answer\", and "
+        "say in one sentence what is missing or what the platform can do. Never give investment advice (kind \"advice\").\n"
+        f"answer: one short sentence in {LANG_NAME[lang]} saying what will be done.\n" + SECURITY
+    )
+
+
+def action_user_prompt(body: ChatIn, hint: str = "") -> str:
+    data = body.data.strip()[:4000] or "(the user has no portfolio or results on screen yet)"
+    return (f"<data>\n{data}\n</data>\n\n<question>{body.message.strip()}</question>\n\nReturn JSON."
+            + (f"\nIMPORTANT, fix these problems from your previous answer: {hint}" if hint else ""))
+
+
+def _num_from_user(v, message: str) -> bool:
+    """El número de una acción tiene que haberlo escrito el usuario (no inventarlo el modelo)."""
+    if v is None:
+        return True
+    try:
+        objetivo = abs(float(str(v).replace(",", ".")))
+    except ValueError:
+        return True
+    for tok in re.findall(r"\d[\d.,]*", message):
+        tok = tok.rstrip(".,")
+        variantes = {tok.replace(",", "."), tok.replace(".", "").replace(",", "."), tok.replace(",", "")}
+        for x in variantes:
+            try:
+                if abs(float(x) - objetivo) < 1e-6:
+                    return True
+            except ValueError:
+                pass
+    return False
+
+
+def check_action(a: ActionLLM, body: ChatIn) -> list[str]:
+    p = []
+    if a.kind != "action":
+        return p
+    m, data = body.message, body.data
+    need = {"go_to": ["tab"], "open_guide": ["panel"], "add_asset": ["asset", "lat", "lon"], "edit_asset": ["asset", "field", "value"],
+            "delete_asset": ["asset"], "download": ["download"], "set_currency": ["currency"]}.get(a.action, [])
+    if a.action == "none":
+        p.append("kind is \"action\" but action is \"none\"")
+    for f in need:
+        if getattr(a, f) in (None, ""):
+            p.append(f"the action {a.action} needs the field {f}")
+    if a.action in ("edit_asset", "delete_asset") and a.asset and a.asset.lower() not in data.lower():
+        p.append(f"there is no asset called \"{a.asset}\" in <data>; use the exact name")
+    if a.action == "set_params" and not any([a.scenarios, a.horizon, a.discount is not None, a.confidence]):
+        p.append("set_params needs at least one of scenarios, horizon, discount or confidence")
+    if a.horizon is not None and not 2027 <= a.horizon <= 2100:
+        p.append("horizon must be a year between 2027 and 2100")
+    if a.discount is not None and not 0 <= a.discount <= 20:
+        p.append("discount must be between 0 and 20")
+    if a.lat is not None and abs(a.lat) > 90 or a.lon is not None and abs(a.lon) > 180:
+        p.append("coordinates out of range")
+    for f in ("lat", "lon", "replacement_value", "annual_revenue", "horizon", "discount"):
+        if a.action in ("add_asset", "set_params") and not _num_from_user(getattr(a, f), m):
+            p.append(f"the value of {f} is not in the user's message: do not invent it")
+    if a.action == "edit_asset" and a.value and _NUM_RE.fullmatch(a.value.replace(" ", "")) and not _num_from_user(a.value, m):
+        p.append("the new value is not in the user's message: do not invent it")
+    return p
+
+
+def action_args(a: ActionLLM) -> dict:
+    keys = {"go_to": ["tab"], "open_guide": ["panel"], "add_asset": ["asset", "lat", "lon", "typology", "replacement_value", "annual_revenue"],
+            "edit_asset": ["asset", "field", "value"], "delete_asset": ["asset"],
+            "set_params": ["scenarios", "horizon", "discount", "confidence"], "download": ["download"], "set_currency": ["currency"]}
+    return {k: getattr(a, k) for k in keys.get(a.action, []) if getattr(a, k) is not None}
+
+
+def respond_action(body: ChatIn, und: dict) -> tuple[dict, list[dict]]:
+    L = und["lang"]
+    attempts, hint = [], ""
+    for model in (config.LLM_MODEL, config.LLM_MODEL, config.LLM_FALLBACK_MODEL):
+        try:
+            a, meta = llm.chat_json(model, ActionLLM, action_system_prompt(L), action_user_prompt(body, hint), num_predict=260)
+        except llm.LLMError as e:
+            attempts.append({"model": model, "ok": False, "error": str(e)[:200]})
+            continue
+        problems = check_action(a, body)
+        if a.kind == "answer":
+            problems += [x for x in verify(AnswerLLM(kind="answer", answer=a.answer, sources=[0]), body.data + "\n" + body.message, [])
+                         if "numbers" in x]
+        attempts.append({"model": model, "ok": not problems, "problems": problems, **meta})
+        if problems:
+            hint = "; ".join(problems)
+            continue
+        if a.kind == "advice":
+            return {"kind": "advice", "answer": TXT["advice"][L], "sources": ["general.terminos"], "model": model}, attempts
+        if a.kind == "out_of_scope":
+            return {"kind": "out_of_scope", "answer": TXT["out_of_scope"][L], "sources": [], "model": model}, attempts
+        if a.kind == "answer":
+            return {"kind": "answer", "answer": a.answer.strip(), "sources": [], "model": model}, attempts
+        return {"kind": "action", "answer": a.answer.strip(), "sources": [], "model": model,
+                "action": {"name": a.action, "args": action_args(a), "confirm": a.action in CONFIRM}}, attempts
+    return {"kind": "failed", "answer": TXT["failed"][L], "sources": [], "model": "rules"}, attempts
+
+
+# ---------------------------------------------------------------------------
 # Agente 4 · Entregar y registrar
 # ---------------------------------------------------------------------------
 def run_chat(body: ChatIn, user_email: Optional[str] = None) -> dict:
@@ -261,19 +431,19 @@ def run_chat(body: ChatIn, user_email: Optional[str] = None) -> dict:
     und = understand(body)
     trace.append({"agent": 1, "status": "ok", "ms": int((time.time() - t) * 1000),
                   "detail": {"lang": und["lang"], "follow_up": und["follow_up"], "advice": und["advice"],
-                             "own_data": und["own_data"]}})
+                             "own_data": und["own_data"], "action": und["action"]}})
 
     t = time.time()
-    passages = [] if und["advice"] else retrieve(und["query"], und["lang"])
+    passages = [] if und["advice"] or und["action"] else retrieve(und["query"], und["lang"])
     trace.append({"agent": 2, "status": "ok", "ms": int((time.time() - t) * 1000),
                   "detail": {"passages": [{"id": p["id"], "distance": p["distance"]} for p in passages],
                              "data_chars": len(body.data)}})
 
     t = time.time()
-    out, attempts = respond(body, und, passages)
+    out, attempts = respond_action(body, und) if und["action"] and not und["advice"] else respond(body, und, passages)
     trace.append({"agent": 3, "status": "ok" if out["kind"] != "failed" else "fallback",
                   "ms": int((time.time() - t) * 1000), "detail": {"kind": out["kind"], "model": out["model"],
-                                                                  "attempts": attempts}})
+                                                                  "attempts": attempts, "action": out.get("action")}})
 
     by_id = {p["id"]: p for p in passages}
     faltan = [s for s in out["sources"] if s != "data" and s not in by_id]
@@ -295,14 +465,15 @@ def run_chat(body: ChatIn, user_email: Optional[str] = None) -> dict:
     try:
         db.execute(
             """INSERT INTO chat_messages (msg_id, conv_id, user_email, lang, page, question, answer, kind, sources,
-                                          model, flags, latency_ms, trace)
-               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
+                                          model, flags, latency_ms, trace, action)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
             (msg_id, body.conv_id, user_email, und["lang"], body.page[:20], scrub_pii(body.message.strip()),
-             out["answer"], out["kind"], [s["id"] for s in sources], out["model"], flags, latency, db.jsonb(trace)))
+             out["answer"], out["kind"], [s["id"] for s in sources], out["model"], flags, latency, db.jsonb(trace),
+             db.jsonb(out["action"]) if out.get("action") else None))
     except Exception:   # el registro nunca debe dejar al usuario sin respuesta
         log.exception("No se pudo guardar el mensaje %s", msg_id)
 
-    return {"msg_id": msg_id, "lang": und["lang"], "kind": out["kind"], "answer": out["answer"],
+    return {"msg_id": msg_id, "lang": und["lang"], "kind": out["kind"], "answer": out["answer"], "action": out.get("action"),
             "sources": sources, "model": out["model"], "latency_ms": latency, "flags": flags, "trace": trace}
 
 
@@ -316,4 +487,21 @@ def save_feedback(msg_id: str, body: FeedbackIn) -> bool:
     db.execute("""UPDATE chat_messages SET useful = %s, feedback_comment = %s,
                   flags = (SELECT ARRAY(SELECT DISTINCT unnest(flags || %s::text[]))) WHERE msg_id = %s""",
                (body.useful, scrub_pii(body.comment.strip()) or None, flags, msg_id))
+    return True
+
+
+class ActionStatusIn(BaseModel):
+    status: Literal["done", "cancelled", "failed"]
+    detail: str = Field(default="", max_length=300)
+
+
+def save_action_status(msg_id: str, body: ActionStatusIn) -> bool:
+    """Lo que pasó con la acción propuesta: el usuario la confirmó y se hizo, la canceló o falló."""
+    if not re.fullmatch(r"m-[A-Za-z0-9_-]{6,20}", msg_id):
+        return False
+    row = db.fetch_one("SELECT 1 AS x FROM chat_messages WHERE msg_id = %s AND action IS NOT NULL", (msg_id,))
+    if not row:
+        return False
+    db.execute("UPDATE chat_messages SET action_status = %s, action_detail = %s WHERE msg_id = %s",
+               (body.status, scrub_pii(body.detail.strip()) or None, msg_id))
     return True

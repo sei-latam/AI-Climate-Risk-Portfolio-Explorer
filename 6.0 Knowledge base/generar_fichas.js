@@ -381,6 +381,28 @@ for (const [id, titulo, textos, rel] of RES) {
     origen: L3(l => `${nomPag('results', l)} › ${trH('Detail by asset', l)}`), relacionadas: ['met.what-the-user-provides-and-what-is-fixed'] });
 }
 
+// ---- Índices: qué gráficos, tablas y mapas tiene la plataforma (para no negar lo que existe) ----
+const T3 = {
+  resT: { en: 'Charts and tables in Results', es: 'Gráficos y tablas en Results', pt: 'Gráficos e tabelas em Results' },
+  resP: { en: 'After calculating the Climate VaR, the Results tab shows these charts and tables', es: 'Después de calcular el Climate VaR, la pestaña Results muestra estos gráficos y tablas',
+          pt: 'Depois de calcular o Climate VaR, a aba Results mostra estes gráficos e tabelas' },
+  resD: { en: 'All the tables can be downloaded as CSV files and as a ZIP with all the results.', es: 'Todas las tablas se pueden descargar como archivos CSV y en un ZIP con todos los resultados.',
+          pt: 'Todas as tabelas podem ser baixadas como arquivos CSV e em um ZIP com todos os resultados.' },
+  geoT: { en: 'Maps in the Geovisor', es: 'Mapas en el Geovisor', pt: 'Mapas no Geovisor' },
+  geoP: { en: 'The Geovisor tab has a 2D map and a 3D globe, side by side, with the assets of the portfolio. After calculating the Climate VaR it shows these map views',
+          es: 'La pestaña Geovisor tiene un mapa 2D y un globo 3D, uno al lado del otro, con los activos del portafolio. Después de calcular el Climate VaR muestra estas vistas en los mapas',
+          pt: 'A aba Geovisor tem um mapa 2D e um globo 3D, lado a lado, com os ativos do portfólio. Depois de calcular o Climate VaR mostra estas vistas nos mapas' }
+};
+agregar({ id: 'res.indice', pestana: 'results', tipo: 'resultado',
+  titulo: L3(l => T3.resT[l]),
+  texto: L3(l => `${T3.resP[l]}: ` + RES.filter(r => r[1]).map(r => trH(r[1], l).replace(/[.?]$/, '')).join('; ') + `. ${T3.resD[l]}`),
+  origen: L3(l => `${nomPag('results', l)}`), relacionadas: RES.filter(r => r[1]).map(r => 'res.' + r[0]) });
+agregar({ id: 'geo.indice', pestana: 'maps', tipo: 'resultado',
+  titulo: L3(l => T3.geoT[l]),
+  texto: L3(l => `${T3.geoP[l]}: ${['t_cvar', 't_cie', 't_giri'].map(k => MP_TXT[l][k]).join('; ')}. ` +
+    TOUR_PASOS.filter(p => p.page === 'maps').slice(1).map(p => `${p[l][0].replace(/^\d+\s*·\s*/, '')}: ${textoPlano(p[l][1])}`).join(' ')),
+  origen: L3(l => `${nomPag('maps', l)}`), relacionadas: ['geo.cvar', 'geo.cie', 'geo.giri'] });
+
 // ---- Geovisor: vistas del Climate VaR (MP_TXT) ----
 for (const [k, n, extra] of [['cvar', 'n_cvar', ['eal', 'cola']], ['cie', 'n_cie', ['variable', 'diff']], ['giri', 'n_giri', ['rp', 'raster', 'radio']]]) {
   agregar({ id: 'geo.' + k, pestana: 'maps', tipo: 'resultado',

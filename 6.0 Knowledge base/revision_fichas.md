@@ -1,6 +1,6 @@
 # Base de conocimiento · Revisión de fichas (lotes 1 y 2)
 
-Generado el 2026-12-09 desde los textos de la plataforma. 127 fichas, cada una en EN/ES/PT.
+Generado el 2026-12-09 desde los textos de la plataforma. 129 fichas, cada una en EN/ES/PT.
 
 Cómo revisar: lea cada ficha en español. Si el contenido es correcto, marque **revisada**. Si algo está mal o falta, anote la corrección debajo de la ficha. Las versiones en inglés y portugués salen de la misma fuente (la Guía y las traducciones de la plataforma).
 
@@ -1633,6 +1633,42 @@ Relacionadas: `met.limits`, `met.mixed-model`
 **EN** · The parameters by typology are ILLUSTRATIVE. Do not use these results as an official figure until they are calibrated. No history: the figures come only from the illustrative curves by typology, so they serve to see exposure and prioritise, not as expected loss. Upload the company’s loss history so that the past becomes the baseline. To see the Climate VaR choose at least one NGFS scenario with reference years and a horizon after the base year. Below you see the loss in one year by climate.
 
 **PT** · Os parâmetros por tipologia são ILUSTRATIVOS. Não usar estes resultados como número oficial até calibrá-los. Sem histórico: os números saem só das curvas ilustrativas por tipologia, então servem para ver exposição e priorizar, não como perda esperada. Carregue o histórico de perdas da empresa para que o passado seja a linha de base. Para ver o Climate VaR escolha pelo menos um cenário NGFS com anos de referência e um horizonte posterior ao ano base. Abaixo você vê a perda de um ano por clima.
+
+</details>
+
+- [ ] revisada
+
+### Gráficos y tablas en Results
+
+`res.indice` · Resultados · 117 palabras
+
+Después de calcular el Climate VaR, la pestaña Results muestra estos gráficos y tablas: Climate VaR; Climate VaR por horizonte y tasa de descuento: lo que ya pierde la empresa y lo que agrega el clima; Un año malo (1 de cada N): cuánto pierde la empresa en un solo año; Pérdida anual esperada en el tiempo; ¿De qué amenaza viene el Climate VaR; Climate VaR por activo; ¿Qué tan grande puede ser la pérdida en un año; ¿De qué amenaza viene la pérdida esperada; ¿Qué activos pesan más en los años extremos; Calibración con el historial de la empresa. Todas las tablas se pueden descargar como archivos CSV y en un ZIP con todos los resultados.
+
+Relacionadas: `res.climate-var`, `res.horizontes`, `res.ano-malo`, `res.perdida-tiempo`, `res.cvar-amenaza`, `res.cvar-activo`, `res.perdida-un-ano`, `res.amenaza-estado`, `res.activos-extremos`, `res.calibracion`
+
+<details><summary>EN / PT</summary>
+
+**EN** · After calculating the Climate VaR, the Results tab shows these charts and tables: Climate VaR; Climate VaR by horizon and discount rate: what the company already loses and what the climate adds; A bad year (1 in N): how much the company loses in a single year; Expected annual loss over time; Which hazard does the Climate VaR come from; Climate VaR by asset; How large can the loss be in one year; Which hazard does the expected loss come from; Which assets weigh the most in the extreme years; Calibration with the company’s history. All the tables can be downloaded as CSV files and as a ZIP with all the results.
+
+**PT** · Depois de calcular o Climate VaR, a aba Results mostra estes gráficos e tabelas: Climate VaR; Climate VaR por horizonte e taxa de desconto: o que a empresa já perde e o que o clima acrescenta; Um ano ruim (1 em cada N): quanto a empresa perde em um só ano; Perda anual esperada ao longo do tempo; De qual ameaça vem o Climate VaR; Climate VaR por ativo; Quão grande pode ser a perda em um ano; De qual ameaça vem a perda esperada; Quais ativos pesam mais nos anos extremos; Calibração com o histórico da empresa. Todas as tabelas podem ser baixadas como arquivos CSV e em um ZIP com todos os resultados.
+
+</details>
+
+- [ ] revisada
+
+### Mapas en el Geovisor
+
+`geo.indice` · Geovisor · 130 palabras
+
+La pestaña Geovisor tiene un mapa 2D y un globo 3D, uno al lado del otro, con los activos del portafolio. Después de calcular el Climate VaR muestra estas vistas en los mapas: Riesgo: aporte de cada activo a la pérdida en años malos; Exposición climática (CIE); Exposición a inundación (GIRI). Mapa 2D: El tamaño y el color muestran el peso de cada activo. Haga clic en un círculo o una celda para ver su detalle; la leyenda explica los colores. Mapa 3D: La misma vista sobre un globo con relieve. Con GIRI, acérquese a un activo para ver el mapa de inundación a su alrededor. Herramientas del mapa: Busque lugares, muévase entre los activos, cambie el mapa base y use las herramientas de análisis: punto, rectángulo, lazo y medir.
+
+Relacionadas: `geo.cvar`, `geo.cie`, `geo.giri`
+
+<details><summary>EN / PT</summary>
+
+**EN** · The Geovisor tab has a 2D map and a 3D globe, side by side, with the assets of the portfolio. After calculating the Climate VaR it shows these map views: Risk: each asset's contribution to the loss in bad years; Climate exposure (CIE); Flood exposure (GIRI). 2D map: Size and colour show each asset’s weight. Click a circle or a cell to see its detail; the legend explains the colours. 3D map: The same view on a globe with terrain. With GIRI, zoom in on an asset to see the flood map around it. Map tools: Search places, move between the assets, change the basemap and use the analysis tools: point, rectangle, lasso and measure.
+
+**PT** · A aba Geovisor tem um mapa 2D e um globo 3D, lado a lado, com os ativos do portfólio. Depois de calcular o Climate VaR mostra estas vistas nos mapas: Risco: contribuição de cada ativo para a perda nos anos ruins; Exposição climática (CIE); Exposição à inundação (GIRI). Mapa 2D: O tamanho e a cor mostram o peso de cada ativo. Clique num círculo ou numa célula para ver o detalhe; a legenda explica as cores. Mapa 3D: A mesma vista sobre um globo com relevo. Com GIRI, aproxime-se de um ativo para ver o mapa de inundação ao seu redor. Ferramentas do mapa: Pesquise lugares, mova-se entre os ativos, troque o mapa base e use as ferramentas de análise: ponto, retângulo, laço e medir.
 
 </details>
 

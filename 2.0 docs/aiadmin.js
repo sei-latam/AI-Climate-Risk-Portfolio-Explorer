@@ -249,6 +249,7 @@ function govInit() {
         S.items.unshift(it);
       } else if (cur.origin === 'live') {
         cur.delivery = r.delivery || cur.delivery; cur.survey = r.survey || cur.survey; cur.ranking = r.ranking || cur.ranking;
+        if (r.action) { cur.action = r.action; cur.actionStatus = r.actionStatus; cur.actionDetail = r.actionDetail; }
       }
     });
     S.items.sort(function (a, b) { return a.ts < b.ts ? 1 : -1; });
@@ -549,7 +550,7 @@ function govInit() {
       cFollow:'follow-up', cOwn:'about own data', cAdvice:'advice', cNoKb:'no knowledge card under the cut-off', cData:'characters of data on screen:',
       cTries:'{n} attempt(s)', cFixed:'the verifier asked for a correction', cUseful:'useful', cNoSources:'No sources (answer without platform information).', cLatency:'Time',
       k_answer:'answer', k_out_of_scope:'outside the platform', k_advice:'advice request (refused)', k_failed:'no safe answer',
-      fl_fallback:'No safe answer', fl_oos:'Outside the platform', fl_advice:'Advice request', delivered:'Delivered: {c}', nAssets:'{n} assets', validatedN:'{n} assets with data' },
+      fl_fallback:'No safe answer', as_pendiente:'waiting for the user', as_ejecutando:'running', as_hecho:'confirmed and done', as_hechoD:'done', as_cancelado:'cancelled by the user', as_fallo:'failed', asDirect:'no confirmation needed', k_action:'action', fl_oos:'Outside the platform', fl_advice:'Advice request', delivered:'Delivered: {c}', nAssets:'{n} assets', validatedN:'{n} assets with data' },
     es: { govTitle:'Gobernanza de la IA', expand:'Ampliar el panel', collapse:'Volver a la vista lado a lado',
       noticePanel:'<b>Prototipo con datos de ejemplo.</b> Este panel muestra, en tiempo real, cómo los especialistas de SEI revisan el trabajo de los agentes de IA. Las preguntas que haga a la izquierda aparecen aquí de inmediato (marcadas <b>En vivo</b>). Las decisiones se guardan solo en este navegador.',
       liveTitle:'En vivo · flujo de agentes', liveIdle:'No hay ninguna pregunta en curso. Pregúntele a los agentes a la izquierda y siga cada paso aquí.',
@@ -560,7 +561,7 @@ function govInit() {
       cFollow:'continuación', cOwn:'sobre sus datos', cAdvice:'asesoría', cNoKb:'ninguna ficha bajo el corte', cData:'caracteres de datos en pantalla:',
       cTries:'{n} intento(s)', cFixed:'el verificador pidió corregir', cUseful:'útil', cNoSources:'Sin fuentes (respuesta sin información de la plataforma).', cLatency:'Tiempo',
       k_answer:'respuesta', k_out_of_scope:'fuera de la plataforma', k_advice:'pedido de asesoría (rechazado)', k_failed:'sin respuesta segura',
-      fl_fallback:'Sin respuesta segura', fl_oos:'Fuera de la plataforma', fl_advice:'Pedido de asesoría', delivered:'Entregada: {c}', nAssets:'{n} activos', validatedN:'{n} activos con datos' },
+      fl_fallback:'Sin respuesta segura', as_pendiente:'esperando al usuario', as_ejecutando:'ejecutándose', as_hecho:'confirmada y hecha', as_hechoD:'hecha', as_cancelado:'cancelada por el usuario', as_fallo:'falló', asDirect:'sin confirmación', k_action:'acción', fl_oos:'Fuera de la plataforma', fl_advice:'Pedido de asesoría', delivered:'Entregada: {c}', nAssets:'{n} activos', validatedN:'{n} activos con datos' },
     pt: { govTitle:'Governança da IA', expand:'Ampliar o painel', collapse:'Voltar à visão lado a lado',
       noticePanel:'<b>Protótipo com dados de exemplo.</b> Este painel mostra, em tempo real, como os especialistas do SEI revisam o trabalho dos agentes de IA. As perguntas que você fizer à esquerda aparecem aqui na hora (marcadas <b>Ao vivo</b>). As decisões ficam salvas apenas neste navegador.',
       liveTitle:'Ao vivo · fluxo de agentes', liveIdle:'Nenhuma pergunta em andamento. Pergunte aos agentes à esquerda e acompanhe cada passo aqui.',
@@ -571,7 +572,7 @@ function govInit() {
       cFollow:'continuação', cOwn:'sobre os próprios dados', cAdvice:'assessoria', cNoKb:'nenhuma ficha abaixo do corte', cData:'caracteres de dados na tela:',
       cTries:'{n} tentativa(s)', cFixed:'o verificador pediu correção', cUseful:'útil', cNoSources:'Sem fontes (resposta sem informações da plataforma).', cLatency:'Tempo',
       k_answer:'resposta', k_out_of_scope:'fora da plataforma', k_advice:'pedido de assessoria (recusado)', k_failed:'sem resposta segura',
-      fl_fallback:'Sem resposta segura', fl_oos:'Fora da plataforma', fl_advice:'Pedido de assessoria', delivered:'Entregue: {c}', nAssets:'{n} ativos', validatedN:'{n} ativos com dados' }
+      fl_fallback:'Sem resposta segura', as_pendiente:'aguardando o usuário', as_ejecutando:'executando', as_hecho:'confirmada e feita', as_hechoD:'feita', as_cancelado:'cancelada pelo usuário', as_fallo:'falhou', asDirect:'sem confirmação', k_action:'ação', fl_oos:'Fora da plataforma', fl_advice:'Pedido de assessoria', delivered:'Entregue: {c}', nAssets:'{n} ativos', validatedN:'{n} ativos com dados' }
   };
   ['en', 'es', 'pt'].forEach(function (l) { Object.assign(T[l], GV_EXTRA[l]); });
 
@@ -592,9 +593,17 @@ function govInit() {
       2: a2 ? ((a2.passages || []).length ? (a2.passages || []).map(function (p) { return '<span class="mono">' + esc(p.id) + '</span> (' + Number(p.distance).toFixed(2) + ')'; }).join(', ') : tr('cNoKb')) + ' · ' + tr('cData') + ' ' + (a2.data_chars || 0) : '',
       3: a3 ? tr('k_' + a3.kind) + ' · ' + esc(a3.model) + ' · ' + tr('cTries', { n: (a3.attempts || []).length }) +
         ((a3.attempts || []).some(function (x) { return (x.problems || []).length || x.error; }) ? ' · <span style="color:var(--amber)">' + tr('cFixed') + '</span>' : '') : '',
-      4: rec ? '<span class="badge b-live">' + tr('inQueue') + '</span> <a href="#" data-open="' + esc(rec.id) + '">' + tr('openItem') + '</a>' +
+      4: rec ? (rec.action ? accionTxt(rec) + '<br>' : '') + '<span class="badge b-live">' + tr('inQueue') + '</span> <a href="#" data-open="' + esc(rec.id) + '">' + tr('openItem') + '</a>' +
         (rec.survey && rec.survey.useful != null ? ' · ' + (rec.survey.useful ? tr('cUseful') : '<b style="color:var(--rose)">' + tr('fl_useful') + '</b>') : '') : ''
     };
+  }
+
+  function accionTxt(rec) {
+    var a = rec.action, st = rec.actionStatus || 'pendiente';
+    var desc = typeof chatDescribir === 'function' ? chatDescribir(a) : a.name;
+    var color = { hecho: 'var(--green)', cancelado: 'var(--faint)', fallo: 'var(--rose)', pendiente: 'var(--amber)', ejecutando: 'var(--blue)' }[st] || 'var(--text)';
+    return '<i class="fa-solid fa-wand-magic-sparkles" style="color:var(--violet)"></i> ' + esc(desc) + ' · <b style="color:' + color + '">' + tr(!a.confirm && st === 'hecho' ? 'as_hechoD' : 'as_' + st) + '</b>' +
+      (a.confirm ? '' : ' <span class="faint">(' + tr('asDirect') + ')</span>') + (rec.actionDetail ? ' · ' + esc(rec.actionDetail) : '');
   }
 
   function renderLive() {
@@ -639,7 +648,7 @@ function govInit() {
           '<div class="faint" style="font-size:11px;margin:8px 0 4px">' + tr('s_corrected') + '</div><div class="answer" style="border-color:var(--blue)">' + esc(it.review.corrected) + '</div>'
           : '<div class="faint" style="font-size:11px;margin-bottom:4px">' + tr('answer') + ' · ' + tr('k_' + (it.kind || 'answer')) + '</div><div class="answer">' + safeAnswer(it.answerHTML) + '</div>') +
         (intentos ? '<details style="margin-top:8px"><summary class="muted" style="cursor:pointer;font-size:12px">' + tr('cTries', { n: (a3.attempts || []).length }) + '</summary><table style="margin-top:6px"><tbody>' + intentos + '</tbody></table></details>' : '')) +
-      paso(4, 'fa-paper-plane', 'violet', (fuentes ? '<div style="margin-bottom:6px">' + fuentes + '</div>' : '<div class="faint">' + tr('cNoSources') + '</div>') +
+      paso(4, 'fa-paper-plane', 'violet', (it.action ? '<div style="margin-bottom:6px">' + accionTxt(it) + '</div>' : '') + (fuentes ? '<div style="margin-bottom:6px">' + fuentes + '</div>' : '<div class="faint">' + tr('cNoSources') + '</div>') +
         '<div class="kv"><div><span>' + tr('useful') + '</span>' + (it.survey && it.survey.useful != null ? (it.survey.useful ? tr('yes') : '<b style="color:var(--rose)">' + tr('no') + '</b>') : '—') + '</div>' +
         '<div><span>' + tr('cLatency') + '</span>' + (it.latency_ms ? (it.latency_ms / 1000).toFixed(1) + ' s' : '—') + '</div></div>') +
       '</div>';

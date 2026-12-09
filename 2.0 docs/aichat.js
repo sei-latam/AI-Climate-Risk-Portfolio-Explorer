@@ -28,7 +28,17 @@ const CH_TXT = {
     error: 'The assistant could not answer (the server is not available). Try again in a moment.',
     limite: 'Too many questions in a short time. Please wait a minute and try again.',
     placeholder: 'Ask about your portfolio, your results or how to use the platform…',
-    conversacion: 'Conversation'
+    conversacion: 'Conversation',
+    propuesta: 'Proposed action', confirmar: 'Confirm', cancelar: 'Cancel', hecho: 'Done', cancelado: 'Cancelled', noSePudo: 'It could not be done',
+    a_go_to: 'Open the {x} tab', a_open_guide: 'Open “{x}” in User guide & help', a_load_example: 'Load the example portfolio (assets and loss history)',
+    a_add_asset: 'Add the asset “{x}”', a_edit_asset: 'Change {f} of “{x}” to {v}', a_delete_asset: 'Delete the asset “{x}”',
+    a_set_params: 'Change the Climate VaR settings: {x}', a_calculate: 'Calculate the Climate VaR', a_download: 'Download {x}', a_set_currency: 'Change the currency to {x}',
+    p_scen: 'scenarios', p_hor: 'horizon', p_disc: 'discount', p_conf: 'confidence level',
+    e_asset: 'there is no asset with that name', e_dup: 'there is already an asset with that name', e_scen: 'I did not recognise the scenario “{x}”',
+    e_res: 'there are no results yet: calculate the Climate VaR first', e_file: 'that file is not in the results', e_coords: 'the coordinates are not valid',
+    calculando: 'The calculation started in the Climate VaR tab.',
+    g_metodo: 'How it is calculated', g_roles: 'Which variables enter the loss', g_tip: 'Typologies', g_estados: 'Climate states', g_expo: 'Exposure by asset', g_archivos: 'Data files',
+    d_zip: 'all the results (ZIP)', d_portfolio: 'the portfolio results (CSV)', d_by_asset: 'the results by asset (CSV)', d_assumptions: 'the assumptions sheet (CSV)', d_horizons: 'the horizons table (CSV)', d_bad_year: 'the bad-year table (CSV)'
   },
   es: {
     hola: '¡Hola! Soy el asistente de la plataforma.',
@@ -42,7 +52,17 @@ const CH_TXT = {
     error: 'El asistente no pudo responder (el servidor no está disponible). Intente de nuevo en un momento.',
     limite: 'Demasiadas preguntas en poco tiempo. Espere un minuto e intente de nuevo.',
     placeholder: 'Pregunte por su portafolio, sus resultados o cómo usar la plataforma…',
-    conversacion: 'Conversación'
+    conversacion: 'Conversación',
+    propuesta: 'Acción propuesta', confirmar: 'Confirmar', cancelar: 'Cancelar', hecho: 'Hecho', cancelado: 'Cancelada', noSePudo: 'No se pudo hacer',
+    a_go_to: 'Abrir la pestaña {x}', a_open_guide: 'Abrir «{x}» en Guía de usuario y ayuda', a_load_example: 'Cargar el portafolio de ejemplo (activos e historial de pérdidas)',
+    a_add_asset: 'Agregar el activo «{x}»', a_edit_asset: 'Cambiar {f} de «{x}» a {v}', a_delete_asset: 'Borrar el activo «{x}»',
+    a_set_params: 'Cambiar los parámetros del Climate VaR: {x}', a_calculate: 'Calcular el Climate VaR', a_download: 'Descargar {x}', a_set_currency: 'Cambiar la moneda a {x}',
+    p_scen: 'escenarios', p_hor: 'horizonte', p_disc: 'descuento', p_conf: 'nivel de confianza',
+    e_asset: 'no hay ningún activo con ese nombre', e_dup: 'ya existe un activo con ese nombre', e_scen: 'no reconocí el escenario «{x}»',
+    e_res: 'todavía no hay resultados: calcule primero el Climate VaR', e_file: 'ese archivo no está en los resultados', e_coords: 'las coordenadas no son válidas',
+    calculando: 'El cálculo empezó en la pestaña Climate VaR.',
+    g_metodo: 'Cómo se calcula', g_roles: 'Qué variables entran en la pérdida', g_tip: 'Tipologías', g_estados: 'Estados climáticos', g_expo: 'Exposición por activo', g_archivos: 'Archivos de datos',
+    d_zip: 'todos los resultados (ZIP)', d_portfolio: 'los resultados del portafolio (CSV)', d_by_asset: 'los resultados por activo (CSV)', d_assumptions: 'la hoja de supuestos (CSV)', d_horizons: 'la tabla de horizontes (CSV)', d_bad_year: 'la tabla del año malo (CSV)'
   },
   pt: {
     hola: 'Olá! Sou o assistente da plataforma.',
@@ -56,10 +76,20 @@ const CH_TXT = {
     error: 'O assistente não conseguiu responder (o servidor não está disponível). Tente novamente em um momento.',
     limite: 'Perguntas demais em pouco tempo. Espere um minuto e tente novamente.',
     placeholder: 'Pergunte sobre seu portfólio, seus resultados ou como usar a plataforma…',
-    conversacion: 'Conversa'
+    conversacion: 'Conversa',
+    propuesta: 'Ação proposta', confirmar: 'Confirmar', cancelar: 'Cancelar', hecho: 'Feito', cancelado: 'Cancelada', noSePudo: 'Não foi possível fazer',
+    a_go_to: 'Abrir a aba {x}', a_open_guide: 'Abrir “{x}” em Guia do usuário e ajuda', a_load_example: 'Carregar o portfólio de exemplo (ativos e histórico de perdas)',
+    a_add_asset: 'Adicionar o ativo “{x}”', a_edit_asset: 'Mudar {f} de “{x}” para {v}', a_delete_asset: 'Apagar o ativo “{x}”',
+    a_set_params: 'Mudar os parâmetros do Climate VaR: {x}', a_calculate: 'Calcular o Climate VaR', a_download: 'Baixar {x}', a_set_currency: 'Mudar a moeda para {x}',
+    p_scen: 'cenários', p_hor: 'horizonte', p_disc: 'desconto', p_conf: 'nível de confiança',
+    e_asset: 'não há nenhum ativo com esse nome', e_dup: 'já existe um ativo com esse nome', e_scen: 'não reconheci o cenário “{x}”',
+    e_res: 'ainda não há resultados: calcule primeiro o Climate VaR', e_file: 'esse arquivo não está nos resultados', e_coords: 'as coordenadas não são válidas',
+    calculando: 'O cálculo começou na aba Climate VaR.',
+    g_metodo: 'Como é calculado', g_roles: 'Quais variáveis entram na perda', g_tip: 'Tipologias', g_estados: 'Estados climáticos', g_expo: 'Exposição por ativo', g_archivos: 'Arquivos de dados',
+    d_zip: 'todos os resultados (ZIP)', d_portfolio: 'os resultados do portfólio (CSV)', d_by_asset: 'os resultados por ativo (CSV)', d_assumptions: 'a planilha de premissas (CSV)', d_horizons: 'a tabela de horizontes (CSV)', d_bad_year: 'a tabela do ano ruim (CSV)'
   }
 };
-const chT = k => (CH_TXT[currentLang] || CH_TXT.en)[k] ?? CH_TXT.en[k];
+const chT = (k, v) => { let s = (CH_TXT[currentLang] || CH_TXT.en)[k] ?? CH_TXT.en[k]; if (v && typeof s === 'string') s = s.replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m); return s; };
 
 // -------------------------------------------------------------------------
 // Resumen de lo que el usuario tiene en pantalla (lo único de sus datos que ve la IA)
@@ -177,6 +207,7 @@ function chatPintar() {
         <div class="w-7 h-7 rounded-lg border border-sky-500/40 bg-sky-950/60 flex items-center justify-center shrink-0"><i class="fa-solid fa-robot text-sky-400 text-xs"></i></div>
         <div class="ch-burbuja">
           ${m.pensando ? `<p class="ch-nota"><i class="fa-solid fa-spinner fa-spin"></i> ${chT('pensando')}</p>` : `<p>${chatHtmlRespuesta(m.text)}</p>`}
+          ${m.action ? chatTarjetaAccion(m) : ''}
           ${m.sources?.length ? `<div class="ch-fuentes"><span>${chT('fuentes')}:</span>${m.sources.map(s => `<span class="ch-fuente" title="${escapeHtml(s.origin || '')}">${escapeHtml(s.origin || s.title)}</span>`).join('')}</div>` : ''}
           ${m.msg_id ? `<div class="ch-opinion">${m.util == null
             ? `<button type="button" onclick="chatOpinion('${m.msg_id}', true)"><i class="fa-regular fa-thumbs-up"></i> ${chT('util')}</button><button type="button" onclick="chatOpinion('${m.msg_id}', false)"><i class="fa-regular fa-thumbs-down"></i> ${chT('noUtil')}</button>`
@@ -223,9 +254,11 @@ async function chatEnviar(texto) {
   CHAT.ocupado = false;
   Object.assign(espera, { pensando: false, text: res ? res.answer : error, msg_id: res?.msg_id, sources: res?.sources || [], kind: res?.kind || 'error' });
   CHAT.vivo = { ...CHAT.vivo, trace: res?.trace || null, msg_id: res?.msg_id || null, kind: espera.kind, error: !res };
+  if (res?.action) { espera.action = res.action; espera.estadoAccion = res.action.confirm ? 'pendiente' : 'ejecutando'; }
   chatPintar();
-  if (res) chatGobernanza(res, msg);
+  if (res) chatGobernanza(res, msg, res.action ? { action: res.action, actionStatus: espera.estadoAccion } : null);
   if (typeof govVivo === 'function') govVivo();
+  if (res?.action && !res.action.confirm) chatEjecutar(res.msg_id);
 }
 
 /** Registro para la gobernanza de este navegador (el mismo que lee /admin/ y el panel de AI & Reports) */
@@ -264,3 +297,145 @@ async function chatOpinion(msgId, util) {
 
 // Al cambiar de idioma, los textos fijos del chat cambian; los mensajes quedan como se escribieron
 document.addEventListener('DOMContentLoaded', () => setTimeout(chatPintar, 0));
+
+// -------------------------------------------------------------------------
+// Acciones propuestas por la IA (las ejecuta esta página con los botones de la plataforma)
+// -------------------------------------------------------------------------
+const chNorm = v => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+function chActivo(nombre) {
+  const n = chNorm(nombre);
+  const exacto = state.assets.find(a => chNorm(a.name) === n);
+  if (exacto) return exacto;
+  const parecidos = state.assets.filter(a => chNorm(a.name).includes(n) || n.includes(chNorm(a.name)));
+  return parecidos.length === 1 ? parecidos[0] : null;
+}
+
+function chEscenario(nombre) {
+  const n = chNorm(nombre).replace(/^ngfs /, '');
+  return CV_ESCENARIOS.find(e => [e.id, e.en, e.es, e.pt].some(x => chNorm(x).replace(/^ngfs /, '') === n))
+    || CV_ESCENARIOS.find(e => [e.en, e.es, e.pt].some(x => { const y = chNorm(x).replace(/^ngfs /, ''); return n.length > 3 && (y.includes(n) || n.includes(y)); }));
+}
+
+function chatDescribir(a) {
+  const x = a.args || {};
+  const pag = { portfolio: 'Portfolio', 'climate-var': 'Climate VaR', results: 'Results', maps: 'Geovisor', ai: 'AI & Reports', guide: 'User guide & help' };
+  switch (a.name) {
+    case 'go_to': return chT('a_go_to', { x: t(pag[x.tab] || x.tab) });
+    case 'open_guide': return chT('a_open_guide', { x: chT('g_' + x.panel) });
+    case 'add_asset': return chT('a_add_asset', { x: x.asset }) + ` (${[x.lat, x.lon].join(', ')}` +
+      (x.typology ? ` · ${tipNombre(x.typology)}` : '') + (x.replacement_value != null ? ` · ${t('Replacement value')} ${rsFmt(x.replacement_value)}` : '') +
+      (x.annual_revenue != null ? ` · ${t('Annual revenue')} ${rsFmt(x.annual_revenue)}` : '') + ')';
+    case 'edit_asset': {
+      const col = PT_COLS.find(c => c.k === x.field);
+      return chT('a_edit_asset', { f: col ? t(col.label) : x.field, x: x.asset, v: x.field === 'tipologia' ? tipNombre(normalizarTipologia(x.value)) || x.value : x.value });
+    }
+    case 'delete_asset': return chT('a_delete_asset', { x: x.asset });
+    case 'set_params': return chT('a_set_params', { x: [
+      x.scenarios?.length ? `${chT('p_scen')} ${x.scenarios.map(n => { const e = chEscenario(n); return e ? e[currentLang] || e.en : n; }).join('; ')}` : '',
+      x.horizon ? `${chT('p_hor')} ${x.horizon}` : '', x.discount != null ? `${chT('p_disc')} ${x.discount}%` : '',
+      x.confidence ? `${chT('p_conf')} ${x.confidence}%` : ''].filter(Boolean).join(' · ') });
+    case 'download': return chT('a_download', { x: chT('d_' + x.download) });
+    case 'set_currency': return chT('a_set_currency', { x: x.currency });
+    default: return chT('a_' + a.name);
+  }
+}
+
+function chatTarjetaAccion(m) {
+  const desc = escapeHtml(chatDescribir(m.action));
+  const estado = m.estadoAccion;
+  return `<div class="ch-accion">
+    <div class="ch-accion-t"><i class="fa-solid fa-wand-magic-sparkles"></i> ${chT('propuesta')}</div>
+    <div>${desc}</div>
+    ${estado === 'pendiente' ? `<div class="ch-accion-b"><button type="button" class="ch-si" onclick="chatEjecutar('${m.msg_id}')"><i class="fa-solid fa-check"></i> ${chT('confirmar')}</button>
+      <button type="button" onclick="chatCancelar('${m.msg_id}')">${chT('cancelar')}</button></div>`
+    : estado === 'ejecutando' ? `<div class="ch-nota"><i class="fa-solid fa-spinner fa-spin"></i></div>`
+    : estado === 'hecho' ? `<div class="ch-nota ch-ok"><i class="fa-solid fa-circle-check"></i> ${chT('hecho')}${m.detalleAccion ? ' · ' + escapeHtml(m.detalleAccion) : ''}</div>`
+    : estado === 'cancelado' ? `<div class="ch-nota"><i class="fa-solid fa-ban"></i> ${chT('cancelado')}</div>`
+    : `<div class="ch-nota ch-mal"><i class="fa-solid fa-triangle-exclamation"></i> ${chT('noSePudo')}: ${escapeHtml(m.detalleAccion || '')}</div>`}
+  </div>`;
+}
+
+function chatEstadoAccion(m, estado, detalle) {
+  m.estadoAccion = estado; m.detalleAccion = detalle || '';
+  chatPintar();
+  const st = { hecho: 'done', cancelado: 'cancelled', fallo: 'failed' }[estado];
+  chatGobernanza({ msg_id: m.msg_id }, '', { actionStatus: estado, actionDetail: detalle || '' });
+  if (CHAT.vivo?.msg_id === m.msg_id && typeof govVivo === 'function') govVivo();
+  if (st) fetch(`${ACE_API}/v1/chat/${encodeURIComponent(m.msg_id)}/action`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: st, detail: (detalle || '').slice(0, 300) })
+  }).catch(() => {});
+}
+
+function chatCancelar(msgId) {
+  const m = CHAT.mensajes.find(x => x.msg_id === msgId);
+  if (m && m.estadoAccion === 'pendiente') chatEstadoAccion(m, 'cancelado');
+}
+
+async function chatEjecutar(msgId) {
+  const m = CHAT.mensajes.find(x => x.msg_id === msgId);
+  if (!m?.action || !['pendiente', 'ejecutando'].includes(m.estadoAccion)) return;
+  m.estadoAccion = 'ejecutando'; chatPintar();
+  try {
+    const detalle = await chatHacer(m.action);
+    chatEstadoAccion(m, 'hecho', detalle);
+  } catch (e) {
+    chatEstadoAccion(m, 'fallo', e.message);
+  }
+}
+
+/** Ejecuta la acción con las mismas funciones que usan los botones de la plataforma */
+async function chatHacer(a) {
+  const x = a.args || {};
+  const err = k => new Error(chT(k, { x: x.asset || '' }));
+  switch (a.name) {
+    case 'go_to': showPage(x.tab); return '';
+    case 'open_guide': GU.abiertos.add(x.panel); showPage('guide'); renderGuia(); return '';
+    case 'load_example': await tourCargarEjemplo(); return '';
+    case 'add_asset': {
+      if (state.assets.some(z => chNorm(z.name) === chNorm(x.asset))) throw err('e_dup');
+      if (!Number.isFinite(+x.lat) || !Number.isFinite(+x.lon) || Math.abs(x.lat) > 90 || Math.abs(x.lon) > 180) throw err('e_coords');
+      const attrs = { ...attrsVacios(), tipologia: x.typology || null, valor_reposicion: x.replacement_value ?? null, ingresos_anuales: x.annual_revenue ?? null };
+      if (!agregarPuntoAlSistema(x.asset, +x.lat, +x.lon, 'Manual', { silent: true, attrs })) throw err('e_coords');
+      finalizarCargaMasiva(); renderPortfolioTable();
+      return '';
+    }
+    case 'edit_asset': {
+      const act = chActivo(x.asset); if (!act) throw err('e_asset');
+      const col = PT_COLS.find(c => c.k === x.field); if (!col) throw err('e_asset');
+      ptGuardarCelda(act, col, x.value); renderPortfolioTable();
+      return '';
+    }
+    case 'delete_asset': {
+      const act = chActivo(x.asset); if (!act) throw err('e_asset');
+      deleteLocation(null, act.id); renderPortfolioTable();
+      return '';
+    }
+    case 'set_params': {
+      const p = cvState.params;
+      if (x.scenarios?.length) {
+        const ids = x.scenarios.map(n => { const e = chEscenario(n); if (!e) throw new Error(chT('e_scen', { x: n })); return e.id; });
+        p.scenarios = [...new Set(ids)];
+      }
+      if (x.horizon) p.horizon_year = x.horizon;
+      if (x.discount != null) p.discount_pct = x.discount;
+      if (x.confidence) p.alpha = { 90: 0.9, 95: 0.95, 99: 0.99 }[x.confidence];
+      renderCvForm(); renderCvStatus();
+      return '';
+    }
+    case 'calculate': showPage('climate-var'); cvCalcular(); return chT('calculando');
+    case 'download': {
+      if (!cvState.result) throw new Error(chT('e_res'));
+      if (x.download === 'zip') { cvDescargarZip(); return ''; }
+      const files = await rsArchivosZip();
+      const opciones = { portfolio: ['climate_var_portafolio.csv', 'cvar_portafolio.csv'], by_asset: ['climate_var_por_activo.csv', 'cvar_por_activo.csv'],
+        assumptions: ['cvar_hoja_de_supuestos.csv'], horizons: ['climate_var_horizontes.csv'], bad_year: ['climate_var_ano_malo.csv'] }[x.download] || [];
+      const f = opciones.find(n => files.has(n));
+      if (!f) throw new Error(chT('e_file'));
+      await rsDescargar(f);
+      return f;
+    }
+    case 'set_currency': ptCambiarMoneda(x.currency); renderEstadoCargas(); renderCvForm(); renderPortfolio(); return '';
+    default: throw new Error(a.name);
+  }
+}
