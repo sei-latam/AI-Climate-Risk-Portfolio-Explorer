@@ -1454,7 +1454,7 @@ Object.assign(I18N_ONLINE.es, {
   'Go to the portfolio': 'Ir al portafolio',
   'Start with your portfolio': 'Empieza con tu portafolio',
   'Welcome, your SEI session is active': 'Bienvenido, tu sesión de SEI está activa',
-  'Your SEI account has been verified. Your Climate VaR calculations are saved to your account, and AI & Reports shows the AI governance panel next to the agents.': 'Tu cuenta de SEI fue verificada. Tus cálculos de Climate VaR se guardan en tu cuenta, y en IA y reportes verás el panel de gobernanza de la IA junto a los agentes.'
+  'Your SEI account has been verified. Your Climate VaR calculations are saved to your account, and AI Analysis shows the AI governance panel next to the agents.': 'Tu cuenta de SEI fue verificada. Tus cálculos de Climate VaR se guardan en tu cuenta, y en Análisis con IA verás el panel de gobernanza de la IA junto a los agentes.'
 });
 Object.assign(I18N_ONLINE.pt, {
   'Sign out': 'Sair',
@@ -1469,7 +1469,7 @@ Object.assign(I18N_ONLINE.pt, {
   'Go to the portfolio': 'Ir ao portfólio',
   'Start with your portfolio': 'Comece pelo seu portfólio',
   'Welcome, your SEI session is active': 'Bem-vindo, sua sessão do SEI está ativa',
-  'Your SEI account has been verified. Your Climate VaR calculations are saved to your account, and AI & Reports shows the AI governance panel next to the agents.': 'Sua conta do SEI foi verificada. Seus cálculos de Climate VaR ficam salvos na sua conta, e em IA e relatórios você verá o painel de governança da IA ao lado dos agentes.'
+  'Your SEI account has been verified. Your Climate VaR calculations are saved to your account, and AI Analysis shows the AI governance panel next to the agents.': 'Sua conta do SEI foi verificada. Seus cálculos de Climate VaR ficam salvos na sua conta, e em Análise com IA você verá o painel de governança da IA ao lado dos agentes.'
 });
 // Pestañas del encabezado y páginas en construcción
 Object.assign(I18N_ONLINE.es, {
@@ -1717,3 +1717,6 @@ Object.assign(I18N.pt, { "Display mode": "Modo de visualização", "Spatial anal
 // Geovisor: suavizado de la capa
 Object.assign(I18N.es, { "Smoothing": "Suavizado", "None (cells)": "Ninguno (celdas)", "Bilinear": "Bilineal", "Bicubic": "Bicúbico" });
 Object.assign(I18N.pt, { "Smoothing": "Suavização", "None (cells)": "Nenhuma (células)", "Bilinear": "Bilinear", "Bicubic": "Bicúbica" });
+// Barra superior: Análisis con IA, Ayuda y Crear cuenta
+Object.assign(I18N.es, { "AI Analysis": "Análisis con IA", "Help": "Ayuda", "Create account": "Crear cuenta" });
+Object.assign(I18N.pt, { "AI Analysis": "Análise com IA", "Help": "Ajuda", "Create account": "Criar conta" });

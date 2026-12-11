@@ -511,7 +511,7 @@ function showPage(id, actualizarDireccion = true) {
   if (!APP_PAGES.includes(id)) id = 'portfolio';
   currentPage = id;
   document.querySelectorAll('.app-page').forEach(p => p.classList.toggle('hidden', p.dataset.page !== id));
-  document.querySelectorAll('#app-tabs .app-tab').forEach(b => {
+  document.querySelectorAll('#app-tabs .app-tab, header [data-tab="guide"]').forEach(b => {
     const on = b.dataset.tab === id;
     b.classList.toggle('app-tab-active', on);
     b.setAttribute('aria-current', on ? 'page' : 'false');
@@ -3175,10 +3175,12 @@ function renderAdminSession() {
   if (!adminSession) {
     box.classList.add('hidden'); box.classList.remove('flex');
     loginBtn.classList.remove('hidden');
+    document.getElementById('hdr-crear-cuenta')?.classList.remove('hidden');
     box.innerHTML = '';
     return;
   }
   loginBtn.classList.add('hidden');
+  document.getElementById('hdr-crear-cuenta')?.classList.add('hidden');   // con sesión ya no se ofrece crear cuenta
   box.classList.remove('hidden'); box.classList.add('flex');
   const email = escapeAdminHTML(adminSession.email);
   box.innerHTML = `

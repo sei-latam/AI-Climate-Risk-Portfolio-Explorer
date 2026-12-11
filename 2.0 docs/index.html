@@ -30,15 +30,18 @@
         <button type="button" data-tab="climate-var" onclick="showPage('climate-var')" title="Climate VaR" class="app-tab"><i class="fa-solid fa-calculator"></i><span>Climate VaR</span></button>
         <button type="button" data-tab="results" onclick="showPage('results')" title="Results" class="app-tab"><i class="fa-solid fa-chart-column"></i><span>Results</span></button>
         <button type="button" data-tab="maps" onclick="showPage('maps')" title="Geovisor" class="app-tab"><i class="fa-solid fa-map-location-dot"></i><span>Geovisor</span></button>
-        <button type="button" data-tab="ai" onclick="showPage('ai')" title="AI & Reports" class="app-tab"><i class="fa-solid fa-robot"></i><span>AI & Reports</span></button>
-        <button type="button" data-tab="guide" onclick="showPage('guide')" title="User guide & help" class="app-tab"><i class="fa-solid fa-book-open"></i><span>User guide & help</span></button>
+        <button type="button" data-tab="ai" onclick="showPage('ai')" title="AI Analysis" class="app-tab"><i class="fa-solid fa-robot"></i><span>AI Analysis</span></button>
       </nav>
       <div class="flex items-center justify-end gap-3 shrink-0">
-            <div class="hidden lg:flex items-center border-l border-r border-slate-800 px-2">
+            <div class="hidden lg:flex items-center gap-1 border-l border-r border-slate-800 px-2">
+                <!-- Ayuda: guía de usuario, metodología y tour (antes "User guide & help" en las pestañas) -->
+                <button type="button" data-tab="guide" onclick="showPage('guide')" title="Help" class="app-tab"><i class="fa-solid fa-circle-question"></i><span>Help</span></button>
                 <!-- Sin sesión: inicio de sesión para usuarios registrados (hoy: Cloudflare Access, solo @sei.org) -->
                 <a id="admin-login-btn" href="/admin/?login=1" title="Sign in for registered users (currently SEI staff only)" class="px-3 py-1.5 rounded-lg text-[12px] font-bold text-white hover:bg-[#0f172a]/50 transition-all no-underline flex items-center gap-1.5">
                     <i class="fas fa-sign-in-alt text-[10px]"></i> Sign in
                 </a>
+                <!-- Sin sesión: crear cuenta (abre el mismo formulario de la tarjeta del Climate VaR) -->
+                <button type="button" id="hdr-crear-cuenta" onclick="rgAbrir()" class="hdr-crear"><i class="fa-solid fa-user-plus text-[10px]"></i><span>Create account</span></button>
                 <!-- Con sesión: correo del usuario + cerrar sesión (lo pinta geovisor.js) -->
                 <div id="admin-session" data-no-i18n class="hidden items-center gap-2"></div>
             </div>
@@ -719,7 +722,7 @@
 <!-- PÁGINA · USER GUIDE & HELP: réplica de "Ayuda y datos" de la app de R -->
 <section id="page-guide" data-page="guide" class="app-page hidden fixed z-10 left-4 right-4 top-[68px] bottom-[52px]">
   <div class="h-full rounded-2xl border border-slate-800/90 bg-[#0f172a]/40 shadow-2xl p-4 flex flex-col min-h-0">
-    <div class="shrink-0 flex items-center gap-2 text-[15px] font-bold text-slate-200"><i class="fa-solid fa-book-open text-[14px] text-blue-400"></i><span>User guide & help</span></div>
+    <div class="shrink-0 flex items-center gap-2 text-[15px] font-bold text-slate-200"><i class="fa-solid fa-book-open text-[14px] text-blue-400"></i><span>Help</span></div>
     <p class="shrink-0 mt-1 text-[12px] text-slate-400">How to use the platform, methodology, data sources and limitations.</p>
     <div id="gu-body" data-no-i18n class="flex-1 min-h-0 overflow-y-auto custom-scrollbar mt-3 space-y-2 pr-1"></div>
   </div>
@@ -773,7 +776,7 @@
         <span>You are signed in as</span>
         <span id="admin-welcome-email" data-no-i18n class="font-mono font-bold text-white"></span>
       </div>
-      <p class="text-xs">Your SEI account has been verified. Your Climate VaR calculations are saved to your account, and AI & Reports shows the AI governance panel next to the agents.</p>
+      <p class="text-xs">Your SEI account has been verified. Your Climate VaR calculations are saved to your account, and AI Analysis shows the AI governance panel next to the agents.</p>
     </div>
     <div class="px-6 py-4 border-t border-slate-800 bg-slate-950/50 flex justify-end gap-3">
       <button onclick="closeAdminWelcome()" class="whitespace-nowrap px-4 py-2 text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors border border-slate-700/50">

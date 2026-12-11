@@ -875,3 +875,7 @@ html[data-theme="light"] .gv-smooth-sel { background: #fff; border-color: #cbd5e
 .gv-panel-b::-webkit-scrollbar-button { display: none; height: 0; }
 html[data-theme="light"] .gv-panel-b { scrollbar-color: #cbd5e1 transparent; }
 html[data-theme="light"] .gv-panel-b::-webkit-scrollbar-thumb { background: #cbd5e1; }
+/* Barra superior: botón Crear cuenta */
+.hdr-crear { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; color: #fff; background: #2563eb; }
+.hdr-crear:hover { background: #1d4ed8; }
+.hdr-crear.hidden { display: none; }
