@@ -195,6 +195,8 @@ const I18N = {
     'Active map': 'Mapa activo', 'Show or hide map tools': 'Mostrar u ocultar las herramientas del mapa',
     'Analysis & information': 'Análisis e información', 'Maps': 'Mapas', 'Collapse': 'Plegar', 'Expand': 'Desplegar', 'Climate grid': 'Grilla climática', 'Assets': 'Activos', 'Drag to resize · double-click to reset': 'Arrastre para ajustar · doble clic para volver al tamaño inicial',
     'Portfolio Metrics': 'Métricas del portafolio',
+    'Exposure Metrics by Portfolio': 'Métricas de exposición del portafolio',
+    'Creation of Portfolio': 'Creación del portafolio',
     'Avg. · Scenario A': 'Prom. · Escenario A',
     'Avg. · Scenario B': 'Prom. · Escenario B',
     'Avg. change (A → B)': 'Cambio prom. (A → B)',
@@ -514,6 +516,8 @@ const I18N = {
     'Active map': 'Mapa ativo', 'Show or hide map tools': 'Mostrar ou ocultar as ferramentas do mapa',
     'Analysis & information': 'Análise e informação', 'Maps': 'Mapas', 'Collapse': 'Recolher', 'Expand': 'Expandir', 'Climate grid': 'Grade climática', 'Assets': 'Ativos', 'Drag to resize · double-click to reset': 'Arraste para ajustar · clique duplo para voltar ao tamanho inicial',
     'Portfolio Metrics': 'Métricas do portfólio',
+    'Exposure Metrics by Portfolio': 'Métricas de exposição do portfólio',
+    'Creation of Portfolio': 'Criação do portfólio',
     'Avg. · Scenario A': 'Média · Cenário A',
     'Avg. · Scenario B': 'Média · Cenário B',
     'Avg. change (A → B)': 'Variação média (A → B)',
@@ -1611,3 +1615,105 @@ function translateStatic(root = document.body) {
     });
   });
 }
+
+// Climate Data Panel: lista de fuentes y variables (CIE v2 y GIRI)
+Object.assign(I18N.es, {
+  'Climate Impact Explorer (CIE v2)': 'Climate Impact Explorer (CIE v2)',
+  'Riverine flood (GIRI)': 'Inundación fluvial (GIRI)',
+  '1 in 100 years': '1 de cada 100 años',
+  '{n} assets · water depth in a 1-in-100-year flood (cm)': '{n} activos · profundidad del agua en una inundación de 1 de cada 100 años (cm)',
+  'Flood data is not available right now.': 'Los datos de inundación no están disponibles en este momento.',
+  'Too many requests. Please wait a minute.': 'Demasiadas solicitudes. Espere un minuto.',
+  'Water depth at the asset in a 1-in-100-year river flood (GIRI). The pre-analysis compares RCP 2.6 and RCP 8.5.': 'Profundidad del agua en el activo en una inundación fluvial de 1 de cada 100 años (GIRI). El pre-análisis compara RCP 2.6 y RCP 8.5.'
+});
+Object.assign(I18N.pt, {
+  'Climate Impact Explorer (CIE v2)': 'Climate Impact Explorer (CIE v2)',
+  'Riverine flood (GIRI)': 'Inundação fluvial (GIRI)',
+  '1 in 100 years': '1 a cada 100 anos',
+  '{n} assets · water depth in a 1-in-100-year flood (cm)': '{n} ativos · profundidade da água em uma inundação de 1 a cada 100 anos (cm)',
+  'Flood data is not available right now.': 'Os dados de inundação não estão disponíveis no momento.',
+  'Too many requests. Please wait a minute.': 'Solicitações demais. Espere um minuto.',
+  'Water depth at the asset in a 1-in-100-year river flood (GIRI). The pre-analysis compares RCP 2.6 and RCP 8.5.': 'Profundidade da água no ativo em uma inundação fluvial de 1 a cada 100 anos (GIRI). A pré-análise compara RCP 2.6 e RCP 8.5.'
+});
+// Climate Data Panel: grupos temáticos y períodos de retorno
+Object.assign(I18N.es, {
+  "Climate Data": "Datos climáticos",
+  "Hydrological Data": "Datos hidrológicos",
+  "Natural Hazards": "Riesgos naturales",
+  "1 in {n} years": "1 de cada {n} años",
+  "{n} assets · water depth at each asset (cm)": "{n} activos · profundidad del agua en cada activo (cm)",
+  "Riverine flood · 25 years": "Inundación fluvial · 25 años",
+  "Riverine flood · 50 years": "Inundación fluvial · 50 años",
+  "Riverine flood · 100 years": "Inundación fluvial · 100 años",
+  "Riverine flood · 500 years": "Inundación fluvial · 500 años",
+  "Water depth at the asset in a river flood that happens on average once every 25 years (GIRI).": "Profundidad del agua en el activo en una inundación fluvial que ocurre en promedio una vez cada 25 años (GIRI).",
+  "Water depth at the asset in a river flood that happens on average once every 50 years (GIRI).": "Profundidad del agua en el activo en una inundación fluvial que ocurre en promedio una vez cada 50 años (GIRI).",
+  "Water depth at the asset in a river flood that happens on average once every 100 years (GIRI).": "Profundidad del agua en el activo en una inundación fluvial que ocurre en promedio una vez cada 100 años (GIRI).",
+  "Water depth at the asset in a river flood that happens on average once every 500 years (GIRI).": "Profundidad del agua en el activo en una inundación fluvial que ocurre en promedio una vez cada 500 años (GIRI)."
+});
+Object.assign(I18N.pt, {
+  "Climate Data": "Dados climáticos",
+  "Hydrological Data": "Dados hidrológicos",
+  "Natural Hazards": "Riscos naturais",
+  "1 in {n} years": "1 a cada {n} anos",
+  "{n} assets · water depth at each asset (cm)": "{n} ativos · profundidade da água em cada ativo (cm)",
+  "Riverine flood · 25 years": "Inundação fluvial · 25 anos",
+  "Riverine flood · 50 years": "Inundação fluvial · 50 anos",
+  "Riverine flood · 100 years": "Inundação fluvial · 100 anos",
+  "Riverine flood · 500 years": "Inundação fluvial · 500 anos",
+  "Water depth at the asset in a river flood that happens on average once every 25 years (GIRI).": "Profundidade da água no ativo em uma inundação fluvial que ocorre em média uma vez a cada 25 anos (GIRI).",
+  "Water depth at the asset in a river flood that happens on average once every 50 years (GIRI).": "Profundidade da água no ativo em uma inundação fluvial que ocorre em média uma vez a cada 50 anos (GIRI).",
+  "Water depth at the asset in a river flood that happens on average once every 100 years (GIRI).": "Profundidade da água no ativo em uma inundação fluvial que ocorre em média uma vez a cada 100 anos (GIRI).",
+  "Water depth at the asset in a river flood that happens on average once every 500 years (GIRI).": "Profundidade da água no ativo em uma inundação fluvial que ocorre em média uma vez a cada 500 anos (GIRI)."
+});
+// Exposure Metrics by Portfolio: climas del Climate VaR
+Object.assign(I18N.es, {
+  "Warming levels": "Niveles de calentamiento",
+  "{n} climate(s)": "{n} clima(s)",
+  "Change {a} → {b}": "Cambio {a} → {b}",
+  "Highest exposure · {s}": "Mayor exposición · {s}",
+  "Most resilient · {s}": "Más resiliente · {s}",
+  "Loading climates: {a} of {b}…": "Cargando climas: {a} de {b}…",
+  "{n} climate(s) without data right now.": "{n} clima(s) sin datos en este momento.",
+  "No assets yet. Add them in the Portfolio tab.": "Aún no hay activos. Agréguelos en la pestaña Portafolio.",
+  "No climate selected. Choose warming levels or scenarios in Calculate Climate VaR.": "No hay climas seleccionados. Elija niveles de calentamiento o escenarios en Calcular Climate VaR.",
+  "Climate data could not be loaded. Check your connection and try again.": "No se pudieron cargar los datos climáticos. Revise su conexión e intente de nuevo.",
+  "Shown for the most severe of the selected climates: {s}.": "Se muestra para el clima más severo de los seleccionados: {s}.",
+  "Across the selected scenarios, {w} of {n} asset-scenario pairs worsen from {a} to {b}.": "En los escenarios seleccionados, {w} de {n} combinaciones activo-escenario empeoran de {a} a {b}.",
+  "Range across the {n} selected climates": "Rango entre los {n} climas seleccionados"
+});
+Object.assign(I18N.pt, {
+  "Warming levels": "Níveis de aquecimento",
+  "{n} climate(s)": "{n} clima(s)",
+  "Change {a} → {b}": "Mudança {a} → {b}",
+  "Highest exposure · {s}": "Maior exposição · {s}",
+  "Most resilient · {s}": "Mais resiliente · {s}",
+  "Loading climates: {a} of {b}…": "Carregando climas: {a} de {b}…",
+  "{n} climate(s) without data right now.": "{n} clima(s) sem dados no momento.",
+  "No assets yet. Add them in the Portfolio tab.": "Ainda não há ativos. Adicione-os na aba Portfólio.",
+  "No climate selected. Choose warming levels or scenarios in Calculate Climate VaR.": "Nenhum clima selecionado. Escolha níveis de aquecimento ou cenários em Calcular o Climate VaR.",
+  "Climate data could not be loaded. Check your connection and try again.": "Não foi possível carregar os dados climáticos. Verifique sua conexão e tente novamente.",
+  "Shown for the most severe of the selected climates: {s}.": "Mostrado para o clima mais severo entre os selecionados: {s}.",
+  "Across the selected scenarios, {w} of {n} asset-scenario pairs worsen from {a} to {b}.": "Nos cenários selecionados, {w} de {n} combinações ativo-cenário pioram de {a} para {b}.",
+  "Range across the {n} selected climates": "Intervalo entre os {n} climas selecionados"
+});
+// Climate VaR: columnas ajustables
+Object.assign(I18N.es, { 'Drag to resize · double-click to reset': 'Arrastre para ajustar · doble clic para restablecer' });
+Object.assign(I18N.pt, { 'Drag to resize · double-click to reset': 'Arraste para ajustar · clique duplo para restaurar' });
+// Geovisor de solo consulta
+Object.assign(I18N.es, {
+  "Zoom to asset": "Acercar al activo",
+  "Analysis point added": "Punto de análisis agregado"
+});
+Object.assign(I18N.pt, {
+  "Zoom to asset": "Aproximar ao ativo",
+  "Analysis point added": "Ponto de análise adicionado"
+});
+Object.assign(I18N.es, { "Compare (swipe)": "Comparar (swipe)" });
+Object.assign(I18N.pt, { "Compare (swipe)": "Comparar (swipe)" });
+// Geovisor: títulos de los paneles
+Object.assign(I18N.es, { "Display mode": "Modo visualización", "Spatial analysis": "Análisis espacial", "Layers and data": "Capas y datos", "Legend": "Leyenda" });
+Object.assign(I18N.pt, { "Display mode": "Modo de visualização", "Spatial analysis": "Análise espacial", "Layers and data": "Camadas e dados", "Legend": "Legenda" });
+// Geovisor: suavizado de la capa
+Object.assign(I18N.es, { "Smoothing": "Suavizado", "None (cells)": "Ninguno (celdas)", "Bilinear": "Bilineal", "Bicubic": "Bicúbico" });
+Object.assign(I18N.pt, { "Smoothing": "Suavização", "None (cells)": "Nenhuma (células)", "Bilinear": "Bilinear", "Bicubic": "Bicúbica" });

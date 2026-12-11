@@ -276,12 +276,8 @@ function renderCvStatus() {
   const r = cvState.result;
   const seg = cvState.running ? Math.round((Date.now() - cvState.t0) / 1000) : 0;
 
-  const acceso = (typeof sesionTarjeta === 'function' && sesionTarjeta()) || `<div class="cv-card">
-      <div class="cv-card-h"><i class="fa-solid fa-user text-blue-400"></i>${t('Without signing in')}</div>
-      <p class="cv-txt">${t('Up to {m} assets and {d} calculations per day. Nothing is saved: the results live on this page while it is open.', { m: q?.max_assets ?? 10, d: q?.limit ?? 10 })}</p>
-      <p class="cv-txt">${q ? t('Calculations left today: {r} of {l}', { r: q.remaining, l: q.limit }) : t('Checking the server…')}</p>
-      <p class="cv-help">${t('Sign in to save your portfolios and results, and to calculate larger portfolios.')}</p>
-    </div>`;
+  // Con sesión: tarjeta de la cuenta (session.js). Sin sesión: invitación a crear una cuenta (registro.js)
+  const acceso = (typeof sesionTarjeta === 'function' && sesionTarjeta()) || (typeof rgTarjeta === 'function' ? rgTarjeta(q) : '');
 
   const resumen = `<div class="cv-card">
       <div class="cv-card-h"><i class="fa-solid fa-list-check text-blue-400"></i>${t('What will be calculated')}</div>
@@ -418,3 +414,86 @@ document.addEventListener('DOMContentLoaded', () => {
   if (form) { form.addEventListener('change', cvOnChange); form.addEventListener('input', cvOnInput); }
   if (currentPage === 'climate-var') cvAlMostrar();
 });
+
+// -------------------------------------------------------------------------
+// Ancho ajustable de las tres columnas (Calculate Climate VaR | Exposure Metrics | Calculation)
+// Se arrastran los divisores; doble clic vuelve a los anchos iniciales. Se guarda como fracción del ancho.
+// -------------------------------------------------------------------------
+const CV_W_KEY = 'ace-cv-cols';
+const CV_MIN = { form: 300, metr: 360, calc: 280 };
+
+function cvColsDefecto(W) {
+  const form = Math.min(440, W * 0.3);
+  return { form, calc: (W - form - 24) / 2 };
+}
+
+function cvColsAplicar(form, calc, guardar = false) {
+  const row = document.getElementById('cv-row'), cf = document.getElementById('cv-col-form'), cc = document.getElementById('cv-col-calc');
+  if (!row || !cf || !cc) return;
+  const W = row.clientWidth;
+  if (!W) return;
+  const libre = W - 24;   // dos divisores de 12 px
+  form = Math.max(CV_MIN.form, Math.min(form, libre - CV_MIN.metr - CV_MIN.calc));
+  calc = Math.max(CV_MIN.calc, Math.min(calc, libre - CV_MIN.metr - form));
+  cf.style.width = `${Math.round(form)}px`;
+  cc.style.flex = `0 0 ${Math.round(calc)}px`;
+  row.dataset.f = (form / W).toFixed(4);
+  row.dataset.c = (calc / W).toFixed(4);
+  if (guardar) storageSet(CV_W_KEY, JSON.stringify({ f: +row.dataset.f, c: +row.dataset.c }));
+}
+
+function cvColsRestaurar() {
+  const row = document.getElementById('cv-row');
+  if (!row || !row.clientWidth) return;
+  const W = row.clientWidth;
+  let g = null;
+  try { g = JSON.parse(storageGet(CV_W_KEY) || 'null'); } catch (e) { g = null; }
+  if (g && g.f > 0 && g.c > 0) cvColsAplicar(g.f * W, g.c * W);
+  else { const d = cvColsDefecto(W); cvColsAplicar(d.form, d.calc); }
+}
+
+function initCvColumnas() {
+  const row = document.getElementById('cv-row');
+  if (!row) return;
+  const cf = () => document.getElementById('cv-col-form').getBoundingClientRect();
+  const cc = () => document.getElementById('cv-col-calc').getBoundingClientRect();
+  [['cv-split-1', 'form'], ['cv-split-2', 'calc']].forEach(([id, lado]) => {
+    const sp = document.getElementById(id);
+    if (!sp) return;
+    sp.title = t('Drag to resize · double-click to reset');
+    sp.addEventListener('pointerenter', () => { sp.title = t('Drag to resize · double-click to reset'); });
+    const mover = e => {
+      const r = row.getBoundingClientRect();
+      if (lado === 'form') cvColsAplicar(e.clientX - r.left - 6, cc().width);
+      else cvColsAplicar(cf().width, r.right - e.clientX - 6);
+    };
+    sp.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      sp.setPointerCapture(e.pointerId);
+      sp.classList.add('cv-drag'); row.classList.add('cv-resizing');
+      sp.addEventListener('pointermove', mover);
+    });
+    const soltar = () => {
+      if (!sp.classList.contains('cv-drag')) return;
+      sp.classList.remove('cv-drag'); row.classList.remove('cv-resizing');
+      sp.removeEventListener('pointermove', mover);
+      cvColsAplicar(cf().width, cc().width, true);
+    };
+    sp.addEventListener('pointerup', soltar);
+    sp.addEventListener('pointercancel', soltar);
+    sp.addEventListener('dblclick', () => { storageSet(CV_W_KEY, ''); const d = cvColsDefecto(row.clientWidth); cvColsAplicar(d.form, d.calc); });
+    sp.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      const paso = e.key === 'ArrowRight' ? 24 : -24;
+      if (lado === 'form') cvColsAplicar(cf().width + paso, cc().width, true);
+      else cvColsAplicar(cf().width, cc().width - paso, true);
+    });
+  });
+  // Al abrir la pestaña (antes estaba oculta, sin ancho) y al cambiar el tamaño de la ventana
+  if (window.ResizeObserver) {
+    let ultimo = 0;
+    new ResizeObserver(() => { const W = row.clientWidth; if (W && W !== ultimo) { ultimo = W; cvColsRestaurar(); } }).observe(row);
+  } else window.addEventListener('resize', cvColsRestaurar);
+}
+document.addEventListener('DOMContentLoaded', initCvColumnas);

@@ -107,16 +107,9 @@
   </button>
 
   <div id="body-panel-clima" class="p-2 space-y-2">
-    <div>
-      <label class="block text-[9px] text-slate-400 mb-0.5">Data source</label>
-      <select id="climate-source" class="w-full bg-slate-900 border border-slate-800 rounded px-1.5 py-1 text-[10px] text-white focus:outline-none focus:border-blue-500"></select>
-    </div>
-
-    <div>
-      <label class="block text-[9px] text-slate-400 mb-0.5">Variable</label>
-      <select id="climate-variable" class="w-full bg-slate-900 border border-slate-800 rounded px-1.5 py-1 text-[10px] text-white focus:outline-none focus:border-blue-500"></select>
-      <p id="climate-var-desc" class="text-[9px] text-slate-500 leading-snug mt-1 px-0.5"></p>
-    </div>
+    <!-- Lista completa de fuentes y variables (una variable a la vez por ahora) -->
+    <div id="climate-var-list" data-no-i18n class="cd-lista"></div>
+    <p id="climate-var-desc" data-no-i18n class="text-[9px] text-slate-500 leading-snug px-0.5"></p>
 
     <!-- El escenario (RCP / año) no se elige aquí: los escenarios se eligen en la pestaña Climate VaR.
          Las estadísticas básicas usan el escenario por defecto de la fuente. -->
@@ -125,7 +118,28 @@
 
   </div>
 </div>
+  </div>
+</aside>
 
+<!-- CREACIÓN DEL PORTAFOLIO: lo que el usuario sube (Upload Data) o crea a mano (Manual Data) -->
+<aside id="creation-panel" class="relative z-30 flex-1 min-w-0 self-start max-h-full bg-[#0f172a]/80 backdrop-blur-md border border-slate-800/90 rounded-2xl shadow-2xl flex flex-col overflow-hidden transition-all duration-300">
+  <div class="p-3 bg-gradient-to-r from-slate-800 via-slate-950 to-slate-900 border-b border-slate-800/80 flex items-center justify-between shrink-0">
+    <div class="flex items-center gap-2">
+      <div class="w-5 h-5 rounded-lg bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 shadow-[0_0_10px_rgba(59,130,246,0.2)]">
+        <i class="fa-solid fa-folder-plus text-[10px]"></i>
+      </div>
+      <span class="text-xs font-bold text-white tracking-wide">Creation of Portfolio</span>
+    </div>
+    <div class="flex items-center gap-2 z-10">
+      <button onclick="toggleCreationPanel()" class="w-6 h-6 rounded-lg bg-slate-900/60 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-white transition-all flex items-center justify-center focus:outline-none group">
+        <i id="creation-toggle-icon" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-300 group-hover:text-blue-400"></i>
+      </button>
+    </div>
+  </div>
+
+  <div id="creation-panel-body" class="flex-1 overflow-y-auto p-2 custom-scrollbar">
+
+<div class="cr-cols">
 <!-- ENTRADA MANUAL DE COORDENADAS -->
 <div class="bg-slate-950/40 border border-slate-800/80 rounded-xl overflow-hidden transition-all">
   <button onclick="toggleWidget('body-panel-manual', 'icon-toggle-manual')" class="w-full bg-slate-900/80 p-2.5 flex items-center justify-between cursor-pointer hover:bg-slate-800/50 transition-colors group">
@@ -138,20 +152,22 @@
     <i id="icon-toggle-manual" class="fa-solid fa-chevron-down text-[10px] inline-block text-slate-400 group-hover:text-blue-400 transition-transform duration-200"></i>
   </button>
   
-  <div id="body-panel-manual" class="p-2 space-y-2">
-    <div>
-      <label class="block text-[9px] text-slate-400 mb-0.5">Asset Name / Tag</label>
-      <input type="text" id="manual-name" placeholder="e.g. Nare plant" class="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-blue-500">
-    </div>
-
-    <!-- Pestañas para cambiar entre DD y GMS -->
-    <div class="flex bg-slate-900 p-0.5 rounded border border-slate-800 text-[10px]">
-      <button id="tab-coord-dd" onclick="switchCoordType('dd')" class="flex-1 py-0.5 font-bold rounded bg-blue-600 text-white transition-colors">Decimals (DD)</button>
-      <button id="tab-coord-gms" onclick="switchCoordType('gms')" class="flex-1 py-0.5 text-slate-400 hover:text-white transition-colors">GMS (DMS)</button>
+  <div id="body-panel-manual" class="p-2 space-y-1.5">
+    <!-- Nombre y tipo de coordenadas -->
+    <div class="cr-fila cr-fila-2">
+      <div>
+        <label class="block text-[9px] text-slate-400 mb-0.5">Asset Name / Tag</label>
+        <input type="text" id="manual-name" placeholder="e.g. Nare plant" class="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-blue-500">
+      </div>
+      <!-- Pestañas para cambiar entre DD y GMS -->
+      <div class="flex bg-slate-900 p-0.5 rounded border border-slate-800 text-[10px]">
+        <button id="tab-coord-dd" onclick="switchCoordType('dd')" class="flex-1 py-0.5 font-bold rounded bg-blue-600 text-white transition-colors">Decimals (DD)</button>
+        <button id="tab-coord-gms" onclick="switchCoordType('gms')" class="flex-1 py-0.5 text-slate-400 hover:text-white transition-colors">GMS (DMS)</button>
+      </div>
     </div>
 
     <!-- MODO 1: GRADOS DECIMALES (DD) -->
-    <div id="form-coord-dd" class="grid grid-cols-2 gap-1.5">
+    <div id="form-coord-dd" class="cr-fila cr-fila-2">
       <div>
         <label class="block text-[9px] text-slate-400 mb-0.5">Latitude</label>
         <input type="number" step="any" id="manual-lat" placeholder="e.g. 6.2442" class="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-blue-500">
@@ -163,29 +179,26 @@
     </div>
 
     <!-- MODO 2: GRADOS, MINUTOS Y SEGUNDOS (GMS) -->
-    <div id="form-coord-gms" class="hidden space-y-2 text-[10px]">
-      <!-- Latitud GMS -->
-      <div class="space-y-1">
-        <label class="block text-[9px] text-slate-400">Latitude (DMS)</label>
+    <div id="form-coord-gms" class="hidden cr-fila cr-fila-2 text-[10px]">
+      <div>
+        <label class="block text-[9px] text-slate-400 mb-0.5">Latitude (DMS)</label>
         <div class="grid grid-cols-4 gap-1">
-          <input type="number" id="lat-deg" placeholder="° (Deg)" class="bg-slate-900 border border-slate-800 rounded px-1 py-1 text-xs text-white focus:outline-none focus:border-blue-500">
-          <input type="number" id="lat-min" placeholder="' (Min)" class="bg-slate-900 border border-slate-800 rounded px-1 py-1 text-xs text-white focus:outline-none focus:border-blue-500">
-          <input type="number" step="any" id="lat-sec" placeholder="&quot; (Sec)" class="bg-slate-900 border border-slate-800 rounded px-1 py-1 text-xs text-white focus:outline-none focus:border-blue-500">
-          <select id="lat-dir" class="bg-slate-900 border border-slate-800 rounded px-0.5 py-1 text-xs text-white focus:outline-none focus:border-blue-500">
+          <input type="number" id="lat-deg" placeholder="° (Deg)" class="bg-slate-900 border border-slate-800 rounded px-1 py-1 text-xs text-white focus:outline-none focus:border-blue-500 min-w-0">
+          <input type="number" id="lat-min" placeholder="' (Min)" class="bg-slate-900 border border-slate-800 rounded px-1 py-1 text-xs text-white focus:outline-none focus:border-blue-500 min-w-0">
+          <input type="number" step="any" id="lat-sec" placeholder="&quot; (Sec)" class="bg-slate-900 border border-slate-800 rounded px-1 py-1 text-xs text-white focus:outline-none focus:border-blue-500 min-w-0">
+          <select id="lat-dir" class="bg-slate-900 border border-slate-800 rounded px-1 py-1 text-xs text-white focus:outline-none focus:border-blue-500 min-w-0">
             <option value="N">N (+)</option>
             <option value="S">S (-)</option>
           </select>
         </div>
       </div>
-
-      <!-- Longitud GMS -->
-      <div class="space-y-1">
-        <label class="block text-[9px] text-slate-400">Longitude (DMS)</label>
+      <div>
+        <label class="block text-[9px] text-slate-400 mb-0.5">Longitude (DMS)</label>
         <div class="grid grid-cols-4 gap-1">
-          <input type="number" id="lng-deg" placeholder="° (Deg)" class="bg-slate-900 border border-slate-800 rounded px-1 py-1 text-xs text-white focus:outline-none focus:border-blue-500">
-          <input type="number" id="lng-min" placeholder="' (Min)" class="bg-slate-900 border border-slate-800 rounded px-1 py-1 text-xs text-white focus:outline-none focus:border-blue-500">
-          <input type="number" step="any" id="lng-sec" placeholder="&quot; (Sec)" class="bg-slate-900 border border-slate-800 rounded px-1 py-1 text-xs text-white focus:outline-none focus:border-blue-500">
-          <select id="lng-dir" class="bg-slate-900 border border-slate-800 rounded px-0.5 py-1 text-xs text-white focus:outline-none focus:border-blue-500">
+          <input type="number" id="lng-deg" placeholder="° (Deg)" class="bg-slate-900 border border-slate-800 rounded px-1 py-1 text-xs text-white focus:outline-none focus:border-blue-500 min-w-0">
+          <input type="number" id="lng-min" placeholder="' (Min)" class="bg-slate-900 border border-slate-800 rounded px-1 py-1 text-xs text-white focus:outline-none focus:border-blue-500 min-w-0">
+          <input type="number" step="any" id="lng-sec" placeholder="&quot; (Sec)" class="bg-slate-900 border border-slate-800 rounded px-1 py-1 text-xs text-white focus:outline-none focus:border-blue-500 min-w-0">
+          <select id="lng-dir" class="bg-slate-900 border border-slate-800 rounded px-1 py-1 text-xs text-white focus:outline-none focus:border-blue-500 min-w-0">
             <option value="W" selected>W (-)</option>
             <option value="E">E (+)</option>
           </select>
@@ -194,53 +207,53 @@
     </div>
 
     <!-- Datos para el Climate VaR (opcionales aquí; también se completan en la tabla del portafolio) -->
-    <div class="space-y-1.5 pt-1 border-t border-slate-800/80">
-      <label class="block text-[9px] text-slate-400 mb-0.5">Typology</label>
-      <select id="manual-tip" data-no-i18n class="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs text-white focus:outline-none focus:border-blue-500"></select>
-      <div class="grid grid-cols-2 gap-1.5">
-        <div>
-          <label class="block text-[9px] text-slate-400 mb-0.5">Replacement value</label>
-          <input type="number" step="any" min="0" id="manual-valor" placeholder="900000" class="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-blue-500">
-        </div>
-        <div>
-          <label class="block text-[9px] text-slate-400 mb-0.5">Annual revenue</label>
-          <input type="number" step="any" min="0" id="manual-ingresos" placeholder="400000" class="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-blue-500">
-        </div>
+    <div class="cr-fila cr-fila-3">
+      <div>
+        <label class="block text-[9px] text-slate-400 mb-0.5">Typology</label>
+        <select id="manual-tip" data-no-i18n class="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs text-white focus:outline-none focus:border-blue-500"></select>
       </div>
-      <!-- Columnas opcionales de la plantilla de activos -->
-      <div class="man-grid man-grid-3">
-        <div><label class="block text-[9px] text-slate-400 mb-0.5">Start year</label><input type="number" step="1" id="manual-anio" placeholder="2005" class="man-in"></div>
-        <div><label class="block text-[9px] text-slate-400 mb-0.5">Floors</label><input type="number" step="1" min="0" id="manual-pisos" class="man-in"></div>
-        <div><label class="block text-[9px] text-slate-400 mb-0.5">Basement</label><input type="text" id="manual-sotano" class="man-in"></div>
-        <div><label class="block text-[9px] text-slate-400 mb-0.5">Ground floor height (m)</label><input type="number" step="any" min="0" id="manual-altura" class="man-in"></div>
-        <div><label class="block text-[9px] text-slate-400 mb-0.5">Protection measures</label><input type="text" id="manual-medidas" class="man-in"></div>
-        <div><label class="block text-[9px] text-slate-400 mb-0.5">Est. downtime days</label><input type="number" step="any" min="0" id="manual-dias" class="man-in"></div>
+      <div>
+        <label class="block text-[9px] text-slate-400 mb-0.5">Replacement value</label>
+        <input type="number" step="any" min="0" id="manual-valor" placeholder="900000" class="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-blue-500">
+      </div>
+      <div>
+        <label class="block text-[9px] text-slate-400 mb-0.5">Annual revenue</label>
+        <input type="number" step="any" min="0" id="manual-ingresos" placeholder="400000" class="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-blue-500">
       </div>
     </div>
+    <!-- Columnas opcionales de la plantilla de activos -->
+    <div class="cr-fila cr-fila-6">
+      <div><label class="block text-[9px] text-slate-400 mb-0.5">Start year</label><input type="number" step="1" id="manual-anio" placeholder="2005" class="man-in"></div>
+      <div><label class="block text-[9px] text-slate-400 mb-0.5">Floors</label><input type="number" step="1" min="0" id="manual-pisos" class="man-in"></div>
+      <div><label class="block text-[9px] text-slate-400 mb-0.5">Basement</label><input type="text" id="manual-sotano" class="man-in"></div>
+      <div><label class="block text-[9px] text-slate-400 mb-0.5" title="Ground floor height (m)">Ground floor height (m)</label><input type="number" step="any" min="0" id="manual-altura" class="man-in"></div>
+      <div><label class="block text-[9px] text-slate-400 mb-0.5" title="Protection measures">Protection measures</label><input type="text" id="manual-medidas" class="man-in"></div>
+      <div><label class="block text-[9px] text-slate-400 mb-0.5" title="Est. downtime days">Est. downtime days</label><input type="number" step="any" min="0" id="manual-dias" class="man-in"></div>
+    </div>
 
-    <button onclick="addManualLocation()" class="w-full mt-1 bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold py-1.5 rounded transition-colors flex items-center justify-center gap-1.5 shadow cursor-pointer">
+    <button onclick="addManualLocation()" class="w-full bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold py-1 rounded transition-colors flex items-center justify-center gap-1.5 shadow cursor-pointer">
       <i class="fa-solid fa-plus text-[9px]"></i> Add Location
     </button>
 
     <!-- Pérdidas del historial, una por una (mismas columnas de la plantilla de historial) -->
-    <div class="space-y-1.5 pt-2 border-t border-slate-800/80">
+    <div class="space-y-0.5 pt-1 border-t border-slate-800/80">
       <span class="block text-[10px] font-bold text-slate-300">Loss history (optional)</span>
-      <div class="man-grid man-grid-4">
+      <div class="cr-fila cr-fila-h">
         <div><label class="block text-[9px] text-slate-400 mb-0.5">Year</label><input type="number" step="1" id="manual-h-anio" placeholder="2020" class="man-in"></div>
         <div><label class="block text-[9px] text-slate-400 mb-0.5">Channel</label><select id="manual-h-canal" data-no-i18n class="man-in"></select></div>
         <div><label class="block text-[9px] text-slate-400 mb-0.5">Asset</label><select id="manual-h-activo" data-no-i18n class="man-in"></select></div>
         <div><label class="block text-[9px] text-slate-400 mb-0.5">Loss</label><input type="number" step="any" min="0" id="manual-h-perdida" placeholder="3000" class="man-in"></div>
+        <button onclick="ptAgregarPerdidaManual()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-[10px] font-bold py-1 px-2.5 rounded transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
+          <i class="fa-solid fa-plus text-[9px]"></i> Add loss
+        </button>
       </div>
-      <button onclick="ptAgregarPerdidaManual()" class="w-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-[10px] font-bold py-1.5 rounded transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
-        <i class="fa-solid fa-plus text-[9px]"></i> Add loss
-      </button>
       <div id="manual-h-list" data-no-i18n></div>
     </div>
   </div>
 </div>
 
     <!-- UPLOAD DATOS ARCHIVOS -->
-    <div class="bg-slate-950/40 border border-slate-800/80 rounded-xl overflow-hidden transition-all">
+    <div class="up-col bg-slate-950/40 border border-slate-800/80 rounded-xl overflow-hidden transition-all">
       <button onclick="toggleWidget('body-panel-uploads', 'icon-toggle-uploads')" class="w-full bg-slate-900/80 p-2.5 flex items-center justify-between cursor-pointer hover:bg-slate-800/50 transition-colors group">
         <div class="flex items-center gap-2">
           <div class="w-5 h-5 rounded bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400">
@@ -270,144 +283,11 @@
         <div id="pt-history-status" data-no-i18n class="text-[10px]"></div>
       </div>
     </div>
+</div>
 
   </div>
 </aside>
 
-<!-- PANEL DE CONSULTA -->
-<!-- PANEL DERECHO (CONSULTAS Y RÉCORD) - OCULTO POR DEFECTO -->
-<aside id="query-panel" class="relative z-30 flex-1 min-w-0 self-start max-h-full bg-[#0f172a]/80 backdrop-blur-md border border-slate-800/90 rounded-2xl shadow-2xl flex flex-col overflow-hidden transition-all duration-300">
-  
-  <div class="p-3 bg-gradient-to-r from-slate-800 via-slate-950 to-slate-900 border-b border-slate-800/80 flex items-center justify-between shrink-0">
-    <div class="flex items-center gap-2">
-      <div class="w-5 h-5 rounded-lg bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 shadow-[0_0_10px_rgba(59,130,246,0.2)]">
-        <i class="fa-solid fa-chart-line text-[10px]"></i>
-      </div>
-      <span class="text-xs font-bold text-white tracking-wide">Portfolio Metrics</span>
-    </div>
-    <div class="flex items-center gap-2 z-10">
-      <button onclick="toggleConsultasPanel()" class="w-6 h-6 rounded-lg bg-slate-900/60 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-white transition-all flex items-center justify-center focus:outline-none group">
-        <i id="consultas-toggle-icon" class="fa-solid fa-chevron-down text-[10px] inline-block transition-transform duration-300 group-hover:text-blue-400"></i>
-      </button>
-    </div>
-  </div>
-
-  <div id="consultas-panel-body" class="flex-1 overflow-y-auto p-2 space-y-2 custom-scrollbar">
-
-    <!-- 1. PORTFOLIO METRICS -->
-    <div class="bg-slate-950/40 border border-slate-800/80 rounded-xl overflow-hidden transition-all">
-      <button onclick="toggleWidget('body-panel-metricas', 'icon-toggle-metricas')" class="w-full bg-slate-900/80 p-2.5 flex items-center justify-between cursor-pointer hover:bg-slate-800/50 transition-colors group">
-        <div class="flex items-center gap-2">
-          <div class="w-5 h-5 rounded bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400">
-            <i class="fa-solid fa-chart-pie text-[10px]"></i>
-          </div>
-          <span class="text-xs font-bold text-slate-200 group-hover:text-white transition-colors">Summary</span>
-        </div>
-        <i id="icon-toggle-metricas" class="fa-solid fa-chevron-down text-[10px] inline-block text-slate-400 group-hover:text-blue-400 transition-transform duration-200"></i>
-      </button>
-
-      <div id="body-panel-metricas" class="p-2 space-y-2">
-        <p id="portfolio-variable-label" class="text-[9px] text-blue-300 font-semibold px-0.5 truncate">—</p>
-        <div class="grid grid-cols-2 gap-1.5">
-          <div class="bg-slate-900/60 border border-slate-800/80 p-2 rounded-lg flex flex-col justify-between">
-            <span id="metric-label-a" class="text-[9px] font-semibold text-slate-400 leading-tight">Avg. · Scenario A</span>
-            <span class="text-sm font-bold text-slate-100 my-0.5" id="metric-p2030">—</span>
-            <span class="text-[8px] text-slate-400 font-mono">—</span>
-          </div>
-          <div class="bg-slate-900/60 border border-slate-800/80 p-2 rounded-lg flex flex-col justify-between">
-            <span id="metric-label-b" class="text-[9px] font-semibold text-slate-400 leading-tight">Avg. · Scenario B</span>
-            <span class="text-sm font-bold text-amber-400 my-0.5" id="metric-p2050">—</span>
-            <span class="text-[8px] text-slate-400 font-mono">—</span>
-          </div>
-        </div>
-        <div class="bg-slate-900/60 border border-slate-800/80 p-2 rounded-lg flex items-center justify-between">
-          <span id="metric-label-change" class="text-[10px] text-slate-300 font-medium">Avg. change (A → B)</span>
-          <span class="text-xs font-bold text-rose-400 font-mono" id="metric-change">—</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- 2. RISK ANALYSIS -->
-    <div class="bg-slate-950/40 border border-slate-800/80 rounded-xl overflow-hidden transition-all">
-      <button onclick="toggleWidget('body-panel-riesgo', 'icon-toggle-riesgo')" class="w-full bg-slate-900/80 p-2.5 flex items-center justify-between cursor-pointer hover:bg-slate-800/50 transition-colors group">
-        <div class="flex items-center gap-2">
-          <div class="w-5 h-5 rounded bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400">
-            <i class="fa-solid fa-triangle-exclamation text-[10px]"></i>
-          </div>
-          <span class="text-xs font-bold text-slate-200 group-hover:text-white transition-colors">Risk Analysis</span>
-        </div>
-        <i id="icon-toggle-riesgo" class="fa-solid fa-chevron-down text-[10px] inline-block text-slate-400 group-hover:text-blue-400 transition-transform duration-200"></i>
-      </button>
-
-      <div id="body-panel-riesgo" class="p-2 space-y-2">
-        <div class="space-y-1.5">
-          <div class="p-2 bg-slate-900/60 border border-rose-500/20 rounded-lg flex items-center justify-between">
-            <div class="flex flex-col">
-              <span id="risk-label-max" class="text-[9px] font-bold text-rose-400 uppercase tracking-wider">Highest Exposure</span>
-              <span class="text-xs font-bold text-white" id="plant-max-exposure">—</span>
-            </div>
-            <span id="risk-max-value" class="text-xs font-mono font-bold text-rose-400">—</span>
-          </div>
-          <div class="p-2 bg-slate-900/60 border border-emerald-500/20 rounded-lg flex items-center justify-between">
-            <div class="flex flex-col">
-              <span id="risk-label-min" class="text-[9px] font-bold text-emerald-400 uppercase tracking-wider">Most Resilient</span>
-              <span class="text-xs font-bold text-white" id="plant-resilient">—</span>
-            </div>
-            <span id="risk-min-value" class="text-xs font-mono font-bold text-emerald-400">—</span>
-          </div>
-        </div>
-        <p class="text-[9px] text-slate-400 leading-relaxed p-1 border-t border-slate-800/60" id="risk-description">
-          —
-        </p>
-      </div>
-    </div>
-
-    <!-- 3. ASSET COMPARISON -->
-    <div class="bg-slate-950/40 border border-slate-800/80 rounded-xl overflow-hidden transition-all">
-      <button onclick="toggleWidget('body-panel-comparacion', 'icon-toggle-comparacion')" class="w-full bg-slate-900/80 p-2.5 flex items-center justify-between cursor-pointer hover:bg-slate-800/50 transition-colors group">
-        <div class="flex items-center gap-2">
-          <div class="w-5 h-5 rounded bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400">
-            <i class="fa-solid fa-code-compare text-[10px]"></i>
-          </div>
-          <span class="text-xs font-bold text-slate-200 group-hover:text-white transition-colors">Asset Comparison</span>
-        </div>
-        <i id="icon-toggle-comparacion" class="fa-solid fa-chevron-down text-[10px] inline-block text-slate-400 group-hover:text-blue-400 transition-transform duration-200"></i>
-      </button>
-
-      <div id="body-panel-comparacion" class="p-2 space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[10px] text-slate-400">Sort by:</span>
-          <select id="select-sort-assets" class="bg-slate-900 border border-slate-700/80 text-slate-200 text-[10px] rounded px-1.5 py-0.5 focus:outline-none focus:border-blue-500">
-            <option value="risk-desc">Highest risk</option>
-            <option value="risk-asc">Lowest risk</option>
-            <option value="alpha">Name (A-Z)</option>
-          </select>
-        </div>
-
-        <div id="chart-asset-productivity" data-no-i18n class="w-full h-36 bg-slate-900/60 border border-slate-800/80 rounded-lg p-1.5 flex items-center justify-center overflow-hidden">
-          <span class="text-[9px] text-slate-500 italic">[ Asset Comparison Chart ]</span>
-        </div>
-
-        <div class="max-h-32 overflow-y-auto pr-1 custom-scrollbar">
-          <table class="w-full text-[10px] text-left text-slate-300">
-            <thead class="text-[9px] uppercase bg-slate-900/90 text-slate-400 sticky top-0">
-              <tr>
-                <th scope="col" class="py-1 px-1.5 rounded-l">Asset</th>
-                <th id="th-col-a" scope="col" class="py-1 px-1">2030</th>
-                <th id="th-col-b" scope="col" class="py-1 px-1">2050</th>
-                <th id="th-col-diff" scope="col" class="py-1 px-1 text-right rounded-r">Δ</th>
-              </tr>
-            </thead>
-            <tbody id="asset-productivity-list" data-no-i18n class="divide-y divide-slate-800/50">
-              <tr><td colspan="4" class="py-2 text-center text-slate-500">Loading…</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-  </div>
-</aside>
 
     </div>
 
@@ -455,12 +335,89 @@
 
 <!-- PÁGINA 2 · CALCULAR CLIMATE VAR: controles de la app de R (izquierda) y estado del cálculo (derecha) -->
 <section id="page-climate-var" data-page="climate-var" class="app-page hidden fixed z-10 left-4 right-4 top-[68px] bottom-[52px]">
-  <div class="h-full flex gap-3 min-h-0">
-    <div class="w-[440px] shrink-0 flex flex-col min-h-0 rounded-2xl border border-slate-800/90 bg-[#0f172a]/40 shadow-2xl p-3">
+  <div id="cv-row" class="h-full flex min-h-0">
+    <div id="cv-col-form" class="w-[440px] shrink-0 flex flex-col min-h-0 rounded-2xl border border-slate-800/90 bg-[#0f172a]/40 shadow-2xl p-3">
       <div class="shrink-0 flex items-center gap-2 text-[14px] font-bold text-slate-200 px-1 pb-2"><i class="fa-solid fa-calculator text-[13px] text-blue-400"></i><span>Calculate Climate VaR</span></div>
       <div id="cv-form" data-no-i18n class="flex-1 min-h-0 overflow-y-auto custom-scrollbar pr-1 space-y-2"></div>
     </div>
-    <div class="flex-1 min-w-0 flex flex-col min-h-0 rounded-2xl border border-slate-800/90 bg-[#0f172a]/40 shadow-2xl p-3">
+    <!-- Divisores arrastrables: el usuario ajusta el ancho de las tres columnas -->
+    <div id="cv-split-1" class="cv-split" role="separator" aria-orientation="vertical" tabindex="0"></div>
+    <!-- MÉTRICAS DE EXPOSICIÓN DEL PORTAFOLIO: pre-análisis antes de calcular. Solo lectura aquí: dependen de la pestaña Portafolio (Climate Data Panel y tabla) -->
+    <aside id="query-panel" class="relative flex-1 min-w-0 min-h-0 bg-[#0f172a]/80 backdrop-blur-md border border-slate-800/90 rounded-2xl shadow-2xl flex flex-col overflow-hidden transition-all duration-300">
+  
+  <div class="p-3 bg-gradient-to-r from-slate-800 via-slate-950 to-slate-900 border-b border-slate-800/80 flex items-center justify-between shrink-0">
+    <div class="flex items-center gap-2">
+      <div class="w-5 h-5 rounded-lg bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 shadow-[0_0_10px_rgba(59,130,246,0.2)]">
+        <i class="fa-solid fa-chart-line text-[10px]"></i>
+      </div>
+      <span class="text-xs font-bold text-white tracking-wide">Exposure Metrics by Portfolio</span>
+    </div>
+    <div class="flex items-center gap-2 z-10">
+      <button onclick="toggleConsultasPanel()" class="w-6 h-6 rounded-lg bg-slate-900/60 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-white transition-all flex items-center justify-center focus:outline-none group">
+        <i id="consultas-toggle-icon" class="fa-solid fa-chevron-down text-[10px] inline-block transition-transform duration-300 group-hover:text-blue-400"></i>
+      </button>
+    </div>
+  </div>
+
+  <div id="consultas-panel-body" class="flex-1 overflow-y-auto p-2 space-y-2 custom-scrollbar">
+
+    <!-- 1. PORTFOLIO METRICS -->
+    <div class="bg-slate-950/40 border border-slate-800/80 rounded-xl overflow-hidden transition-all">
+      <button onclick="toggleWidget('body-panel-metricas', 'icon-toggle-metricas')" class="w-full bg-slate-900/80 p-2.5 flex items-center justify-between cursor-pointer hover:bg-slate-800/50 transition-colors group">
+        <div class="flex items-center gap-2">
+          <div class="w-5 h-5 rounded bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400">
+            <i class="fa-solid fa-chart-pie text-[10px]"></i>
+          </div>
+          <span class="text-xs font-bold text-slate-200 group-hover:text-white transition-colors">Summary</span>
+        </div>
+        <i id="icon-toggle-metricas" class="fa-solid fa-chevron-down text-[10px] inline-block text-slate-400 group-hover:text-blue-400 transition-transform duration-200"></i>
+      </button>
+
+      <!-- Todo automático: activos y variable del Portafolio; climas de lo seleccionado en Calculate Climate VaR (exposure.js) -->
+      <div id="body-panel-metricas" class="p-2">
+        <div id="em-resumen" data-no-i18n class="space-y-1.5"></div>
+      </div>
+    </div>
+
+    <!-- 2. RISK ANALYSIS -->
+    <div class="bg-slate-950/40 border border-slate-800/80 rounded-xl overflow-hidden transition-all">
+      <button onclick="toggleWidget('body-panel-riesgo', 'icon-toggle-riesgo')" class="w-full bg-slate-900/80 p-2.5 flex items-center justify-between cursor-pointer hover:bg-slate-800/50 transition-colors group">
+        <div class="flex items-center gap-2">
+          <div class="w-5 h-5 rounded bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400">
+            <i class="fa-solid fa-triangle-exclamation text-[10px]"></i>
+          </div>
+          <span class="text-xs font-bold text-slate-200 group-hover:text-white transition-colors">Risk Analysis</span>
+        </div>
+        <i id="icon-toggle-riesgo" class="fa-solid fa-chevron-down text-[10px] inline-block text-slate-400 group-hover:text-blue-400 transition-transform duration-200"></i>
+      </button>
+
+      <div id="body-panel-riesgo" class="p-2">
+        <div id="em-riesgo" data-no-i18n class="space-y-1.5"></div>
+      </div>
+    </div>
+
+    <!-- 3. ASSET COMPARISON -->
+    <div class="bg-slate-950/40 border border-slate-800/80 rounded-xl overflow-hidden transition-all">
+      <button onclick="toggleWidget('body-panel-comparacion', 'icon-toggle-comparacion')" class="w-full bg-slate-900/80 p-2.5 flex items-center justify-between cursor-pointer hover:bg-slate-800/50 transition-colors group">
+        <div class="flex items-center gap-2">
+          <div class="w-5 h-5 rounded bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400">
+            <i class="fa-solid fa-code-compare text-[10px]"></i>
+          </div>
+          <span class="text-xs font-bold text-slate-200 group-hover:text-white transition-colors">Asset Comparison</span>
+        </div>
+        <i id="icon-toggle-comparacion" class="fa-solid fa-chevron-down text-[10px] inline-block text-slate-400 group-hover:text-blue-400 transition-transform duration-200"></i>
+      </button>
+
+      <div id="body-panel-comparacion" class="p-2 space-y-2">
+        <div id="chart-asset-productivity" data-no-i18n class="w-full h-36 bg-slate-900/60 border border-slate-800/80 rounded-lg p-1.5 flex items-center justify-center overflow-hidden"></div>
+        <div id="em-tabla" data-no-i18n></div>
+      </div>
+    </div>
+
+  </div>
+</aside>
+    <div id="cv-split-2" class="cv-split" role="separator" aria-orientation="vertical" tabindex="0"></div>
+    <div id="cv-col-calc" class="flex-1 min-w-0 flex flex-col min-h-0 rounded-2xl border border-slate-800/90 bg-[#0f172a]/40 shadow-2xl p-3">
       <div class="shrink-0 flex items-center gap-2 text-[14px] font-bold text-slate-200 px-1 pb-1"><i class="fa-solid fa-gauge-high text-[13px] text-blue-400"></i><span>Calculation</span></div>
       <p class="shrink-0 text-[11px] text-slate-400 px-1 pb-2">Flood (GIRI), heat and drought (Climate Impact Explorer), simulated year by year for each climate; the Climate VaR adds up the expected losses up to the horizon, discounted to today.</p>
       <div id="cv-status" data-no-i18n class="flex-1 min-h-0 overflow-y-auto custom-scrollbar space-y-3 pr-1"></div>
@@ -478,18 +435,20 @@
 
 <!-- PÁGINA · GEOVISOR: mapas 2D y 3D del portafolio con las vistas de la pestaña "Mapas" de la app de R -->
 <section id="page-maps" data-page="maps" class="app-page hidden fixed z-10 left-4 right-4 top-[68px] bottom-[52px]">
-  <div id="maps-col" class="h-full flex flex-col gap-2 min-w-0 min-h-0 p-3 rounded-2xl border border-slate-800/90 bg-[#0f172a]/40 shadow-2xl">
-    <div class="shrink-0 flex items-baseline gap-3 flex-wrap px-1">
-      <span class="flex items-center gap-2 text-[15px] font-bold text-slate-200"><i class="fa-solid fa-map-location-dot text-[14px] text-blue-400"></i><span>Geovisor</span></span>
-      <span class="text-[12px] text-slate-400">2D and 3D maps of the portfolio, with the Climate VaR views: risk by asset, CIE climate exposure and GIRI flood exposure.</span>
+  <!-- GEOVISOR: un solo mapa (3D por defecto, cambia a 2D). Solo consulta y análisis: hereda todo del Portafolio y del Climate VaR -->
+  <div id="maps-col" class="h-full relative min-w-0 min-h-0 rounded-2xl overflow-hidden border border-slate-800/90 shadow-2xl bg-slate-900">
+    <div id="map-panes" class="absolute inset-0">
+      <section id="pane-2d" class="map-pane absolute inset-0 bg-slate-900">
+        <div id="map" data-no-i18n class="absolute inset-0 w-full h-full z-0"></div>
+      </section>
+      <section id="pane-3d" class="map-pane absolute inset-0 bg-slate-900">
+        <div id="cesiumContainer" data-no-i18n class="absolute inset-0 w-full h-full z-0"></div>
+      </section>
     </div>
-    <div class="layout-card-body flex flex-col gap-2 flex-1 min-h-0">
-      <div id="mp-body" data-no-i18n class="shrink-0"></div>
 
-<div id="map-controls" class="relative z-[65] shrink-0 flex flex-col gap-2">
-<!-- TOOLBAR DE NAVEGACIÓN MAPA (actúa sobre el mapa activo) -->
-<!-- TOOLBAR DE NAVEGACIÓN MAPA -->
-<div id="navigation-toolbar" class="relative shrink-0 flex items-center gap-1.5 bg-[#0f172a]/80 backdrop-blur-md border border-slate-800/90 p-1.5 rounded-xl shadow-2xl">
+    <!-- Arriba al centro: navegación del mapa y búsqueda -->
+    <div id="gv-nav">
+<div id="navigation-toolbar" class="relative flex items-center gap-1.5 bg-[#0f172a]/85 backdrop-blur-md border border-slate-800/90 p-1.5 rounded-xl shadow-2xl">
   <button id="btn-mode-pan" onclick="cambiarModoNavegacion3D('pan')" title="Pan Mode (Move Map)" class="w-7 h-7 rounded-lg bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center transition-all shrink-0 shadow-sm">
     <i class="fa-solid fa-up-down-left-right text-[10px]"></i>
   </button>
@@ -521,78 +480,26 @@
     <div id="searchSuggestions" class="hidden absolute left-0 right-0 top-full mt-2 bg-slate-900/95 backdrop-blur-md border border-slate-800 rounded-lg shadow-2xl max-h-48 overflow-y-auto flex flex-col divide-y divide-slate-800 text-xs text-slate-300 z-50"></div>
   </div>
 </div>
-
-<!-- PANEL DE DATOS ESPACIALES DEL MAPA (capas y activos, herramientas, mapas base) -->
-<div id="map-tools-panel" class="relative shrink-0 bg-[#0f172a]/80 backdrop-blur-md border border-slate-800/90 rounded-xl shadow-2xl overflow-hidden">
-  <div class="flex items-center gap-1 p-1.5">
-    <button type="button" id="maptab-assets" onclick="selectMapTab('assets')" class="maptab focus:outline-none flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold text-slate-300 hover:text-white transition-colors"><i class="fa-solid fa-database text-[10px] text-blue-400"></i><span>Active Layers & Assets</span></button>
-    <button type="button" id="maptab-tools" onclick="selectMapTab('tools')" class="maptab focus:outline-none flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold text-slate-300 hover:text-white transition-colors"><i class="fa-solid fa-chart-pie text-[10px] text-blue-400"></i><span>Analysis Tools</span></button>
-    <button type="button" id="maptab-basemaps" onclick="selectMapTab('basemaps')" class="maptab focus:outline-none flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold text-slate-300 hover:text-white transition-colors"><i class="fa-solid fa-map text-[10px] text-blue-400"></i><span>Basemaps</span></button>
-    <span class="flex-1"></span>
-    <span class="text-[9px] text-slate-500 whitespace-nowrap"><span>Active map</span>: <b id="map-tools-target" data-no-i18n class="text-blue-400">3D</b></span>
-    <button type="button" onclick="toggleMapToolsPanel()" title="Show or hide map tools" class="w-6 h-6 rounded-lg bg-slate-900/60 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-white flex items-center justify-center shrink-0">
-      <i id="map-tools-toggle-icon" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-300"></i>
-    </button>
-  </div>
-  <div id="map-tools-body" class="border-t border-slate-800/80 p-2 max-h-64 overflow-y-auto custom-scrollbar">
-    <div id="maptab-body-assets" class="hidden space-y-2">
-    <div class="space-y-1.5">
-      <div class="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-wider text-slate-500"><i class="fa-solid fa-table-cells text-[9px] text-blue-400"></i><span>Climate grid</span></div>
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 bg-slate-900/50 border border-slate-800/80 rounded-lg px-2.5 py-2 text-[10px] text-slate-300">
-        <label class="flex items-center gap-1.5 cursor-pointer">
-          <input type="checkbox" id="climate-grid-visible" checked class="rounded bg-slate-900 border-slate-700 text-blue-600 focus:ring-0"> Show grid
-        </label>
-        <label class="flex items-center gap-1.5 cursor-pointer">
-          <input type="checkbox" id="climate-grid-borders" checked class="rounded bg-slate-900 border-slate-700 text-blue-600 focus:ring-0"> Cell borders
-        </label>
-        <div class="flex items-center gap-2 flex-1 min-w-[180px]">
-          <span class="font-bold text-slate-400 whitespace-nowrap">Grid opacity</span>
-          <input type="range" id="climate-grid-opacity" min="10" max="100" value="70" class="flex-1 h-1 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-500">
-          <span id="climate-grid-opacity-val" class="text-blue-400 font-mono w-8 text-right">70%</span>
-        </div>
-        <button onclick="zoomToClimateLayer()" class="bg-slate-900/90 border border-slate-800 hover:border-blue-500/40 text-slate-300 hover:text-white text-[10px] font-bold px-2.5 py-1 rounded transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
-          <i class="fa-solid fa-expand text-[9px]"></i> Zoom to layer
-        </button>
-      </div>
     </div>
-    <div class="flex items-center gap-1.5 pt-1 text-[9px] font-bold uppercase tracking-wider text-slate-500"><i class="fa-solid fa-location-dot text-[9px] text-blue-400"></i><span>Assets</span></div>
-    
-        <div id="contenedor-capas" data-no-i18n class="space-y-1 text-xs text-slate-300 grid grid-cols-2 gap-1 space-y-0 pr-1">
-          <p id="empty-layers-msg" class="text-[10px] text-slate-500 text-center py-2">No active assets loaded.</p>
+
+    <!-- Línea divisoria de la comparación (swipe), sobre el mapa 2D y 3D -->
+    <div id="gv-swipe" data-no-i18n class="hidden"><div class="gv-swipe-linea"></div><div class="gv-swipe-mango" title=""><i class="fa-solid fa-left-right"></i></div>
+      <span id="gv-swipe-a" class="gv-swipe-et izq"></span><span id="gv-swipe-b" class="gv-swipe-et der"></span></div>
+
+    <!-- Costado izquierdo: arriba 2D / 3D y mapas base, al centro herramientas de análisis, abajo las leyendas -->
+    <div id="gv-izquierda">
+    <div id="gv-base" class="gv-panel">
+      <div class="gv-panel-h">
+        <div class="gv-seg">
+          <button type="button" id="btn-2d" onclick="switchView('2d')">2D</button>
+          <button type="button" id="btn-3d" onclick="switchView('3d')">3D</button>
         </div>
+        <span class="gv-panel-t"><span>Display mode</span></span>
+        <button type="button" class="gv-plegar" onclick="gvPlegar('gv-base-body', this)" title="Collapse"><i class="fa-solid fa-chevron-left text-[10px]"></i></button>
       </div>
-    <div id="maptab-body-tools" class="flex flex-col gap-2">
-        <!-- Estado Activo -->
-        <div id="statusDibujo" class="text-[9px] text-slate-400 italic px-1">
-          No active analysis tools
-        </div>
+      <div id="gv-base-body" class="gv-panel-b custom-scrollbar">
 
-        <!-- Grilla de Botones de Herramientas -->
-        <div class="grid grid-cols-4 gap-1.5">
-          <button id="btn-draw-point" onclick="activarHerramientaDibujo('point')" class="p-2 bg-slate-900/90 border border-slate-800/80 hover:border-blue-500/40 rounded-lg text-slate-300 text-[10px] flex flex-col items-center gap-1 transition-all hover:bg-slate-800/40 cursor-pointer">
-            <i class="fa-solid fa-location-dot text-blue-400"></i> Point
-          </button>
-
-          <button id="btn-draw-rectangle" onclick="activarHerramientaDibujo('rectangle')" class="p-2 bg-slate-900/90 border border-slate-800/80 hover:border-blue-500/40 rounded-lg text-slate-300 text-[10px] flex flex-col items-center gap-1 transition-all hover:bg-slate-800/40 cursor-pointer">
-            <i class="fa-solid fa-vector-square text-blue-400"></i> Rectangle
-          </button>
-
-          <button id="btn-draw-lasso" onclick="activarHerramientaDibujo('lasso')" class="p-2 bg-slate-900/90 border border-slate-800/80 hover:border-blue-500/40 rounded-lg text-slate-300 text-[10px] flex flex-col items-center gap-1 transition-all hover:bg-slate-800/40 cursor-pointer">
-            <i class="fa-solid fa-signature text-blue-400"></i> Lasso
-          </button>
-
-          <button id="btn-draw-measure" onclick="activarHerramientaDibujo('measure')" class="p-2 bg-slate-900/90 border border-slate-800/80 hover:border-blue-500/40 rounded-lg text-slate-300 text-[10px] flex flex-col items-center gap-1 transition-all hover:bg-slate-800/40 cursor-pointer">
-            <i class="fa-solid fa-ruler-combined text-blue-400"></i> Measure
-          </button>
-        </div>
-
-        <!-- Botón de Limpiar Capas (2D / 3D) -->
-        <button onclick="limpiarDibujos()" class="w-full mt-1 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 font-semibold text-[10px] py-1.5 rounded-lg flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
-          <i class="fa-solid fa-trash-can"></i> Clear Graphics
-        </button>
-      </div>
-    <div id="maptab-body-basemaps" class="hidden space-y-2">
-        <div id="basemapGridContainer" data-no-i18n class="grid grid-cols-5 gap-1.5"></div>
+        <div id="basemapGridContainer" data-no-i18n class="grid grid-cols-3 gap-1.5"></div>
         <div class="pt-2 border-t border-slate-800/60 px-1">
           <div class="text-[10px] font-bold text-slate-400 tracking-wider flex items-center justify-between">
             <span>Opacity Level</span>
@@ -600,34 +507,103 @@
           </div>
           <input type="range" id="opacity-slider" min="10" max="100" value="100" class="w-full h-1 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-500 mt-2">
         </div>
+      
       </div>
-  </div>
-</div>
-</div>
-
-      <div id="map-panes" class="flex-1 min-h-0 flex flex-row gap-3">
-      <section id="pane-2d" class="map-pane relative flex-1 min-h-0 rounded-2xl overflow-hidden border border-slate-800/90 shadow-2xl bg-slate-900" onpointerdown="setActiveMap('2d')">
-        <div id="map" data-no-i18n class="absolute inset-0 w-full h-full z-0"></div>
-        <div class="map-pane-bar absolute top-2 left-2 right-2 z-[5] flex items-center justify-between pointer-events-none">
-          <span class="map-pane-label pointer-events-auto flex items-center gap-1.5 text-[10px] font-bold text-white bg-[#0f172a]/80 backdrop-blur-md border border-slate-800/90 rounded-lg px-2 py-1 shadow"><i class="fa-solid fa-map text-[10px] text-blue-400"></i><span>2D map</span></span>
-          <button type="button" onclick="toggleMapMaximize('2d')" title="Maximize" class="map-max-btn pointer-events-auto w-7 h-7 rounded-lg bg-[#0f172a]/80 backdrop-blur-md border border-slate-800/90 text-slate-300 hover:text-white flex items-center justify-center shadow">
-            <i class="fa-solid fa-expand text-[11px]"></i>
-          </button>
-        </div>
-      </section>
-      <section id="pane-3d" class="map-pane relative flex-1 min-h-0 rounded-2xl overflow-hidden border border-slate-800/90 shadow-2xl bg-slate-900" onpointerdown="setActiveMap('3d')">
-        <div id="cesiumContainer" data-no-i18n class="absolute inset-0 w-full h-full z-0"></div>
-        <div class="map-pane-bar absolute top-2 left-2 right-2 z-[5] flex items-center justify-between pointer-events-none">
-          <span class="map-pane-label pointer-events-auto flex items-center gap-1.5 text-[10px] font-bold text-white bg-[#0f172a]/80 backdrop-blur-md border border-slate-800/90 rounded-lg px-2 py-1 shadow"><i class="fa-solid fa-globe text-[10px] text-blue-400"></i><span>3D map</span></span>
-          <button type="button" onclick="toggleMapMaximize('3d')" title="Maximize" class="map-max-btn pointer-events-auto w-7 h-7 rounded-lg bg-[#0f172a]/80 backdrop-blur-md border border-slate-800/90 text-slate-300 hover:text-white flex items-center justify-center shadow">
-            <i class="fa-solid fa-expand text-[11px]"></i>
-          </button>
-        </div>
-      </section>
-      </div>
-      <p id="mp-nota" data-no-i18n class="shrink-0 cv-help px-1"></p>
-
     </div>
+
+      <div id="gv-herr" class="gv-panel">
+      <div class="gv-panel-h">
+        <span class="gv-panel-t"><span>Spatial analysis</span></span>
+        <button type="button" class="gv-plegar" onclick="gvPlegar('maptab-body-tools', this)" title="Collapse"><i class="fa-solid fa-chevron-left text-[10px]"></i></button>
+      </div>
+      <div id="maptab-body-tools" class="gv-panel-b custom-scrollbar">
+        <div id="statusDibujo" class="text-[9px] text-slate-400 italic px-1">
+        No active analysis tools
+      </div>
+        <div class="gv-herr-lista">
+          <button id="btn-draw-point" onclick="activarHerramientaDibujo('point')" class="gv-herr-btn">
+          <i class="fa-solid fa-location-dot text-blue-400"></i> Point
+        </button>
+          <button id="btn-draw-rectangle" onclick="activarHerramientaDibujo('rectangle')" class="gv-herr-btn">
+          <i class="fa-solid fa-vector-square text-blue-400"></i> Rectangle
+        </button>
+          <button id="btn-draw-lasso" onclick="activarHerramientaDibujo('lasso')" class="gv-herr-btn">
+          <i class="fa-solid fa-signature text-blue-400"></i> Lasso
+        </button>
+          <button id="btn-draw-measure" onclick="activarHerramientaDibujo('measure')" class="gv-herr-btn">
+          <i class="fa-solid fa-ruler-combined text-blue-400"></i> Measure
+        </button>
+            <button id="btn-swipe" type="button" onclick="gvSwipeAlternar()" class="gv-herr-btn">
+              <i class="fa-solid fa-table-columns text-blue-400"></i> Compare (swipe)
+            </button>
+        </div>
+        <!-- Comparación con cortina (swipe): dos capas heredadas, una a cada lado de la línea -->
+        <div id="gv-swipe-ctl" data-no-i18n class="hidden"></div>
+        <button onclick="limpiarDibujos()" class="gv-herr-limpiar">
+        <i class="fa-solid fa-trash-can"></i> Clear Graphics
+      </button>
+      </div>
+    </div>
+
+    <!-- Abajo a la izquierda: leyendas de las capas activas -->
+    <div id="gv-ley-panel" class="gv-panel hidden">
+      <div class="gv-panel-h">
+        <span class="gv-panel-t"><span>Legend</span></span>
+        <button type="button" class="gv-plegar" onclick="gvPlegar('gv-leyendas', this)" title="Collapse"><i class="fa-solid fa-chevron-left text-[10px]"></i></button>
+      </div>
+      <div id="gv-leyendas" data-no-i18n class="gv-panel-b custom-scrollbar"></div>
+    </div>
+    </div>
+
+    <!-- Todo el costado derecho: capas y activos (principal); usa todo el alto si el portafolio es grande -->
+    <div id="gv-derecha">
+      <div id="gv-capas-panel" class="gv-panel">
+        <div class="gv-panel-h">
+          <span class="gv-panel-t"><span>Layers and data</span></span>
+          <button type="button" class="gv-plegar" onclick="gvPlegar('maptab-body-assets', this)" title="Collapse"><i class="fa-solid fa-chevron-right text-[10px]"></i></button>
+        </div>
+        <div id="maptab-body-assets" class="gv-panel-b custom-scrollbar space-y-2">
+
+    <!-- Capas heredadas del Portafolio y del Climate VaR (capas.js): solo lo que el usuario seleccionó -->
+    <div id="gv-capas" data-no-i18n class="space-y-1.5"></div>
+    <div class="space-y-1.5">
+      <div class="flex items-center gap-1.5 text-[10px] font-bold text-slate-400"><i class="fa-solid fa-table-cells text-[9px] text-blue-400"></i><span>Climate grid</span></div>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 bg-slate-900/50 border border-slate-800/80 rounded-lg px-2.5 py-2 text-[10px] text-slate-300">
+        <label class="flex items-center gap-1.5 cursor-pointer">
+          <input type="checkbox" id="climate-grid-visible" checked class="rounded bg-slate-900 border-slate-700 text-blue-600 focus:ring-0"> Show grid
+        </label>
+        <label class="flex items-center gap-1.5 cursor-pointer">
+          <input type="checkbox" id="climate-grid-borders" checked class="rounded bg-slate-900 border-slate-700 text-blue-600 focus:ring-0"> Cell borders
+        </label>
+        <!-- Suavizado de la capa (como el remuestreo de ArcGIS): activado por defecto, bilineal o bicúbico -->
+        <label class="flex items-center gap-1.5 cursor-pointer">
+          <input type="checkbox" id="climate-grid-smooth-on" checked class="rounded bg-slate-900 border-slate-700 text-blue-600 focus:ring-0"> Smoothing
+        </label>
+        <select id="climate-grid-smooth" class="gv-smooth-sel">
+          <option value="bilinear" selected>Bilinear</option>
+          <option value="bicubic">Bicubic</option>
+        </select>
+        <div class="flex items-center gap-2 flex-1 min-w-[180px]">
+          <span class="font-bold text-slate-400 whitespace-nowrap">Grid opacity</span>
+          <input type="range" id="climate-grid-opacity" min="10" max="100" value="100" class="flex-1 h-1 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-500">
+          <span id="climate-grid-opacity-val" class="text-blue-400 font-mono w-8 text-right">100%</span>
+        </div>
+        <button onclick="zoomToClimateLayer()" class="bg-slate-900/90 border border-slate-800 hover:border-blue-500/40 text-slate-300 hover:text-white text-[10px] font-bold px-2.5 py-1 rounded transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+          <i class="fa-solid fa-expand text-[9px]"></i> Zoom to layer
+        </button>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 pt-1 text-[10px] font-bold text-slate-400"><i class="fa-solid fa-location-dot text-[9px] text-blue-400"></i><span>Assets</span></div>
+    
+        <div id="contenedor-capas" data-no-i18n class="space-y-1 text-xs text-slate-300 grid grid-cols-2 gap-1 space-y-0 pr-1">
+          <p id="empty-layers-msg" class="text-[10px] text-slate-500 text-center py-2">No active assets loaded.</p>
+        </div>
+      
+        </div>
+      </div>
+    </div>
+
+
   </div>
 </section>
 
@@ -816,10 +792,13 @@
 <script src="geovisor.js"></script>
 <script src="portfolio.js"></script>
 <script src="climatevar.js"></script>
+<script src="exposure.js"></script>
+<script src="registro.js"></script>
 <script src="labels.js"></script>
 <script src="session.js"></script>
 <script src="results.js"></script>
 <script src="maps.js"></script>
+<script src="capas.js"></script>
 <script src="guide.js"></script>
 <script src="tour.js"></script>
 <script src="aichat.js"></script>

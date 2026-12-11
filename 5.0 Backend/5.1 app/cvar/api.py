@@ -121,6 +121,16 @@ def public_cie_grid(request: Request, state: str = Query(..., max_length=40), va
     return g
 
 
+@router.post("/public/giri_points")
+@limiter.limit(config.RATE_LIMIT_MAPS)
+def public_giri_points(request: Request, body: svc.GiriPuntosIn):
+    try:
+        return svc.giri_puntos(body)
+    except Exception:  # noqa: BLE001
+        log.exception("giri_points")
+        raise HTTPException(status_code=503, detail="Flood data not available")
+
+
 @router.post("/public/giri_layers")
 @limiter.limit(config.RATE_LIMIT_MAPS)
 def public_giri_layers(request: Request, body: svc.GiriIn):

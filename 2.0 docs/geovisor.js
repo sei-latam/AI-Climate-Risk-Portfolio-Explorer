@@ -37,7 +37,11 @@ const VARIABLES = {
   'spei_gamma_12':            { name: 'SPEI-12 drought index',          type: 'Chronic', unit: '',        worse: 'low',  desc: 'Meteorological drought indicator combining precipitation and potential evapotranspiration (negative = drier).' },
   'labour-productivity-loss': { name: 'Labour productivity loss',       type: 'Chronic', unit: '%',       worse: 'high', desc: 'Reduction in physical work efficiency due to heat and humidity stress.' },
   'dis':                      { name: 'River discharge',                type: 'Chronic', unit: '%',       worse: 'low',  desc: 'Relative change in river discharge versus the reference period.' },
-  'flood_giri':               { name: 'Riverine flood depth (GIRI)',    type: 'Acute',   unit: '',        worse: 'high', desc: 'Expected flood water depth for a given return period and RCP (MERIT Hydro, Manning).' }
+  // Inundación fluvial GIRI, una variable por período de retorno (la comparación de escenarios va en Climate VaR)
+  'flood25':                  { name: 'Riverine flood · 25 years',  type: 'Acute', unit: 'cm', worse: 'high', rp: 25,  desc: 'Water depth at the asset in a river flood that happens on average once every 25 years (GIRI).' },
+  'flood50':                  { name: 'Riverine flood · 50 years',  type: 'Acute', unit: 'cm', worse: 'high', rp: 50,  desc: 'Water depth at the asset in a river flood that happens on average once every 50 years (GIRI).' },
+  'flood100':                 { name: 'Riverine flood · 100 years', type: 'Acute', unit: 'cm', worse: 'high', rp: 100, desc: 'Water depth at the asset in a river flood that happens on average once every 100 years (GIRI).' },
+  'flood500':                 { name: 'Riverine flood · 500 years', type: 'Acute', unit: 'cm', worse: 'high', rp: 500, desc: 'Water depth at the asset in a river flood that happens on average once every 500 years (GIRI).' }
 };
 
 /**
@@ -63,6 +67,21 @@ const SOURCES = {
     parse: text => parseCieWideCSV(text)
   },
   // Respaldo: mismos datos de CIE descargados por nivel de calentamiento (1.5 °C y 3.0 °C) en el repo de GitHub
+  // Inundación fluvial GIRI: profundidad en cada activo, calculada en la VM con los mismos rásteres del Climate VaR.
+  // El usuario solo elige el período de retorno; la comparación interna (RCP 2.6 frente a RCP 8.5) no se muestra en Portafolio.
+  giri: {
+    label: 'Riverine flood (GIRI)',
+    variables: ['flood25', 'flood50', 'flood100', 'flood500'],
+    puntos: true,
+    scenarios: () => {
+      const rp = t('1 in {n} years', { n: giriRPActual() });
+      return {
+        A: { code: 'rcp26', label: `RCP 2.6 · ${rp}`, short: 'RCP 2.6', note: rp },
+        B: { code: 'rcp85', label: `RCP 8.5 · ${rp}`, short: 'RCP 8.5', note: rp }
+      };
+    }
+  },
+  // Respaldo oculto: si la API de CIE no responde, se usan automáticamente estos archivos (no aparece en la lista)
   github: {
     label: 'CIE v2 · Warming levels (GitHub backup)',
     variables: ALL_VARIABLES,
@@ -104,6 +123,8 @@ const state = {
   display: 'B',           // 'A' | 'B' | 'DIFF' -> lo que se pinta en la grilla
   cieRcp: 'rcp45',
   giriRP: 100,
+  puntosGiri: new Map(),
+  giriIntentadas: new Set(),  // profundidad GIRI (cm) por activo: clave lat,lon -> { A: rcp26, B: rcp85 }
   gridVisible: true,
   gridBorders: true,
   gridOpacity: 0.7,
@@ -320,12 +341,9 @@ async function switchView(mode) {
   currentMode = mode;
   ocultarHoverChip();
 
-  const btn2d = document.getElementById('btn-2d');
-  const btn3d = document.getElementById('btn-3d');
-  const on = 'px-3 py-1 rounded-md text-xs font-bold transition-all bg-blue-700 text-white shadow-sm';
-  const off = 'px-3 py-1 rounded-md text-xs font-bold transition-all text-slate-300 hover:text-blue-400';
-  if (btn2d) btn2d.className = mode === '2d' ? on : off;
-  if (btn3d) btn3d.className = mode === '3d' ? on : off;
+  // Un solo mapa: el botón 2D / 3D marca cuál se ve; el otro queda oculto (ver geovisor.css)
+  document.getElementById('btn-2d')?.classList.toggle('gv-on', mode === '2d');
+  document.getElementById('btn-3d')?.classList.toggle('gv-on', mode === '3d');
   document.getElementById('pane-2d')?.classList.toggle('map-active', mode === '2d');
   document.getElementById('pane-3d')?.classList.toggle('map-active', mode === '3d');
   const target = document.getElementById('map-tools-target');
@@ -370,7 +388,7 @@ function toggleMapMaximize(mode) {
 }
 
 // --- Panel de datos espaciales del mapa (pestañas) ---
-let activeMapTab = 'tools'; // pestaña abierta por defecto: Herramientas de análisis
+let activeMapTab = 'assets'; // pestaña abierta por defecto: Capas y activos (lo heredado del Portafolio y del Climate VaR)
 
 function pintarPestanasMapa() {
   const open = !document.getElementById('map-tools-body')?.classList.contains('hidden');
@@ -523,9 +541,8 @@ function paginaDesdeDireccion() {
 window.addEventListener('popstate', () => showPage(paginaDesdeDireccion(), false));
 document.addEventListener('DOMContentLoaded', () => { showPage(paginaDesdeDireccion(), false); if (typeof renderBienvenida === 'function') renderBienvenida(); });
 
-function mapaMaximizado() {
-  return document.querySelector('.map-pane-max')?.id?.replace('pane-', '') || null;
-}
+// Geovisor de un solo mapa: ya no hay mapa maximizado (se conserva la función por compatibilidad)
+function mapaMaximizado() { return null; }
 
 // Esc devuelve el mapa maximizado a su lugar
 document.addEventListener('keydown', e => {
@@ -725,7 +742,6 @@ function buscarSugerencias() {
     box.innerHTML = results.map((r, i) => `
       <div class="flex items-center justify-between gap-2 px-3 py-2 hover:bg-slate-800/70">
         <button class="text-left truncate flex-1 cursor-pointer" onclick="seleccionarSugerencia(${i}, false)">${escapeHtml(r.display_name)}</button>
-        <button title="${t('Add as asset')}" class="text-blue-400 hover:text-blue-300 shrink-0 cursor-pointer" onclick="seleccionarSugerencia(${i}, true)"><i class="fa-solid fa-plus text-[10px]"></i></button>
       </div>`).join('');
     box.dataset.results = JSON.stringify(results.map(r => ({ name: r.display_name, lat: +r.lat, lng: +r.lon })));
     box.classList.remove('hidden');
@@ -744,8 +760,7 @@ function seleccionarSugerencia(i, addAsAsset) {
   const r = JSON.parse(box.dataset.results || '[]')[i];
   box.classList.add('hidden');
   if (!r) return;
-  if (addAsAsset) agregarPuntoAlSistema(r.name.split(',')[0], r.lat, r.lng, 'Search');
-  else volarA(r.lat, r.lng);
+  volarA(r.lat, r.lng);   // el Geovisor no agrega activos al portafolio
 }
 
 async function ejecutarBusquedaDirecta() {
@@ -929,6 +944,8 @@ async function loadClimateData() {
 
   state.loading = true;
   setClimateStatus(() => `<i class="fa-solid fa-spinner animate-spin"></i> ${t('Loading {name} ({a} / {b})…', { name: getVarMeta().name, a: sc.A.label, b: sc.B.label })}`, 'info');
+
+  if (src.puntos) return cargarPuntosGiri(token);
 
   try {
     const [ptsA, ptsB] = await Promise.all([
@@ -1301,16 +1318,86 @@ function initClimateControls() {
   actualizarOpcionesFuente();
 }
 
+// Variables agrupadas por temática: [título, [[fuente, variable], ...]]. GitHub queda oculto como respaldo automático de CIE.
+const GRUPOS_VARIABLES = [
+  ['Climate Data',      [['cie_api', 'HI-danger'], ['cie_api', 'TXx'], ['cie_api', 'tasAdjust'], ['cie_api', 'labour-productivity-loss']]],
+  ['Hydrological Data', [['cie_api', 'consecutive_dry_days'], ['cie_api', 'spei_gamma_12'], ['cie_api', 'prAdjust'], ['cie_api', 'rx1day'],
+                         ['cie_api', 'rx5day'], ['cie_api', 'dis'], ['cie_api', 'wsi']]],
+  ['Natural Hazards',   [['giri', 'flood25'], ['giri', 'flood50'], ['giri', 'flood100'], ['giri', 'flood500'], ['cie_api', 'fwixd']]]
+];
+function giriRPActual() { return getVarMeta(state.variable).rp || 100; }
+
+/** Lista completa de variables por temática. Hoy se elige una variable; la fila está pensada para pasar a varias. */
 function poblarSelectorVariables() {
-  const sel = document.getElementById('climate-variable');
-  if (!sel) return;
-  const vars = getSource().variables;
-  const groups = { Acute: [], Chronic: [] };
-  vars.forEach(v => (groups[getVarMeta(v).type] || groups.Chronic).push(v));
-  sel.innerHTML = Object.entries(groups).filter(([, list]) => list.length).map(([g, list]) =>
-    `<optgroup label="${t(g + ' hazards')}">${list.map(v => `<option value="${v}">${getVarMeta(v).name}</option>`).join('')}</optgroup>`).join('');
-  sel.value = state.variable;
+  const box = document.getElementById('climate-var-list');
+  if (!box) return;
+  const fuenteActual = state.source === 'github' ? 'cie_api' : state.source;
+  box.innerHTML = GRUPOS_VARIABLES.map(([titulo, lista]) => `
+    <div class="cd-grupo">
+      <div class="cd-fuente">${t(titulo)}</div>
+      ${lista.map(([k, v]) => {
+        const m = getVarMeta(v), on = fuenteActual === k && state.variable === v;
+        return `<button type="button" class="cd-var${on ? ' on' : ''}" aria-pressed="${on}" onclick="elegirVariable('${k}', '${v}')">
+          <i class="fa-${on ? 'solid fa-circle-dot' : 'regular fa-circle'}"></i><span>${escapeHtml(m.name)}</span>${m.unit ? `<em>${escapeHtml(t(m.unit))}</em>` : ''}</button>`;
+      }).join('')}
+    </div>`).join('');
   actualizarDescripcionVariable();
+}
+
+function elegirVariable(fuente, variable) {
+  const destino = fuente === 'cie_api' && state.fallbackUsed ? 'github' : fuente;
+  if (destino === state.source && variable === state.variable) return;
+  if (getVarMeta(variable).rp) state.giriRP = getVarMeta(variable).rp;
+  state.source = destino;
+  state.variable = variable;
+  poblarSelectorVariables();
+  actualizarOpcionesFuente();
+  loadClimateData();
+}
+
+// --- GIRI por activo (pre-análisis de Portafolio): se pide a la VM la profundidad en cada activo ---
+function claveGiri(a) { return `${(+a.lat).toFixed(5)},${(+a.lng).toFixed(5)}`; }
+let giriPendiente = null;
+function pedirPuntosGiri() {
+  clearTimeout(giriPendiente);
+  giriPendiente = setTimeout(() => { if (getSource().puntos) loadClimateData(); }, 400);
+}
+
+async function cargarPuntosGiri(token) {
+  const activos = state.assets.filter(a => Number.isFinite(+a.lat) && Number.isFinite(+a.lng));
+  try {
+    if (activos.length) {
+      const claves = [...new Set(activos.map(claveGiri))].slice(0, 200);
+      const r = await fetch(`${CVAR_API}/public/giri_points`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ points: claves.map(k => k.split(',').map(Number)), rp: giriRPActual() })
+      });
+      if (!r.ok) throw new Error(r.status === 429 ? t('Too many requests. Please wait a minute.') : t('Flood data is not available right now.'));
+      const d = await r.json();
+      if (token !== state.loadToken) return;
+      state.puntosGiriRP = giriRPActual();
+      state.puntosGiri = new Map(claves.map((k, i) => [k, { A: d.rcp26[i], B: d.rcp85[i] }]));
+      state.giriIntentadas = new Set(activos.map(claveGiri));
+    } else {
+      state.puntosGiri = new Map();
+    }
+    state.grids = { A: null, B: null, DIFF: null };
+    state.wl = { A: null, B: null };
+    recalcularActivos();
+    renderClimateLayer();
+    renderPortfolio();
+    setClimateStatus(() => `<i class="fa-solid fa-circle-check"></i> ${t('{n} assets · water depth at each asset (cm)', { n: activos.length })}`, 'ok');
+  } catch (err) {
+    if (token !== state.loadToken) return;
+    console.error(err);
+    state.puntosGiri = new Map();
+    state.giriIntentadas = new Set(activos.map(claveGiri));
+    recalcularActivos(); renderClimateLayer(); renderPortfolio();
+    const sinRed = /failed to fetch|networkerror|load failed/i.test(err.message);
+    setClimateStatus(() => `<i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(sinRed ? t('Could not reach the server. Check your connection and try again.') : err.message)}`, 'error');
+  } finally {
+    if (token === state.loadToken) state.loading = false;
+  }
 }
 
 function actualizarDescripcionVariable() {
@@ -1405,6 +1492,15 @@ function finalizarCargaMasiva() {
 }
 
 function calcularValoresActivo(asset) {
+  if (getSource().puntos) {   // GIRI: valor calculado en la VM para este activo
+    const v = state.puntosGiriRP === giriRPActual() ? state.puntosGiri.get(claveGiri(asset)) : null;
+    asset.matchA = asset.matchB = null;
+    asset.vA = v ? v.A : null;
+    asset.vB = v ? v.B : null;
+    asset.diff = v ? v.B - v.A : null;
+    if (!v && !state.loading && !state.giriIntentadas.has(claveGiri(asset))) pedirPuntosGiri();
+    return;
+  }
   asset.matchA = extractValue(state.grids.A, asset.lat, asset.lng);
   asset.matchB = extractValue(state.grids.B, asset.lat, asset.lng);
   asset.vA = asset.matchA && !asset.matchA.outside ? asset.matchA.value : null;
@@ -1442,14 +1538,14 @@ function crearGraficosActivo(asset) {
       radius: 7, color: '#ffffff', weight: 1.5, fillColor: TIER_COLORS.NA, fillOpacity: 0.95, bubblingMouseEvents: false
     }).bindTooltip(escapeHtml(asset.name), { permanent: true, direction: 'top', offset: [0, -8], className: 'asset-label' })
       .bindPopup(() => assetPopupHTML(asset), { maxWidth: 280 });
-    if (asset.enabled) asset.marker2D.addTo(leafletMap);
+    if (asset.enabled && !asset.gvOculto) asset.marker2D.addTo(leafletMap);
   }
 
   if (cesiumViewer && !asset.entity3D) {
     asset.entity3D = cesiumViewer.entities.add({
       id: asset.id,
       name: asset.name,
-      show: asset.enabled,
+      show: asset.enabled && !asset.gvOculto,
       position: Cesium.Cartesian3.fromDegrees(asset.lng, asset.lat, 0),
       point: {
         pixelSize: 13,
@@ -1581,32 +1677,27 @@ function renderActiveLayers() {
     container.innerHTML = `<p id="empty-layers-msg" class="col-span-2 text-[10px] text-slate-500 text-center py-2">${t('No active assets loaded.')}</p>`;
     return;
   }
-  container.innerHTML = state.assets.map(loc => `
-    <div class="flex items-center justify-between p-1.5 rounded bg-slate-900/60 border border-slate-800/60 hover:border-slate-700 transition-colors group">
-      <div class="flex items-center gap-2 truncate pr-2">
-        <input type="checkbox" ${loc.enabled ? 'checked' : ''} onchange="toggleLocationVisibility('${loc.id}', this.checked)" class="rounded bg-slate-900 border-slate-700 text-blue-600 focus:ring-0 cursor-pointer">
-        <span class="w-2 h-2 rounded-full shrink-0" style="background:${TIER_COLORS[loc.tier || 'NA']}"></span>
-        <span class="text-[11px] font-medium text-slate-300 truncate cursor-pointer hover:text-white" onclick="zoomToLocation('${loc.id}')" title="${escapeHtml(t(loc.source))}">${escapeHtml(loc.name)}</span>
-      </div>
-      <div class="flex items-center gap-1.5">
-        <span class="text-[9px] text-slate-500 font-mono">(${loc.lat.toFixed(2)}, ${loc.lng.toFixed(2)})</span>
-        <button onclick="deleteLocation(event, '${loc.id}')" class="text-slate-500 hover:text-red-400 p-1 rounded hover:bg-red-500/10 transition-colors opacity-80 group-hover:opacity-100 cursor-pointer" title="${t('Delete')}">
-          <i class="fa-solid fa-trash-can text-[10px] pointer-events-none"></i>
-        </button>
-      </div>
-    </div>`).join('');
+  // Solo las plantas del portafolio; la casilla solo las muestra u oculta en el mapa
+  container.innerHTML = state.assets.filter(loc => loc.enabled).map(loc => `
+    <label class="flex items-center justify-between p-1.5 rounded bg-slate-900/60 border border-slate-800/60 hover:border-slate-700 transition-colors cursor-pointer">
+      <span class="flex items-center gap-2 truncate pr-2">
+        <input type="checkbox" ${loc.gvOculto ? '' : 'checked'} onchange="toggleLocationVisibility('${loc.id}', this.checked)" class="rounded bg-slate-900 border-slate-700 text-blue-600 focus:ring-0 cursor-pointer">
+        <span class="text-[11px] font-medium text-slate-300 truncate hover:text-white" ondblclick="zoomToLocation('${loc.id}')" title="${escapeHtml(loc.name)}">${escapeHtml(loc.name)}</span>
+      </span>
+      <button type="button" onclick="event.preventDefault(); zoomToLocation('${loc.id}')" class="text-[9px] text-slate-500 hover:text-blue-400 font-mono" title="${t('Zoom to asset')}">(${loc.lat.toFixed(2)}, ${loc.lng.toFixed(2)})</button>
+    </label>`).join('');
 }
 
+/** Geovisor: solo muestra u oculta la planta en el mapa. NUNCA cambia el portafolio (ni el Climate VaR). */
 function toggleLocationVisibility(id, visible) {
   const a = state.assets.find(x => x.id === id);
   if (!a) return;
-  a.enabled = visible;
-  if (a.marker2D && leafletMap) visible ? a.marker2D.addTo(leafletMap) : leafletMap.removeLayer(a.marker2D);
-  if (a.entity3D) a.entity3D.show = visible;
-  if (!visible && cesiumPopupAssetId === id) cerrarCesiumPopup();
-  actualizarEstiloActivos();
+  a.gvOculto = !visible;
+  const ver = a.enabled && visible;
+  if (a.marker2D && leafletMap) ver ? a.marker2D.addTo(leafletMap) : leafletMap.removeLayer(a.marker2D);
+  if (a.entity3D) a.entity3D.show = ver;
+  if (!ver && cesiumPopupAssetId === id) cerrarCesiumPopup();
   renderActiveLayers();
-  renderPortfolio();
 }
 
 function zoomToLocation(id) {
@@ -1692,7 +1783,7 @@ function mostrarCesiumPopupEn(position, html, assetId) {
 function actualizarPosicionPopUpCesium() {
   const container = document.getElementById('cesium-popup-container');
   if (!container) return;
-  if (!cesiumViewer || !cesiumPopupPosition || container.classList.contains('hidden') || mapaMaximizado() === '2d' || currentPage !== 'maps') {
+  if (!cesiumViewer || !cesiumPopupPosition || container.classList.contains('hidden') || currentMode === '2d' || currentPage !== 'maps') {
     container.style.display = 'none';
     return;
   }
@@ -2012,6 +2103,12 @@ function toggleNavigationPanel() {
   document.getElementById('nav-toggle-icon')?.classList.toggle('rotate-180');
 }
 
+/** Abre o cierra el panel "Creation of Portfolio" (Manual Data y Upload Data) */
+function toggleCreationPanel() {
+  document.getElementById('creation-panel-body')?.classList.toggle('hidden');
+  document.getElementById('creation-toggle-icon')?.classList.toggle('rotate-180');
+}
+
 function toggleConsultasPanel() {
   document.getElementById('consultas-panel-body')?.classList.toggle('hidden');
   document.getElementById('consultas-toggle-icon')?.classList.toggle('rotate-180');
@@ -2157,11 +2254,24 @@ function procesarClicPunto(coord) {
   if (!activeDrawTool) return;
 
   if (activeDrawTool === 'point') {
-    const nombre = prompt(t('Analysis point name:'), `${t('Analysis')}-${state.assets.length + 1}`);
+    // Punto de análisis: es un dibujo sobre el mapa con los valores de las capas activas. No toca el portafolio.
     desactivarHerramientasActuales();
-    if (!nombre) return;
-    agregarPuntoAlSistema(nombre, coord.lat, coord.lng, 'Spatial analysis');
-    setStatusDibujo(t('Point added and evaluated'), 'text-[9px] text-green-400 font-semibold px-1');
+    const html = typeof gvPuntoAnalisisHTML === 'function' ? gvPuntoAnalisisHTML(coord.lat, coord.lng) : '';
+    if (leafletMap) {
+      const m = L.circleMarker([coord.lat, coord.lng], { radius: 6, color: '#ffffff', weight: 2, fillColor: '#8b5cf6', fillOpacity: 1 }).addTo(leafletMap);
+      m.bindPopup(html, { maxWidth: 280 });
+      if (currentMode === '2d') m.openPopup();
+      drawnLayers2D.push(m);
+    }
+    if (cesiumViewer) {
+      drawnEntities3D.push(cesiumViewer.entities.add({
+        position: Cesium.Cartesian3.fromDegrees(coord.lng, coord.lat),
+        point: { pixelSize: 11, color: Cesium.Color.fromCssColorString('#8b5cf6'), outlineColor: Cesium.Color.WHITE, outlineWidth: 2,
+          heightReference: Cesium.HeightReference.CLAMP_TO_GROUND, disableDepthTestDistance: Number.POSITIVE_INFINITY }
+      }));
+      if (currentMode === '3d') mostrarCesiumPopupEn(Cesium.Cartesian3.fromDegrees(coord.lng, coord.lat), `<div class="text-[11px] pr-4">${html}</div>`, null);
+    }
+    setStatusDibujo(t('Analysis point added'), 'text-[9px] text-green-400 font-semibold px-1');
 
   } else if (activeDrawTool === 'rectangle') {
     if (!tempPoints.length) {

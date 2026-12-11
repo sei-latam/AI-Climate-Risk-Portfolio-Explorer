@@ -493,9 +493,9 @@ function govInit() {
     var rows = (it.ranking || []).map(function (a, i) { return '<tr><td>' + (i + 1) + '</td><td><b>' + esc(a.name) + '</b></td><td class="num">' + fmtNum(a.vA) + '</td><td class="num">' + fmtNum(a.vB) + '</td><td class="num">' + signed(a.diff) + '</td></tr>'; }).join('');
     w.document.write('<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8"><title>Climate_Risk_Summary_' + esc(it.variable) + '.pdf</title><style>' +
       '@page{size:A4;margin:16mm}body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;font-size:11.5px;max-width:180mm;margin:0 auto}' +
-      '.top{border-bottom:3px solid #0f766e;padding-bottom:8px;margin-bottom:12px}.brand{font-size:10px;color:#0f766e;font-weight:700;letter-spacing:.08em;text-transform:uppercase}' +
+      '.top{border-bottom:3px solid #0f766e;padding-bottom:8px;margin-bottom:12px}.brand{font-size:10px;color:#0f766e;font-weight:700;letter-spacing:.02em}' +
       'h1{font-size:20px;margin:4px 0}h2{font-size:13px;margin:16px 0 6px;color:#0f766e}.muted{color:#64748b}.q{background:#f1f5f9;border-left:4px solid #2563eb;padding:8px 10px;border-radius:4px}' +
-      'table{width:100%;border-collapse:collapse;margin-top:6px}th{text-align:left;font-size:9.5px;text-transform:uppercase;color:#475569;border-bottom:1.5px solid #cbd5e1;padding:5px 4px}' +
+      'table{width:100%;border-collapse:collapse;margin-top:6px}th{text-align:left;font-size:9.5px;color:#475569;border-bottom:1.5px solid #cbd5e1;padding:5px 4px}' +
       'td{padding:5px 4px;border-bottom:1px solid #eef2f7}.num{text-align:right;font-family:"Courier New",monospace}' +
       '.stamp{border:2px solid #059669;color:#065f46;background:#ecfdf5;border-radius:8px;padding:8px 10px;margin:10px 0}.stamp.corrected{border-color:#2563eb;color:#1e3a8a;background:#eff6ff}.stamp.rejected{border-color:#e11d48;color:#881337;background:#fff1f2}.stamp.pending{border-color:#d97706;color:#78350f;background:#fffbeb}' +
       '.note{font-size:9.5px;color:#475569;border-top:1px solid #e2e8f0;margin-top:16px;padding-top:8px;line-height:1.45}.noprint{margin:10px 0}@media print{.noprint{display:none}}' +

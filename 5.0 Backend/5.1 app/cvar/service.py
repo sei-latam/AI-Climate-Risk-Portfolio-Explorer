@@ -383,6 +383,9 @@ def giri_capa(rcp: str, w85: Optional[float], rp: int, lat: float, lon: float, r
         if d is None:
             return None
         out, ext = d
+    if unidad == "auto":   # misma detección automática del motor (profundidades > 50 no existen en metros)
+        mx = np.nanmax(out) if np.isfinite(out).any() else 0
+        unidad = "mm" if mx > 50 else "m"
     out = out * cv.factor_unidad(unidad)
     out = np.where(out > 0.01, out, np.nan)   # bajo 1 cm se considera seco
     nr, nc = out.shape
@@ -393,10 +396,32 @@ def giri_capa(rcp: str, w85: Optional[float], rp: int, lat: float, lon: float, r
             "cm_zlib_b64": base64.b64encode(zlib.compress(cm.tobytes(), 6)).decode()}
 
 
+class GiriPuntosIn(BaseModel):
+    """Profundidad GIRI en cada activo, para el pre-análisis de la pestaña Portafolio."""
+    points: list[tuple[float, float]] = Field(min_length=1, max_length=200)   # (lat, lon)
+    rp: Literal[25, 50, 100, 500] = 100
+    radio_m: float = Field(default=250, ge=0, le=5000)
+
+
+def giri_puntos(body: GiriPuntosIn) -> dict:
+    """Profundidad (cm) con rcp26 y rcp85 en cada activo: máximo dentro del radio, como el Climate VaR.
+    Sin celda inundada alrededor = seco = 0. Con rcp85 nunca menos que con rcp26 (mismo criterio del motor)."""
+    act = pd.DataFrame({"lat": [p[0] for p in body.points], "lon": [p[1] for p in body.points]})
+    crudo = {r: cv.extraer_puntos(cv.ruta_giri(config.GIRI_ROOT, r, body.rp), act, radio_max_m=body.radio_m)
+             for r in ("rcp26", "rcp85")}
+    mx = np.nanmax(np.concatenate(list(crudo.values()))) if any(np.isfinite(v).any() for v in crudo.values()) else 0
+    unidad = "mm" if mx > 50 else "m"                       # misma detección automática del motor
+    a = np.nan_to_num(crudo["rcp26"], nan=0.0) * cv.factor_unidad(unidad) * 100
+    b = np.maximum(np.nan_to_num(crudo["rcp85"], nan=0.0) * cv.factor_unidad(unidad) * 100, a)
+    return {"rp": body.rp, "unit": "cm", "radio_m": body.radio_m,
+            "rcp26": [round(float(x), 1) for x in np.maximum(a, 0)],
+            "rcp85": [round(float(x), 1) for x in np.maximum(b, 0)]}
+
+
 class GiriIn(BaseModel):
     rcp: Literal["rcp26", "rcp85"]
     w85: Optional[float] = Field(default=None, ge=0, le=1)
     rp: Literal[25, 50, 100, 500]
-    unidad: Literal["mm", "cm", "m"]
+    unidad: Literal["mm", "cm", "m", "auto"] = "auto"   # auto: el Geovisor antes de calcular
     radio_km: float = Field(default=25, ge=2, le=100)
     points: list[tuple[float, float]] = Field(min_length=1, max_length=200)   # (lat, lon) de cada activo

@@ -454,7 +454,7 @@ function portfolioCsv(assets = state.assets.filter(a => a.enabled)) {
 // Card plegable y alto ajustable (divisor horizontal)
 // -------------------------------------------------------------------------
 const TABLE_H_KEY = 'ace-table-h-frac'; // se guarda como fracción del alto, para que se adapte a cada pantalla
-const TABLE_H_DEFAULT = 0.28;              // 28 % del área de trabajo
+const TABLE_H_DEFAULT = 0.38;              // 38 % del área de trabajo
 const TABLE_H_MIN = 120, TOP_MIN = 460;    // px: la tabla y lo de arriba (los mapas necesitan espacio)
 
 function altoArea() {
@@ -471,6 +471,18 @@ function aplicarAltoTabla(px, guardar = false) {
   layout.dataset.tableFrac = (px / H).toFixed(4);
   if (guardar) storageSet(TABLE_H_KEY, layout.dataset.tableFrac);
 }
+// Los paneles de arriba (Climate Data Panel y Creation of Portfolio) nunca deben necesitar scroll:
+// si su contenido no cabe, la tabla cede justo el alto que falta (sin guardarlo como preferencia).
+function ajustarSinScroll() {
+  const layout = document.getElementById('app-layout');
+  if (!layout || layout.classList.contains('table-collapsed') || layout.classList.contains('is-resizing-v')) return;
+  const cuerpos = ['navigation-panel-body', 'creation-panel-body'].map(id => document.getElementById(id)).filter(e => e && e.offsetParent);
+  const falta = Math.max(0, ...cuerpos.map(e => e.scrollHeight - e.clientHeight));
+  if (falta > 0) aplicarAltoTabla(altoTablaActual() - falta - 2);
+}
+let ajusteSinScroll = 0;
+const pedirAjusteSinScroll = () => { cancelAnimationFrame(ajusteSinScroll); ajusteSinScroll = requestAnimationFrame(ajustarSinScroll); };
+
 const altoTablaActual = () => parseFloat(getComputedStyle(document.getElementById('app-layout')).getPropertyValue('--table-h'));
 
 function togglePortfolioTable() {
@@ -516,19 +528,31 @@ function initTablaPortafolio() {
     layout.classList.remove('is-resizing-v');
     splitter.removeEventListener('pointermove', mover);
     aplicarAltoTabla(altoTablaActual(), true);
+    pedirAjusteSinScroll();
     refrescarTamanoMapas();
   };
   splitter.addEventListener('pointerup', soltar);
   splitter.addEventListener('pointercancel', soltar);
-  splitter.addEventListener('dblclick', () => { aplicarAltoTabla(altoArea() * TABLE_H_DEFAULT, true); refrescarTamanoMapas(); });
+  splitter.addEventListener('dblclick', () => { aplicarAltoTabla(altoArea() * TABLE_H_DEFAULT, true); pedirAjusteSinScroll(); refrescarTamanoMapas(); });
   splitter.addEventListener('keydown', e => {
     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
     e.preventDefault();
     aplicarAltoTabla(altoTablaActual() + (e.key === 'ArrowUp' ? 24 : -24), true);
+    pedirAjusteSinScroll();
     refrescarTamanoMapas();
   });
   // Al cambiar el tamaño de la ventana se conserva la proporción (y los mínimos)
-  window.addEventListener('resize', () => aplicarAltoTabla(altoArea() * (parseFloat(layout.dataset.tableFrac) || frac())));
+  window.addEventListener('resize', () => { aplicarAltoTabla(altoArea() * (parseFloat(layout.dataset.tableFrac) || frac())); pedirAjusteSinScroll(); });
+
+  // Vigila los paneles de arriba: al cambiar su contenido (GMS, pérdidas, mensajes, idioma) se reajusta el alto
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(pedirAjusteSinScroll);
+    ['navigation-panel-body', 'creation-panel-body'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { ro.observe(el); [...el.querySelectorAll(':scope > *, :scope > * > *')].forEach(c => ro.observe(c)); }
+    });
+  }
+  setTimeout(pedirAjusteSinScroll, 300);
 
   ptPoblarTipologias();
   renderPortfolioTable();
