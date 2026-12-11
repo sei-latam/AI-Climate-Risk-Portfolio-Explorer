@@ -16,7 +16,7 @@ function govInit() {
 
   var T = {
     en: {
-      adminTitle:'Administration · Human-in-the-loop', proto:'PROTOTYPE', back:'Back to explorer', signout:'Sign out',
+      adminTitle:'Administration · Human-in-the-loop', proto:'Prototype', back:'Back to explorer', signout:'Sign out',
       tOverview:'Overview', tQueue:'Review queue', tFeedback:'User feedback', tAudit:'Audit log', tSettings:'Settings',
       notice:'<b>Prototype with sample data.</b> This page shows how SEI specialists will review the work of the AI agents. Questions you complete in the explorer\'s AI Agent panel from this browser also appear in the review queue (marked <b>Live</b>). Decisions are stored only in this browser.',
       kQueries:'Agent workflows', kQueriesS:'questions answered by the 4 agents', kPending:'Pending review', kPendingS:'{n} flagged automatically',
@@ -57,7 +57,7 @@ function govInit() {
       noSession:'No active session', redirect:'Signed in. Returning to the explorer…'
     },
     es: {
-      adminTitle:'Administración · Human-in-the-loop', proto:'PROTOTIPO', back:'Volver al visor', signout:'Cerrar sesión',
+      adminTitle:'Administración · Human-in-the-loop', proto:'Prototipo', back:'Volver al visor', signout:'Cerrar sesión',
       tOverview:'Resumen', tQueue:'Cola de revisión', tFeedback:'Opiniones de usuarios', tAudit:'Registro', tSettings:'Ajustes',
       notice:'<b>Prototipo con datos de ejemplo.</b> Esta página muestra cómo los especialistas de SEI revisarán el trabajo de los agentes de IA. Las preguntas que complete en el panel de agentes del visor desde este navegador también aparecen en la cola (marcadas <b>En vivo</b>). Las decisiones se guardan solo en este navegador.',
       kQueries:'Flujos de agentes', kQueriesS:'preguntas respondidas por los 4 agentes', kPending:'Pendientes de revisión', kPendingS:'{n} marcadas automáticamente',
@@ -98,7 +98,7 @@ function govInit() {
       noSession:'Sin sesión activa', redirect:'Sesión iniciada. Volviendo al visor…'
     },
     pt: {
-      adminTitle:'Administração · Human-in-the-loop', proto:'PROTÓTIPO', back:'Voltar ao visualizador', signout:'Sair',
+      adminTitle:'Administração · Human-in-the-loop', proto:'Protótipo', back:'Voltar ao visualizador', signout:'Sair',
       tOverview:'Resumo', tQueue:'Fila de revisão', tFeedback:'Opiniões dos usuários', tAudit:'Registro', tSettings:'Configurações',
       notice:'<b>Protótipo com dados de exemplo.</b> Esta página mostra como os especialistas do SEI revisarão o trabalho dos agentes de IA. As perguntas concluídas no painel de agentes do visualizador neste navegador também aparecem na fila (marcadas <b>Ao vivo</b>). As decisões ficam salvas apenas neste navegador.',
       kQueries:'Fluxos de agentes', kQueriesS:'perguntas respondidas pelos 4 agentes', kPending:'Pendentes de revisão', kPendingS:'{n} sinalizadas automaticamente',

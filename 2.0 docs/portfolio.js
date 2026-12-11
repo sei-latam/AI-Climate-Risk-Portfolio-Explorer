@@ -274,7 +274,7 @@ function ptBorrarSeleccionados() {
   renderPortfolioTable();
 }
 
-/** Ejemplo ILUSTRATIVO de la app de R (DEFAULT_ASSETS): agrega las plantas que falten y completa
+/** Ejemplo ilustrativo de la app de R (DEFAULT_ASSETS): agrega las plantas que falten y completa
  *  los datos vacíos de las que ya están (se reconocen por sus coordenadas) */
 function ptCargarEjemplo() {
   let nuevos = 0, completados = 0;

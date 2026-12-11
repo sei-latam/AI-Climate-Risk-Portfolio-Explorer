@@ -8,12 +8,13 @@ const GU = {
   opciones: null,      // help de /v1/cvar/options (tipologías y archivos GIRI del servidor)
   cargando: false,
   error: false,
-  abiertos: new Set()  // paneles abiertos (accordion(open = FALSE) en R: todos cerrados al inicio)
+  abiertos: new Set(['uso'])  // paneles abiertos: la guía de uso abierta; los de R cerrados al inicio (accordion(open = FALSE))
 };
 
 // --- Textos ------------------------------------------------------------------
 const GU_TXT = {
   en: {
+    p_uso: 'How to use the platform', tour: 'Start the guided tour',
     p_metodo: 'How it is calculated',
     p_roles: 'Which variables enter the loss',
     p_tip: 'Typologies (fixed parameters)',
@@ -38,6 +39,7 @@ const GU_TXT = {
     fuente_interna: 'internal defaults (illustrative)'
   },
   es: {
+    p_uso: 'Cómo usar la plataforma', tour: 'Empezar el recorrido guiado',
     p_metodo: 'Cómo se calcula',
     p_roles: 'Qué variables entran en la pérdida',
     p_tip: 'Tipologías (parámetros fijos)',
@@ -62,6 +64,7 @@ const GU_TXT = {
     fuente_interna: 'valores internos (ilustrativos)'
   },
   pt: {
+    p_uso: 'Como usar a plataforma', tour: 'Começar o tour guiado',
     p_metodo: 'Como é calculado',
     p_roles: 'Quais variáveis entram na perda',
     p_tip: 'Tipologias (parâmetros fixos)',
@@ -87,6 +90,124 @@ const GU_TXT = {
   }
 };
 const guT = k => (GU_TXT[currentLang] || GU_TXT.en)[k] ?? GU_TXT.en[k];
+
+// --- Cómo usar la plataforma (guía de uso de la interfaz actual) ----------------------
+const GU_USO = {
+  es: `
+<p class="gu-uso-intro">La plataforma sigue un orden: en el <b>Portafolio</b> define qué activos y qué variable; en el <b>Climate VaR</b> define bajo qué climas y calcula; en <b>Resultados</b>, el <b>Geovisor</b> y el <b>Análisis con IA</b> ve exactamente lo que hizo. Cada cosa se cambia en su lugar.</p>
+<h4>1. Portafolio</h4>
+<ul>
+<li><b>Climate Data Panel.</b> Elija la variable climática en la lista completa, agrupada en datos climáticos, datos hidrológicos y riesgos naturales. La inundación fluvial (GIRI) viene por período de retorno: 1 de cada 25, 50, 100 o 500 años. Aquí no se eligen escenarios.</li>
+<li><b>Creation of Portfolio · Upload Data.</b> Descargue las plantillas de activos y de historial de pérdidas, llénelas en Excel y súbalas. El archivo de activos reemplaza el portafolio; el historial es opcional y calibra el modelo.</li>
+<li><b>Creation of Portfolio · Manual Data.</b> Agregue activos uno por uno, en grados decimales o en grados, minutos y segundos, y agregue pérdidas del historial.</li>
+<li><b>Tabla del portafolio.</b> Doble clic en una celda para editarla; las celdas en rojo faltan o están mal. Arrastre el borde superior de la tabla para darle más espacio.</li>
+</ul>
+<h4>2. Climate VaR</h4>
+<ul>
+<li><b>Calculate Climate VaR.</b> Revise su portafolio y su historial, elija los niveles de calentamiento, los escenarios NGFS y sus años, la línea base, el horizonte y la tasa de descuento. En opciones avanzadas están los parámetros del modelo.</li>
+<li><b>Exposure Metrics by Portfolio.</b> Pre-análisis automático y de solo lectura: usa los activos y la variable del Portafolio y los climas que seleccionó. Muestra el promedio por clima, los activos más expuestos y más resilientes, y la comparación entre activos.</li>
+<li><b>Calculation.</b> Qué se va a calcular, el avance y los avisos. Presione <b>Calcular Climate VaR</b>.</li>
+<li>Arrastre los divisores entre las tres columnas para ajustar su ancho; doble clic en un divisor para volver al inicio.</li>
+</ul>
+<h4>3. Resultados</h4>
+<ul>
+<li>Los avisos, el Climate VaR por escenario, la pérdida en un año (esperada, año malo y promedio de los años malos), la calibración con su historial y las descargas en CSV, con la hoja de supuestos para reproducir cada cifra.</li>
+</ul>
+<h4>4. Geovisor</h4>
+<ul>
+<li>Es solo de consulta y análisis: muestra exactamente lo que hizo en el Portafolio y en el Climate VaR, y nunca cambia su portafolio.</li>
+<li><b>Modo visualización.</b> Cambie entre 3D (por defecto) y 2D, elija el mapa base y su opacidad.</li>
+<li><b>Navegación.</b> Mover, rotar, norte, inicio, acercar, alejar, su ubicación y búsqueda de lugares.</li>
+<li><b>Capas y datos.</b> Encienda uno o varios de los climas seleccionados, con la variable del Portafolio; después de calcular, también el riesgo por activo. Ajuste la opacidad, active el suavizado (bilineal o bicúbico) y muestre u oculte cada planta.</li>
+<li><b>Análisis espacial.</b> Punto, rectángulo y lazo para ver los valores de las capas activas en un lugar; medir distancias; y <b>comparar</b> dos climas con una línea divisoria que se arrastra, en 2D y 3D.</li>
+<li><b>Leyenda.</b> Los colores de las capas activas, con una misma escala para todos los climas encendidos. Cada panel se pliega hacia el lado con su flecha.</li>
+</ul>
+<h4>5. Análisis con IA</h4>
+<ul>
+<li>Pregunte con sus palabras sobre la plataforma, su portafolio y sus resultados. El asistente responde con la información de la plataforma, muestra sus fuentes y puede hacer acciones por usted (por ejemplo, cargar el ejemplo o calcular), siempre con su confirmación. No da asesoría de inversión.</li>
+</ul>
+<h4>6. Su cuenta</h4>
+<ul>
+<li>La versión abierta tiene una cuota diaria y no guarda nada: sus resultados viven en la página mientras está abierta.</li>
+<li><b>Registrarse</b> es gratis: con su cuenta guarda el historial de portafolios, calcula portafolios más grandes y descarga, envía y comparte reportes personalizados. Use <b>Iniciar sesión</b> para recuperar su trabajo desde cualquier dispositivo.</li>
+</ul>`,
+  en: `
+<p class="gu-uso-intro">The platform follows an order: in the <b>Portfolio</b> you define which assets and which variable; in <b>Climate VaR</b> you define under which climates and calculate; in <b>Results</b>, the <b>Geovisor</b> and <b>AI Analysis</b> you see exactly what you did. Each thing is changed in its own place.</p>
+<h4>1. Portfolio</h4>
+<ul>
+<li><b>Climate Data Panel.</b> Choose the climate variable from the full list, grouped into climate data, hydrological data and natural hazards. River flood (GIRI) comes by return period: 1 in 25, 50, 100 or 500 years. Scenarios are not chosen here.</li>
+<li><b>Creation of Portfolio · Upload Data.</b> Download the assets and loss history templates, fill them in Excel and upload them. The assets file replaces the portfolio; the history is optional and calibrates the model.</li>
+<li><b>Creation of Portfolio · Manual Data.</b> Add assets one by one, in decimal degrees or degrees-minutes-seconds, and add losses of the history.</li>
+<li><b>Portfolio table.</b> Double-click a cell to edit it; cells in red are missing or wrong. Drag the top edge of the table to give it more space.</li>
+</ul>
+<h4>2. Climate VaR</h4>
+<ul>
+<li><b>Calculate Climate VaR.</b> Review your portfolio and your history, choose the warming levels, the NGFS scenarios and their years, the baseline, the horizon and the discount rate. The model parameters are in the advanced options.</li>
+<li><b>Exposure Metrics by Portfolio.</b> An automatic, read-only pre-analysis: it uses the assets and the variable of the Portfolio and the climates you selected. It shows the average by climate, the most exposed and most resilient assets, and the comparison between assets.</li>
+<li><b>Calculation.</b> What will be calculated, the progress and the notices. Press <b>Calculate Climate VaR</b>.</li>
+<li>Drag the dividers between the three columns to adjust their width; double-click a divider to reset.</li>
+</ul>
+<h4>3. Results</h4>
+<ul>
+<li>The notices, the Climate VaR by scenario, the loss in one year (expected, bad year and average of the bad years), the calibration with your history and the CSV downloads, with the assumptions sheet to reproduce every figure.</li>
+</ul>
+<h4>4. Geovisor</h4>
+<ul>
+<li>It is for query and analysis only: it shows exactly what you did in the Portfolio and in Climate VaR, and it never changes your portfolio.</li>
+<li><b>Display mode.</b> Switch between 3D (default) and 2D, choose the basemap and its opacity.</li>
+<li><b>Navigation.</b> Move, rotate, north, home, zoom in, zoom out, your location and place search.</li>
+<li><b>Layers and data.</b> Turn on one or several of the selected climates, with the variable of the Portfolio; after calculating, also the risk by asset. Adjust the opacity, turn on smoothing (bilinear or bicubic) and show or hide each plant.</li>
+<li><b>Spatial analysis.</b> Point, rectangle and lasso to see the values of the active layers in a place; measure distances; and <b>compare</b> two climates with a dividing line you can drag, in 2D and 3D.</li>
+<li><b>Legend.</b> The colours of the active layers, with the same scale for all the climates turned on. Each panel folds to the side with its arrow.</li>
+</ul>
+<h4>5. AI Analysis</h4>
+<ul>
+<li>Ask in plain words about the platform, your portfolio and your results. The assistant answers with the platform’s information, shows its sources and can do actions for you (for example, loading the example or calculating), always with your confirmation. It does not give investment advice.</li>
+</ul>
+<h4>6. Your account</h4>
+<ul>
+<li>The open version has a daily quota and saves nothing: your results live on the page while it is open.</li>
+<li><b>Registering</b> is free: with your account you keep your portfolio history, calculate larger portfolios and download, send and share personalised reports. Use <b>Sign in</b> to recover your work from any device.</li>
+</ul>`,
+  pt: `
+<p class="gu-uso-intro">A plataforma segue uma ordem: no <b>Portfólio</b> você define quais ativos e qual variável; no <b>Climate VaR</b> define sob quais climas e calcula; em <b>Resultados</b>, no <b>Geovisor</b> e na <b>Análise com IA</b> vê exatamente o que fez. Cada coisa se altera no seu lugar.</p>
+<h4>1. Portfólio</h4>
+<ul>
+<li><b>Climate Data Panel.</b> Escolha a variável climática na lista completa, agrupada em dados climáticos, dados hidrológicos e riscos naturais. A inundação fluvial (GIRI) vem por período de retorno: 1 a cada 25, 50, 100 ou 500 anos. Aqui não se escolhem cenários.</li>
+<li><b>Creation of Portfolio · Upload Data.</b> Baixe os modelos de ativos e de histórico de perdas, preencha no Excel e carregue. O arquivo de ativos substitui o portfólio; o histórico é opcional e calibra o modelo.</li>
+<li><b>Creation of Portfolio · Manual Data.</b> Adicione ativos um a um, em graus decimais ou em graus, minutos e segundos, e adicione perdas do histórico.</li>
+<li><b>Tabela do portfólio.</b> Clique duas vezes numa célula para editá-la; as células em vermelho faltam ou estão erradas. Arraste a borda superior da tabela para dar mais espaço a ela.</li>
+</ul>
+<h4>2. Climate VaR</h4>
+<ul>
+<li><b>Calcular o Climate VaR.</b> Revise seu portfólio e seu histórico, escolha os níveis de aquecimento, os cenários NGFS e seus anos, a linha de base, o horizonte e a taxa de desconto. Nas opções avançadas estão os parâmetros do modelo.</li>
+<li><b>Exposure Metrics by Portfolio.</b> Pré-análise automática e somente de leitura: usa os ativos e a variável do Portfólio e os climas que você selecionou. Mostra a média por clima, os ativos mais expostos e mais resilientes, e a comparação entre ativos.</li>
+<li><b>Cálculo.</b> O que será calculado, o progresso e os avisos. Pressione <b>Calcular Climate VaR</b>.</li>
+<li>Arraste os divisores entre as três colunas para ajustar a largura; clique duas vezes num divisor para voltar ao início.</li>
+</ul>
+<h4>3. Resultados</h4>
+<ul>
+<li>Os avisos, o Climate VaR por cenário, a perda em um ano (esperada, ano ruim e média dos anos ruins), a calibração com seu histórico e os downloads em CSV, com a planilha de premissas para reproduzir cada número.</li>
+</ul>
+<h4>4. Geovisor</h4>
+<ul>
+<li>É apenas de consulta e análise: mostra exatamente o que você fez no Portfólio e no Climate VaR, e nunca altera seu portfólio.</li>
+<li><b>Modo de visualização.</b> Alterne entre 3D (padrão) e 2D, escolha o mapa base e sua opacidade.</li>
+<li><b>Navegação.</b> Mover, girar, norte, início, aproximar, afastar, sua localização e busca de lugares.</li>
+<li><b>Camadas e dados.</b> Ative um ou vários dos climas selecionados, com a variável do Portfólio; depois de calcular, também o risco por ativo. Ajuste a opacidade, ative a suavização (bilinear ou bicúbica) e mostre ou oculte cada planta.</li>
+<li><b>Análise espacial.</b> Ponto, retângulo e laço para ver os valores das camadas ativas num lugar; medir distâncias; e <b>comparar</b> dois climas com uma linha divisória que se arrasta, em 2D e 3D.</li>
+<li><b>Legenda.</b> As cores das camadas ativas, com a mesma escala para todos os climas ativados. Cada painel se recolhe para o lado com sua seta.</li>
+</ul>
+<h4>5. Análise com IA</h4>
+<ul>
+<li>Pergunte com suas palavras sobre a plataforma, seu portfólio e seus resultados. O assistente responde com a informação da plataforma, mostra suas fontes e pode fazer ações por você (por exemplo, carregar o exemplo ou calcular), sempre com sua confirmação. Não oferece assessoria de investimento.</li>
+</ul>
+<h4>6. Sua conta</h4>
+<ul>
+<li>A versão aberta tem uma cota diária e não guarda nada: seus resultados ficam na página enquanto ela estiver aberta.</li>
+<li><b>Cadastrar-se</b> é grátis: com sua conta você guarda o histórico de portfólios, calcula portfólios maiores e baixa, envia e compartilha relatórios personalizados. Use <b>Entrar</b> para recuperar seu trabalho de qualquer dispositivo.</li>
+</ul>`
+};
 
 // --- output$metodologia ------------------------------------------------------------
 const GU_METODOLOGIA = {
@@ -246,6 +367,8 @@ function renderGuia() {
   if (!GU.opciones && !GU.cargando && !GU.error) guCargarOpciones();
   const r = cvState.result?.results;
   body.innerHTML = [
+    guPanel('uso', guT('p_uso'), `<div class="gu-texto gu-uso">${GU_USO[currentLang] || GU_USO.en}
+      <button type="button" class="gu-tour" onclick="if (typeof tourIniciar === 'function') tourIniciar()"><i class="fa-solid fa-route"></i> ${guT('tour')}</button></div>`),
     guPanel('metodo', guT('p_metodo'), `<div class="gu-texto">${GU_METODOLOGIA[currentLang] || GU_METODOLOGIA.en}</div>`),
     guPanel('roles', guT('p_roles'), guRoles()),
     guPanel('tip', guT('p_tip'), guTipologias()),

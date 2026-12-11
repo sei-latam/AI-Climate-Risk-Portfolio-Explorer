@@ -284,7 +284,7 @@ function rsAvisoParams(r) {
   const ver = sup.find(f => f.parametro === 'version_parametros')?.valor || '';
   const fuente = sup.find(f => f.parametro === 'fuente_tipologias')?.valor || '';
   if (!/ilustrativos/.test(ver) && !/ilustrativos/.test(fuente)) return '';
-  return rsAlerta('warning', t('The parameters by typology are ILLUSTRATIVE ({v}). Do not use these results as an official figure until they are calibrated.', { v: escapeHtml(lbVersion(ver)) }));
+  return rsAlerta('warning', t('The parameters by typology are illustrative ({v}). Do not use these results as an official figure until they are calibrated.', { v: escapeHtml(lbVersion(ver)) }));
 }
 
 // output$aviso_cal

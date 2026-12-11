@@ -879,3 +879,16 @@ html[data-theme="light"] .gv-panel-b::-webkit-scrollbar-thumb { background: #cbd
 .hdr-crear { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; color: #fff; background: #2563eb; }
 .hdr-crear:hover { background: #1d4ed8; }
 .hdr-crear.hidden { display: none; }
+/* Ayuda: guía de uso */
+.gu-uso h4 { font-size: 13px; font-weight: 700; color: #e2e8f0; margin: 14px 0 6px; }
+.gu-uso ul { margin: 0 0 4px 0; padding-left: 18px; list-style: disc; }
+.gu-uso li { margin: 4px 0; font-size: 12.5px; line-height: 1.6; color: #cbd5e1; }
+.gu-uso li b { color: #f1f5f9; }
+.gu-uso li::marker { color: #475569; }
+.gu-uso .gu-uso-intro { padding: 10px 12px; border-left: 3px solid #3b82f6; background: rgba(37,99,235,.08); border-radius: 6px; }
+.gu-tour { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 8px 14px; border-radius: 10px; background: #2563eb; color: #fff; font-size: 12px; font-weight: 700; }
+.gu-tour:hover { background: #1d4ed8; }
+html[data-theme="light"] .gu-uso h4 { color: #0f172a; }
+html[data-theme="light"] .gu-uso li { color: #334155; }
+html[data-theme="light"] .gu-uso li b { color: #0f172a; }
+html[data-theme="light"] .gu-uso .gu-uso-intro { background: #eff6ff; }

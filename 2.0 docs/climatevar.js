@@ -308,7 +308,7 @@ function renderCvStatus() {
         <button type="button" class="cv-run !w-auto px-4" onclick="showPage('results')"><i class="fa-solid fa-chart-column text-[11px]"></i><span>${t('View results')}</span></button>
         <button type="button" class="pt-btn" onclick="cvDescargarZip()"><i class="fa-solid fa-file-zipper text-[10px]"></i><span>${t('Download CSV (ZIP)')}</span></button>
       </div>
-      <p class="cv-help mt-2">${t('The values are ILLUSTRATIVE: the model parameters are not yet calibrated for real decisions.')}</p></div>`;
+      <p class="cv-help mt-2">${t('The values are illustrative: the model parameters are not yet calibrated for real decisions.')}</p></div>`;
   }
   box.innerHTML = estado + resumen + acceso;
 }
