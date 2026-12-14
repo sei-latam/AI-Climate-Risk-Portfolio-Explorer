@@ -14,7 +14,7 @@ const GU = {
 // --- Textos ------------------------------------------------------------------
 const GU_TXT = {
   en: {
-    p_uso: 'How to use the platform', tour: 'Start the guided tour',
+    p_uso: 'How to use the platform', tour: 'Start the guided tour', contacto: 'Contact the team',
     p_metodo: 'How it is calculated',
     p_roles: 'Which variables enter the loss',
     p_tip: 'Typologies (fixed parameters)',
@@ -39,7 +39,7 @@ const GU_TXT = {
     fuente_interna: 'internal defaults (illustrative)'
   },
   es: {
-    p_uso: 'Cómo usar la plataforma', tour: 'Empezar el recorrido guiado',
+    p_uso: 'Cómo usar la plataforma', tour: 'Empezar el recorrido guiado', contacto: 'Contactar al equipo',
     p_metodo: 'Cómo se calcula',
     p_roles: 'Qué variables entran en la pérdida',
     p_tip: 'Tipologías (parámetros fijos)',
@@ -64,7 +64,7 @@ const GU_TXT = {
     fuente_interna: 'valores internos (ilustrativos)'
   },
   pt: {
-    p_uso: 'Como usar a plataforma', tour: 'Começar o tour guiado',
+    p_uso: 'Como usar a plataforma', tour: 'Começar o tour guiado', contacto: 'Falar com a equipe',
     p_metodo: 'Como é calculado',
     p_roles: 'Quais variáveis entram na perda',
     p_tip: 'Tipologias (parâmetros fixos)',
@@ -368,7 +368,8 @@ function renderGuia() {
   const r = cvState.result?.results;
   body.innerHTML = [
     guPanel('uso', guT('p_uso'), `<div class="gu-texto gu-uso">${GU_USO[currentLang] || GU_USO.en}
-      <button type="button" class="gu-tour" onclick="if (typeof tourIniciar === 'function') tourIniciar()"><i class="fa-solid fa-route"></i> ${guT('tour')}</button></div>`),
+      <div class="gu-acciones"><button type="button" class="gu-tour" onclick="if (typeof tourIniciar === 'function') tourIniciar()"><i class="fa-solid fa-route"></i> ${guT('tour')}</button>
+      <button type="button" class="gu-tour gu-contacto" onclick="if (typeof ctAbrir === 'function') ctAbrir('help')"><i class="fa-solid fa-envelope"></i> ${guT('contacto')}</button></div></div>`),
     guPanel('metodo', guT('p_metodo'), `<div class="gu-texto">${GU_METODOLOGIA[currentLang] || GU_METODOLOGIA.en}</div>`),
     guPanel('roles', guT('p_roles'), guRoles()),
     guPanel('tip', guT('p_tip'), guTipologias()),

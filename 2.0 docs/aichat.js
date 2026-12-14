@@ -194,6 +194,15 @@ function renderAgentIntro() {   // reemplaza la bienvenida del flujo anterior
   if (input) input.placeholder = chT('placeholder');
 }
 
+// Consultas al equipo: se ofrecen cuando el asistente no pudo responder o la respuesta no fue útil
+function chatOfrecerContacto(m) {
+  return typeof ctAbrir === 'function' && !m.pensando && (['out_of_scope', 'advice', 'failed', 'error'].includes(m.kind) || m.util === false);
+}
+function chatContactar(i) {
+  const pregunta = CHAT.mensajes.slice(0, i).reverse().find(x => x.role === 'user')?.text || '';
+  ctAbrir('chat', pregunta);
+}
+
 function chatEjemplo(i) { chatEnviar(chT('ejemplos')[i]); }
 function executeCurrentStep() { chatEnviar(); }   // el campo de texto y el botón Enviar llaman a esta función
 
@@ -201,7 +210,7 @@ function chatPintar() {
   const body = chatBody();
   if (!body) return;
   if (!CHAT.mensajes.length) { renderAgentIntro(); return; }
-  body.innerHTML = CHAT.mensajes.map(m => m.role === 'user'
+  body.innerHTML = CHAT.mensajes.map((m, i) => m.role === 'user'
     ? `<div class="flex justify-end"><div class="ch-usuario">${escapeHtml(m.text)}</div></div>`
     : `<div class="flex gap-2.5">
         <div class="w-7 h-7 rounded-lg border border-sky-500/40 bg-sky-950/60 flex items-center justify-center shrink-0"><i class="fa-solid fa-robot text-sky-400 text-xs"></i></div>
@@ -212,6 +221,7 @@ function chatPintar() {
           ${m.msg_id ? `<div class="ch-opinion">${m.util == null
             ? `<button type="button" onclick="chatOpinion('${m.msg_id}', true)"><i class="fa-regular fa-thumbs-up"></i> ${chT('util')}</button><button type="button" onclick="chatOpinion('${m.msg_id}', false)"><i class="fa-regular fa-thumbs-down"></i> ${chT('noUtil')}</button>`
             : `<span class="ch-nota"><i class="fa-solid fa-check"></i> ${chT('gracias')}</span>`}</div>` : ''}
+          ${chatOfrecerContacto(m) ? `<button type="button" class="ch-contacto" onclick="chatContactar(${i})"><i class="fa-solid fa-envelope"></i> ${ctT('chat_link')}</button>` : ''}
         </div>
       </div>`).join('');
   scrollChat();

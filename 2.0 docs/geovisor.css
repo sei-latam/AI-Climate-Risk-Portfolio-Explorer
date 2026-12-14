@@ -892,3 +892,18 @@ html[data-theme="light"] .gu-uso h4 { color: #0f172a; }
 html[data-theme="light"] .gu-uso li { color: #334155; }
 html[data-theme="light"] .gu-uso li b { color: #0f172a; }
 html[data-theme="light"] .gu-uso .gu-uso-intro { background: #eff6ff; }
+
+/* Consultas al equipo (contacto.js) */
+.gu-acciones { display: flex; flex-wrap: wrap; gap: 10px; }
+.gu-contacto { background: transparent; color: #93c5fd; border: 1px solid #3b82f6; }
+.gu-contacto:hover { background: rgba(59,130,246,.12); }
+.ct-texto { resize: vertical; min-height: 120px; line-height: 1.5; font-family: inherit; }
+.ct-cuenta { font-size: 10.5px; color: #64748b; font-variant-numeric: tabular-nums; }
+.ct-priv { font-size: 11px; color: #94a3b8; display: flex; align-items: center; gap: 6px; }
+.ch-contacto { margin-top: 8px; display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: #93c5fd; background: transparent; border: 1px dashed #3b82f6; border-radius: 999px; padding: 3px 10px; }
+.ch-contacto:hover { background: rgba(59,130,246,.12); color: #dbeafe; }
+html[data-theme="light"] .gu-contacto { color: #1d4ed8; border-color: #2563eb; }
+html[data-theme="light"] .gu-contacto:hover { background: #eff6ff; }
+html[data-theme="light"] .ct-priv, html[data-theme="light"] .ct-cuenta { color: #64748b; }
+html[data-theme="light"] .ch-contacto { color: #1d4ed8; border-color: #2563eb; }
+html[data-theme="light"] .ch-contacto:hover { background: #eff6ff; color: #1e3a8a; }

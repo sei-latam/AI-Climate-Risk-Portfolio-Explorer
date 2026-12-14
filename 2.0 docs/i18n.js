@@ -1726,7 +1726,7 @@ Object.assign(I18N.pt, { "Display mode": "Modo de visualização", "Spatial anal
 Object.assign(I18N.es, { "Smoothing": "Suavizado", "None (cells)": "Ninguno (celdas)", "Bilinear": "Bilineal", "Bicubic": "Bicúbico" });
 Object.assign(I18N.pt, { "Smoothing": "Suavização", "None (cells)": "Nenhuma (células)", "Bilinear": "Bilinear", "Bicubic": "Bicúbica" });
 // Barra superior: Análisis con IA, Ayuda y Crear cuenta
-Object.assign(I18N.es, { "AI Analysis": "Análisis con IA", "Help": "Ayuda", "Create account": "Crear cuenta" });
-Object.assign(I18N.pt, { "AI Analysis": "Análise com IA", "Help": "Ajuda", "Create account": "Criar conta" });
+Object.assign(I18N.es, { "AI Analysis": "Análisis con IA", "Help": "Ayuda", "Create account": "Crear cuenta", "Contact the team": "Contactar al equipo" });
+Object.assign(I18N.pt, { "AI Analysis": "Análise com IA", "Help": "Ajuda", "Create account": "Criar conta", "Contact the team": "Falar com a equipe" });
 Object.assign(I18N.es, { "Register": "Registrarse" });
 Object.assign(I18N.pt, { "Register": "Cadastrar-se" });

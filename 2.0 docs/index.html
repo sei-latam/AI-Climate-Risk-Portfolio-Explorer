@@ -722,7 +722,10 @@
 <!-- PÁGINA · USER GUIDE & HELP: réplica de "Ayuda y datos" de la app de R -->
 <section id="page-guide" data-page="guide" class="app-page hidden fixed z-10 left-4 right-4 top-[68px] bottom-[52px]">
   <div class="h-full rounded-2xl border border-slate-800/90 bg-[#0f172a]/40 shadow-2xl p-4 flex flex-col min-h-0">
-    <div class="shrink-0 flex items-center gap-2 text-[15px] font-bold text-slate-200"><i class="fa-solid fa-book-open text-[14px] text-blue-400"></i><span>Help</span></div>
+    <div class="shrink-0 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2 text-[15px] font-bold text-slate-200"><i class="fa-solid fa-book-open text-[14px] text-blue-400"></i><span>Help</span></div>
+      <button type="button" class="gu-tour gu-contacto !mt-0" onclick="ctAbrir('help')"><i class="fa-solid fa-envelope"></i><span>Contact the team</span></button>
+    </div>
     <p class="shrink-0 mt-1 text-[12px] text-slate-400">How to use the platform, methodology, data sources and limitations.</p>
     <div id="gu-body" data-no-i18n class="flex-1 min-h-0 overflow-y-auto custom-scrollbar mt-3 space-y-2 pr-1"></div>
   </div>
@@ -799,6 +802,7 @@
 <script src="climatevar.js"></script>
 <script src="exposure.js"></script>
 <script src="registro.js"></script>
+<script src="contacto.js"></script>
 <script src="labels.js"></script>
 <script src="session.js"></script>
 <script src="results.js"></script>
