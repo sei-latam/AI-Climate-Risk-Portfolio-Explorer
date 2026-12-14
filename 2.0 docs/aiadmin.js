@@ -4,7 +4,7 @@
 // Panel al lado del chat de agentes con las vistas de /admin (Resumen, Cola de
 // revisión, Opiniones, Registro, Ajustes) y la traza en vivo de los 4 agentes.
 // /admin/ sigue existiendo sin cambios; ambos leen y escriben los mismos datos
-// de este navegador ('ace-hitl-admin' y 'ace-hitl-runs'). Prototipo: datos de ejemplo.
+// de este navegador ('ace-hitl-admin' y 'ace-hitl-runs'). Datos de ejemplo hasta activar la gobernanza en el servidor.
 // =========================================================================
 var govListo = false;
 
@@ -16,9 +16,9 @@ function govInit() {
 
   var T = {
     en: {
-      adminTitle:'Administration · Human-in-the-loop', proto:'Prototype', back:'Back to explorer', signout:'Sign out',
+      adminTitle:'Administration · Human-in-the-loop', back:'Back to explorer', signout:'Sign out',
       tOverview:'Overview', tQueue:'Review queue', tFeedback:'User feedback', tAudit:'Audit log', tSettings:'Settings',
-      notice:'<b>Prototype with sample data.</b> This page shows how SEI specialists will review the work of the AI agents. Questions you complete in the explorer\'s AI Agent panel from this browser also appear in the review queue (marked <b>Live</b>). Decisions are stored only in this browser.',
+      notice:'<b>Sample data.</b> This page shows how SEI specialists review the work of the AI agents. Questions you complete in the explorer\'s AI Agent panel from this browser also appear in the review queue (marked <b>Live</b>). Reviews are stored only in this browser until server-side governance is enabled.',
       kQueries:'Agent workflows', kQueriesS:'questions answered by the 4 agents', kPending:'Pending review', kPendingS:'{n} flagged automatically',
       kApproval:'Approved without changes', kApprovalS:'of reviewed answers', kRating:'Average user rating', kRatingS:'{n} survey responses',
       howTitle:'How the human-in-the-loop works', mPost:'Post-review', mPre:'Pre-approval',
@@ -50,16 +50,16 @@ function govInit() {
       modeTitle:'Review mode', modePostT:'Post-review (current)', modePostD:'Users receive answers immediately. SEI reviews afterwards, starting with flagged cases (low rating, "not useful", assets outside data coverage).',
       modePreT:'Pre-approval (next phase)', modePreD:'Answers are held in the queue and delivered only after an SEI specialist approves or corrects them. More rigorous, but users wait.',
       revTitle:'Reviewers', revYou:'you', revRole:'SEI reviewer', revHelp:'Access is limited to @sei.org accounts by Cloudflare Access. A smaller reviewer group can be defined there without changing code.',
-      privTitle:'Data and privacy', privText:'Users are pseudonymised and delivery emails are masked. In the production version, data will be stored in SEI\'s Cloudflare account with a retention period. In this prototype everything stays in this browser.',
+      privTitle:'Data and privacy', privText:'Users are pseudonymised and delivery emails are masked. For now everything stays in this browser. When server-side governance is enabled, data will be stored on SEI\'s server with a retention period.',
       reset:'Reset demo data', resetOk:'Demo data restored.', modeSaved:'Review mode updated.',
       rTitle:'Climate risk summary report', rStamp:'SEI human review', rPending:'Pending SEI review', rQuestion:'Question', rAnswer:'Answer', rData:'Data used', rSource:'Source', rPrint:'Save as PDF / Print',
       rNote:'Produced by a demonstration of the AI agent workflow. Values are changes relative to the CIE reference period at ~55 km resolution and describe climate hazard, not financial losses.',
       noSession:'No active session', redirect:'Signed in. Returning to the explorer…'
     },
     es: {
-      adminTitle:'Administración · Human-in-the-loop', proto:'Prototipo', back:'Volver al visor', signout:'Cerrar sesión',
+      adminTitle:'Administración · Human-in-the-loop', back:'Volver al visor', signout:'Cerrar sesión',
       tOverview:'Resumen', tQueue:'Cola de revisión', tFeedback:'Opiniones de usuarios', tAudit:'Registro', tSettings:'Ajustes',
-      notice:'<b>Prototipo con datos de ejemplo.</b> Esta página muestra cómo los especialistas de SEI revisarán el trabajo de los agentes de IA. Las preguntas que complete en el panel de agentes del visor desde este navegador también aparecen en la cola (marcadas <b>En vivo</b>). Las decisiones se guardan solo en este navegador.',
+      notice:'<b>Datos de ejemplo.</b> Esta página muestra cómo los especialistas de SEI revisan el trabajo de los agentes de IA. Las preguntas que complete en el panel de agentes del visor desde este navegador también aparecen en la cola (marcadas <b>En vivo</b>). Las revisiones se guardan solo en este navegador hasta que se active la gobernanza en el servidor.',
       kQueries:'Flujos de agentes', kQueriesS:'preguntas respondidas por los 4 agentes', kPending:'Pendientes de revisión', kPendingS:'{n} marcadas automáticamente',
       kApproval:'Aprobadas sin cambios', kApprovalS:'de las respuestas revisadas', kRating:'Calificación promedio', kRatingS:'{n} respuestas a la encuesta',
       howTitle:'Cómo funciona el human-in-the-loop', mPost:'Revisión posterior', mPre:'Aprobación previa',
@@ -91,16 +91,16 @@ function govInit() {
       modeTitle:'Modo de revisión', modePostT:'Revisión posterior (actual)', modePostD:'Los usuarios reciben la respuesta de inmediato. SEI revisa después, empezando por los casos marcados (calificación baja, "no fue útil", activos fuera de la cobertura de datos).',
       modePreT:'Aprobación previa (siguiente fase)', modePreD:'Las respuestas quedan en la cola y solo se entregan cuando un especialista de SEI las aprueba o corrige. Más riguroso, pero el usuario espera.',
       revTitle:'Revisores', revYou:'usted', revRole:'Revisor SEI', revHelp:'Cloudflare Access limita el acceso a cuentas @sei.org. Ahí mismo se puede definir un grupo más pequeño de revisores sin cambiar código.',
-      privTitle:'Datos y privacidad', privText:'Los usuarios se seudonimizan y los correos de entrega se enmascaran. En la versión de producción los datos se guardarán en la cuenta de Cloudflare de SEI con un plazo de conservación. En este prototipo todo queda en este navegador.',
+      privTitle:'Datos y privacidad', privText:'Los usuarios se seudonimizan y los correos de entrega se enmascaran. Por ahora todo queda en este navegador. Cuando se active la gobernanza en el servidor, los datos se guardarán en el servidor de SEI con un plazo de conservación.',
       reset:'Restablecer datos de ejemplo', resetOk:'Datos de ejemplo restablecidos.', modeSaved:'Modo de revisión actualizado.',
       rTitle:'Reporte resumen de riesgo climático', rStamp:'Revisión humana de SEI', rPending:'Pendiente de revisión de SEI', rQuestion:'Pregunta', rAnswer:'Respuesta', rData:'Datos usados', rSource:'Fuente', rPrint:'Guardar como PDF / Imprimir',
       rNote:'Generado por una demostración del flujo de agentes de IA. Los valores son cambios frente al periodo de referencia de CIE a ~55 km de resolución y describen la amenaza climática, no pérdidas financieras.',
       noSession:'Sin sesión activa', redirect:'Sesión iniciada. Volviendo al visor…'
     },
     pt: {
-      adminTitle:'Administração · Human-in-the-loop', proto:'Protótipo', back:'Voltar ao visualizador', signout:'Sair',
+      adminTitle:'Administração · Human-in-the-loop', back:'Voltar ao visualizador', signout:'Sair',
       tOverview:'Resumo', tQueue:'Fila de revisão', tFeedback:'Opiniões dos usuários', tAudit:'Registro', tSettings:'Configurações',
-      notice:'<b>Protótipo com dados de exemplo.</b> Esta página mostra como os especialistas do SEI revisarão o trabalho dos agentes de IA. As perguntas concluídas no painel de agentes do visualizador neste navegador também aparecem na fila (marcadas <b>Ao vivo</b>). As decisões ficam salvas apenas neste navegador.',
+      notice:'<b>Dados de exemplo.</b> Esta página mostra como os especialistas do SEI revisam o trabalho dos agentes de IA. As perguntas concluídas no painel de agentes do visualizador neste navegador também aparecem na fila (marcadas <b>Ao vivo</b>). As revisões ficam salvas apenas neste navegador até que a governança no servidor seja ativada.',
       kQueries:'Fluxos de agentes', kQueriesS:'perguntas respondidas pelos 4 agentes', kPending:'Pendentes de revisão', kPendingS:'{n} sinalizadas automaticamente',
       kApproval:'Aprovadas sem alterações', kApprovalS:'das respostas revisadas', kRating:'Nota média', kRatingS:'{n} respostas à pesquisa',
       howTitle:'Como funciona o human-in-the-loop', mPost:'Revisão posterior', mPre:'Aprovação prévia',
@@ -132,7 +132,7 @@ function govInit() {
       modeTitle:'Modo de revisão', modePostT:'Revisão posterior (atual)', modePostD:'Os usuários recebem a resposta na hora. O SEI revisa depois, começando pelos casos sinalizados (nota baixa, "não foi útil", ativos fora da cobertura de dados).',
       modePreT:'Aprovação prévia (próxima fase)', modePreD:'As respostas ficam na fila e só são entregues depois que um especialista do SEI as aprova ou corrige. Mais rigoroso, mas o usuário espera.',
       revTitle:'Revisores', revYou:'você', revRole:'Revisor SEI', revHelp:'O Cloudflare Access limita o acesso a contas @sei.org. Ali mesmo é possível definir um grupo menor de revisores sem alterar o código.',
-      privTitle:'Dados e privacidade', privText:'Os usuários são pseudonimizados e os e-mails de entrega são mascarados. Na versão de produção, os dados ficarão na conta Cloudflare do SEI com prazo de retenção. Neste protótipo tudo fica neste navegador.',
+      privTitle:'Dados e privacidade', privText:'Os usuários são pseudonimizados e os e-mails de entrega são mascarados. Por enquanto tudo fica neste navegador. Quando a governança no servidor for ativada, os dados ficarão no servidor do SEI com prazo de retenção.',
       reset:'Restaurar dados de exemplo', resetOk:'Dados de exemplo restaurados.', modeSaved:'Modo de revisão atualizado.',
       rTitle:'Relatório resumo de risco climático', rStamp:'Revisão humana do SEI', rPending:'Pendente de revisão do SEI', rQuestion:'Pergunta', rAnswer:'Resposta', rData:'Dados usados', rSource:'Fonte', rPrint:'Salvar como PDF / Imprimir',
       rNote:'Gerado por uma demonstração do fluxo de agentes de IA. Os valores são mudanças em relação ao período de referência do CIE a ~55 km de resolução e descrevem a ameaça climática, não perdas financeiras.',
@@ -541,7 +541,7 @@ function govInit() {
   // ---------------- Traza en vivo de los 4 agentes ----------------
   var GV_EXTRA = {
     en: { govTitle:'AI governance', expand:'Expand panel', collapse:'Back to the side-by-side view',
-      noticePanel:'<b>Prototype with sample data.</b> This panel shows, in real time, how SEI specialists review the work of the AI agents. Questions you ask on the left appear here at once (marked <b>Live</b>). Decisions are stored only in this browser.',
+      noticePanel:'<b>Sample data.</b> This panel shows, in real time, how SEI specialists review the work of the AI agents. Questions you ask on the left appear here at once (marked <b>Live</b>). Reviews are stored only in this browser until server-side governance is enabled.',
       liveTitle:'Live · agent workflow', liveIdle:'No question in progress. Ask the agents on the left and follow each step here.',
       st_wait:'Waiting', st_run:'Working…', st_done:'Done', inQueue:'In the review queue', openItem:'Review it',
       fbIn:'Survey received: {r}/5', dragResize:'Drag to resize · double-click to reset',
@@ -552,7 +552,7 @@ function govInit() {
       k_answer:'answer', k_out_of_scope:'outside the platform', k_advice:'advice request (refused)', k_failed:'no safe answer',
       fl_fallback:'No safe answer', as_pendiente:'waiting for the user', as_ejecutando:'running', as_hecho:'confirmed and done', as_hechoD:'done', as_cancelado:'cancelled by the user', as_fallo:'failed', asDirect:'no confirmation needed', k_action:'action', fl_oos:'Outside the platform', fl_advice:'Advice request', delivered:'Delivered: {c}', nAssets:'{n} assets', validatedN:'{n} assets with data' },
     es: { govTitle:'Gobernanza de la IA', expand:'Ampliar el panel', collapse:'Volver a la vista lado a lado',
-      noticePanel:'<b>Prototipo con datos de ejemplo.</b> Este panel muestra, en tiempo real, cómo los especialistas de SEI revisan el trabajo de los agentes de IA. Las preguntas que haga a la izquierda aparecen aquí de inmediato (marcadas <b>En vivo</b>). Las decisiones se guardan solo en este navegador.',
+      noticePanel:'<b>Datos de ejemplo.</b> Este panel muestra, en tiempo real, cómo los especialistas de SEI revisan el trabajo de los agentes de IA. Las preguntas que haga a la izquierda aparecen aquí de inmediato (marcadas <b>En vivo</b>). Las revisiones se guardan solo en este navegador hasta que se active la gobernanza en el servidor.',
       liveTitle:'En vivo · flujo de agentes', liveIdle:'No hay ninguna pregunta en curso. Pregúntele a los agentes a la izquierda y siga cada paso aquí.',
       st_wait:'En espera', st_run:'Trabajando…', st_done:'Listo', inQueue:'En la cola de revisión', openItem:'Revisarla',
       fbIn:'Encuesta recibida: {r}/5', dragResize:'Arrastre para ajustar el ancho · doble clic para restablecer',
@@ -563,7 +563,7 @@ function govInit() {
       k_answer:'respuesta', k_out_of_scope:'fuera de la plataforma', k_advice:'pedido de asesoría (rechazado)', k_failed:'sin respuesta segura',
       fl_fallback:'Sin respuesta segura', as_pendiente:'esperando al usuario', as_ejecutando:'ejecutándose', as_hecho:'confirmada y hecha', as_hechoD:'hecha', as_cancelado:'cancelada por el usuario', as_fallo:'falló', asDirect:'sin confirmación', k_action:'acción', fl_oos:'Fuera de la plataforma', fl_advice:'Pedido de asesoría', delivered:'Entregada: {c}', nAssets:'{n} activos', validatedN:'{n} activos con datos' },
     pt: { govTitle:'Governança da IA', expand:'Ampliar o painel', collapse:'Voltar à visão lado a lado',
-      noticePanel:'<b>Protótipo com dados de exemplo.</b> Este painel mostra, em tempo real, como os especialistas do SEI revisam o trabalho dos agentes de IA. As perguntas que você fizer à esquerda aparecem aqui na hora (marcadas <b>Ao vivo</b>). As decisões ficam salvas apenas neste navegador.',
+      noticePanel:'<b>Dados de exemplo.</b> Este painel mostra, em tempo real, como os especialistas do SEI revisam o trabalho dos agentes de IA. As perguntas que você fizer à esquerda aparecem aqui na hora (marcadas <b>Ao vivo</b>). As revisões ficam salvas apenas neste navegador até que a governança no servidor seja ativada.',
       liveTitle:'Ao vivo · fluxo de agentes', liveIdle:'Nenhuma pergunta em andamento. Pergunte aos agentes à esquerda e acompanhe cada passo aqui.',
       st_wait:'Aguardando', st_run:'Trabalhando…', st_done:'Pronto', inQueue:'Na fila de revisão', openItem:'Revisar',
       fbIn:'Pesquisa recebida: {r}/5', dragResize:'Arraste para ajustar a largura · clique duplo para restaurar',

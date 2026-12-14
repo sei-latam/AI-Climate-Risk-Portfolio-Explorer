@@ -46,7 +46,7 @@ const I18N = {
     'factsheet.read.api': '<b>How to read this sheet.</b> Values as delivered by the CIE v2 API for the selected RCP and years.',
     'factsheet.read2': 'The hazard percentile ranks the asset\'s grid cell against all Colombian grid cells (0 = lowest hazard, 100 = highest), oriented so that a higher number always means more hazard. The relative tier (HIGH/MEDIUM/LOW) compares assets within this portfolio only.',
     'factsheet.limits': '<b>Limitations.</b> These are hazard indicators, not estimates of financial loss or damage: they do not account for asset vulnerability, value or adaptation measures. Values are central estimates; the spread between climate models is not shown. Spatial resolution is ~55 km.',
-    'factsheet.data': '<b>Data.</b> Climate Analytics — Climate Impact Explorer (CIE) v2, processed by SEI Latin America. Prototype output for screening purposes only.'
+    'factsheet.data': '<b>Data.</b> Climate Analytics — Climate Impact Explorer (CIE) v2, processed by SEI Latin America. Output for screening purposes only.'
   },
 
   // ---------------------------------------------------------------------
@@ -271,7 +271,7 @@ const I18N = {
     'factsheet.read.api': '<b>Cómo leer esta ficha.</b> Valores tal como los entrega la API CIE v2 para el RCP y los años seleccionados.',
     'factsheet.read2': 'El percentil de amenaza compara la celda del activo con todas las celdas de Colombia (0 = menor amenaza, 100 = mayor), orientado para que un número mayor siempre signifique más amenaza. El nivel relativo (ALTO/MEDIO/BAJO) compara solo los activos de este portafolio.',
     'factsheet.limits': '<b>Limitaciones.</b> Son indicadores de amenaza, no estimaciones de pérdidas financieras ni daños: no consideran la vulnerabilidad, el valor ni las medidas de adaptación del activo. Los valores son estimaciones centrales; no se muestra la dispersión entre modelos climáticos. La resolución espacial es de ~55 km.',
-    'factsheet.data': '<b>Datos.</b> Climate Analytics — Climate Impact Explorer (CIE) v2, procesados por SEI América Latina. Resultado de prototipo, solo para fines de tamizaje.',
+    'factsheet.data': '<b>Datos.</b> Climate Analytics — Climate Impact Explorer (CIE) v2, procesados por SEI América Latina. Resultado solo para fines de tamizaje.',
 
     // Modal "About the data"
     'About the data & methodology': 'Acerca de los datos y la metodología',
@@ -591,7 +591,7 @@ const I18N = {
     'factsheet.read.api': '<b>Como ler esta ficha.</b> Valores conforme entregues pela API CIE v2 para o RCP e os anos selecionados.',
     'factsheet.read2': 'O percentil de ameaça compara a célula do ativo com todas as células da Colômbia (0 = menor ameaça, 100 = maior), orientado para que um número maior sempre signifique mais ameaça. O nível relativo (ALTO/MÉDIO/BAIXO) compara apenas os ativos deste portfólio.',
     'factsheet.limits': '<b>Limitações.</b> São indicadores de ameaça, não estimativas de perdas financeiras ou danos: não consideram a vulnerabilidade, o valor nem as medidas de adaptação do ativo. Os valores são estimativas centrais; a dispersão entre modelos climáticos não é mostrada. A resolução espacial é de ~55 km.',
-    'factsheet.data': '<b>Dados.</b> Climate Analytics — Climate Impact Explorer (CIE) v2, processados pelo SEI América Latina. Resultado de protótipo, apenas para triagem.',
+    'factsheet.data': '<b>Dados.</b> Climate Analytics — Climate Impact Explorer (CIE) v2, processados pelo SEI América Latina. Resultado apenas para triagem.',
 
     'About the data & methodology': 'Sobre os dados e a metodologia',
     'Source': 'Fonte',
