@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>AI Climate Risk Portfolio Explorer</title>
+  <!--
+    Entrada de inicio de sesión de los usuarios registrados (personal de SEI y usuarios aprobados).
+    Cloudflare Access protege /account con la aplicación "ACE usuarios" (código de un solo uso por correo).
+    Esta página no muestra nada: guarda el correo para el encabezado del visor y vuelve al visor.
+    No tiene nada que ver con /admin ni con la gobernanza de la IA.
+  -->
+  <style>
+    html, body { margin:0; height:100%; background:#0b1220; }
+    body { display:flex; align-items:center; justify-content:center; }
+    .spin { width:28px; height:28px; border:3px solid #1e293b; border-top-color:#3b82f6; border-radius:50%; animation:g 0.8s linear infinite; }
+    @keyframes g { to { transform:rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="spin" aria-hidden="true"></div>
+  <script>
+    (function () {
+      function volver(url) { location.replace(url); }
+      fetch('/cdn-cgi/access/get-identity', { credentials: 'include', cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+        .then(function (id) {
+          if (!id || typeof id.email !== 'string' || !id.email) throw new Error('sin correo');
+          try { localStorage.setItem('ace-admin', JSON.stringify({ email: id.email, ts: Date.now() })); } catch (e) { /* modo privado */ }
+          volver('/?admin=welcome');   // el visor muestra la ventana de bienvenida
+        })
+        .catch(function () { volver('/'); });
+    })();
+  </script>
+</body>
+</html>

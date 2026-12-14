@@ -22,7 +22,7 @@ from pydantic import BaseModel, Field
 from slowapi import Limiter
 
 from .. import config, db
-from ..security import clave_usuario, client_ip, require_user
+from ..security import clave_usuario, client_ip, is_staff, require_user
 from . import climate_var as cv
 from . import service as svc
 
@@ -218,7 +218,7 @@ def _trabajo(run_id: str, args: dict):
 
 @router.get("/me")
 def me(email: str = Depends(require_user)):
-    return {"email": email, "max_assets": config.CVAR_USER_MAX_ASSETS}
+    return {"email": email, "max_assets": config.CVAR_USER_MAX_ASSETS, "staff": is_staff(email)}
 
 
 @router.post("/me/run")

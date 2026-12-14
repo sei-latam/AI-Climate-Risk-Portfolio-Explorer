@@ -1,5 +1,5 @@
 // =========================================================================
-// ACE · USUARIOS CON SESIÓN (Cloudflare Access, cuentas @sei.org)
+// ACE · USUARIOS CON SESIÓN (Cloudflare Access, aplicación "ACE usuarios": SEI y usuarios aprobados)
 // Con sesión: el cálculo corre en el servidor y queda guardado a nombre del usuario (aunque cierre la página),
 // se reusan los cálculos con las mismas entradas, al entrar se carga el último (portafolio, historial,
 // opciones y resultados) y se pueden abrir, renombrar y borrar los guardados.
@@ -83,7 +83,8 @@ async function sesionIniciar() {
   } finally {
     cvSesion.verificando = false;
   }
-  if (typeof govAcceso === 'function') govAcceso();   // panel de gobernanza de la IA (solo @sei.org)
+  if (typeof govAcceso === 'function') govAcceso();   // panel de gobernanza de la IA (solo personal de SEI: staff)
+  document.getElementById('admin-welcome-gov')?.classList.toggle('hidden', !cvSesion.user?.staff);
   if (!cvSesion.user) { renderCvStatus(); return; }
   // esperar a que el geovisor ponga el ejemplo inicial; así lo restaurado lo reemplaza y no se mezcla
   if (typeof geovisorListo !== 'undefined') await geovisorListo;

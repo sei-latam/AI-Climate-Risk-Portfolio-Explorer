@@ -1443,6 +1443,10 @@ Object.assign(I18N_ONLINE.pt, {
 // Sesión de administración (Cloudflare Access · solo @sei.org)
 Object.assign(I18N_ONLINE.es, {
   'Sign out': 'Cerrar sesión',
+  'Sign in for registered users': 'Inicio de sesión para usuarios registrados',
+  'Welcome, your session is active': 'Bienvenido, tu sesión está activa',
+  'Your account has been verified. Your portfolios and Climate VaR calculations are saved to your account.': 'Tu cuenta fue verificada. Tus portafolios y cálculos de Climate VaR se guardan en tu cuenta.',
+  'As SEI staff, AI Analysis also shows the AI governance panel next to the agents.': 'Como personal de SEI, en Análisis con IA también verás el panel de gobernanza de la IA junto a los agentes.',
   'Sign in': 'Iniciar sesión',
   'Sign in for registered users (currently SEI staff only)': 'Inicio de sesión para usuarios registrados (por ahora, solo personal de SEI)',
   'Go to the administration page': 'Ir a la página de administración',
@@ -1458,6 +1462,10 @@ Object.assign(I18N_ONLINE.es, {
 });
 Object.assign(I18N_ONLINE.pt, {
   'Sign out': 'Sair',
+  'Sign in for registered users': 'Acesso para usuários registrados',
+  'Welcome, your session is active': 'Bem-vindo, sua sessão está ativa',
+  'Your account has been verified. Your portfolios and Climate VaR calculations are saved to your account.': 'Sua conta foi verificada. Seus portfólios e cálculos de Climate VaR ficam salvos na sua conta.',
+  'As SEI staff, AI Analysis also shows the AI governance panel next to the agents.': 'Como equipe do SEI, em Análise com IA você também verá o painel de governança da IA ao lado dos agentes.',
   'Sign in': 'Entrar',
   'Sign in for registered users (currently SEI staff only)': 'Acesso para usuários registrados (por enquanto, apenas equipe do SEI)',
   'Go to the administration page': 'Ir para a página de administração',

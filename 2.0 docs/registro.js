@@ -84,7 +84,7 @@ function rgT(k, vars) {
   return s;
 }
 
-const RG_LOGIN = '/admin/?login=1';
+const RG_LOGIN = '/account/?login=1';
 const RG = { datos: { nombre: '', correo: '', org: '', pais: '', uso: '', consent: false, novedades: false }, fase: 'form', error: '', enviando: false };
 
 /** Tarjeta de Climate VaR para quien no ha iniciado sesión */

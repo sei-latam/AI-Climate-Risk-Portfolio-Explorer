@@ -30,16 +30,19 @@ def require_admin(request: Request,
     return email
 
 
-def _verified_email(token: str | None) -> str:
-    """Correo de un JWT de Cloudflare Access verificado (firma, audiencia y emisor)."""
-    if not token or not config.CF_ACCESS_AUD:
+def _verified_email(token: str | None, audience: str | None = None, quiet: bool = False) -> str:
+    """Correo de un JWT de Cloudflare Access verificado (firma, audiencia y emisor).
+    Sin audiencia indicada se usa la de /admin (CF_ACCESS_AUD), como siempre."""
+    audience = audience or config.CF_ACCESS_AUD
+    if not token or not audience:
         raise HTTPException(status_code=401, detail="Authentication required")
     try:
         key = _jwks.get_signing_key_from_jwt(token).key
-        claims = jwt.decode(token, key, algorithms=["RS256"], audience=config.CF_ACCESS_AUD,
+        claims = jwt.decode(token, key, algorithms=["RS256"], audience=audience,
                             issuer=f"https://{config.CF_ACCESS_TEAM_DOMAIN}")
     except Exception as e:
-        log.warning("JWT de Cloudflare Access rechazado: %s", type(e).__name__)
+        if not quiet:
+            log.warning("JWT de Cloudflare Access rechazado: %s", type(e).__name__)
         raise HTTPException(status_code=401, detail="Invalid session")
     email = str(claims.get("email", "")).strip().lower()
     if "@" not in email:
@@ -51,13 +54,25 @@ def require_user(request: Request,
                  cf_access_jwt_assertion: str | None = Header(default=None),
                  x_admin_test_key: str | None = Header(default=None),
                  x_test_user: str | None = Header(default=None)) -> str:
-    """Usuario registrado (Climate VaR): correo verificado por Cloudflare Access y de un dominio permitido."""
+    """Usuario registrado (Climate VaR): correo verificado por Cloudflare Access (SEI staff o usuario aprobado)."""
     if config.ADMIN_TEST_KEY and x_admin_test_key and hmac.compare_digest(x_admin_test_key, config.ADMIN_TEST_KEY):
         return (x_test_user or "user-test@sei.org").strip().lower()   # solo pruebas con curl
+    # 1) Sesión de la aplicación "ACE usuarios": Cloudflare ya filtró quién entra (SEI staff y usuarios aprobados)
+    if config.CF_ACCESS_AUD_USERS:
+        try:
+            return _verified_email(cf_access_jwt_assertion, config.CF_ACCESS_AUD_USERS, quiet=True)
+        except HTTPException:
+            pass
+    # 2) Sesión de /admin (como antes de separar las aplicaciones): solo los dominios permitidos
     email = _verified_email(cf_access_jwt_assertion)
     if email.rsplit("@", 1)[1] not in config.CVAR_USER_DOMAINS:
         raise HTTPException(status_code=403, detail="Not allowed")
     return email
+
+
+def is_staff(email: str) -> bool:
+    """Personal de SEI: el único que ve la gobernanza de la IA (la administración la protege require_admin)."""
+    return email.lower().endswith("@" + config.ADMIN_EMAIL_DOMAIN)
 
 
 def clave_usuario(request: Request) -> str:

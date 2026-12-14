@@ -1,5 +1,5 @@
 // =========================================================================
-// AI & REPORTS · GOBERNANZA DE LA IA (solo usuarios con sesión @sei.org)
+// AI & REPORTS · GOBERNANZA DE LA IA (solo personal de SEI: el servidor responde staff en /api/cvar/me)
 // -------------------------------------------------------------------------
 // Panel al lado del chat de agentes con las vistas de /admin (Resumen, Cola de
 // revisión, Opiniones, Registro, Ajustes) y la traza en vivo de los 4 agentes.
@@ -665,7 +665,7 @@ function govInit() {
     dot.textContent = n;
   }
 
-  function govVisible() { return typeof cvSesion !== 'undefined' && !!(cvSesion.user && cvSesion.user.email); }
+  function govVisible() { return typeof cvSesion !== 'undefined' && !!(cvSesion.user && cvSesion.user.email && cvSesion.user.staff === true); }
 
   // ---------------- Eventos del panel ----------------
   G('expand').addEventListener('click', function () {

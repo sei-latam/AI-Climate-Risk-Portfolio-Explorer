@@ -41,6 +41,7 @@ RATE_LIMIT_SMALL = os.getenv("RATE_LIMIT_SMALL", "30/minute")
 # Administración (Cloudflare Access)
 CF_ACCESS_TEAM_DOMAIN = os.getenv("CF_ACCESS_TEAM_DOMAIN", "sei-latinoamerica.cloudflareaccess.com")
 CF_ACCESS_AUD = os.getenv("CF_ACCESS_AUD", "")
+CF_ACCESS_AUD_USERS = os.getenv("CF_ACCESS_AUD_USERS", "")   # aplicación "ACE usuarios" (/cuenta y /api/cvar/me), aparte de /admin
 ADMIN_EMAIL_DOMAIN = os.getenv("ADMIN_EMAIL_DOMAIN", "sei.org").lower()
 ADMIN_TEST_KEY = os.getenv("ADMIN_TEST_KEY", "")  # solo para pruebas con curl; vacío = desactivado
 

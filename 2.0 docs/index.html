@@ -36,8 +36,8 @@
             <div class="hidden lg:flex items-center gap-1 border-l border-r border-slate-800 px-2">
                 <!-- Ayuda: guía de usuario, metodología y tour (antes "User guide & help" en las pestañas) -->
                 <button type="button" data-tab="guide" onclick="showPage('guide')" title="Help" class="app-tab"><i class="fa-solid fa-circle-question"></i><span>Help</span></button>
-                <!-- Sin sesión: inicio de sesión para usuarios registrados (hoy: Cloudflare Access, solo @sei.org) -->
-                <a id="admin-login-btn" href="/admin/?login=1" title="Sign in for registered users (currently SEI staff only)" class="px-3 py-1.5 rounded-lg text-[12px] font-bold text-white hover:bg-[#0f172a]/50 transition-all no-underline flex items-center gap-1.5">
+                <!-- Sin sesión: inicio de sesión para usuarios registrados (Cloudflare Access, aplicación "ACE usuarios": SEI y usuarios aprobados) -->
+                <a id="admin-login-btn" href="/account/?login=1" title="Sign in for registered users" class="px-3 py-1.5 rounded-lg text-[12px] font-bold text-white hover:bg-[#0f172a]/50 transition-all no-underline flex items-center gap-1.5">
                     <i class="fas fa-sign-in-alt text-[10px]"></i> Sign in
                 </a>
                 <!-- Sin sesión: registrarse (abre el mismo formulario de la tarjeta del Climate VaR) -->
@@ -653,7 +653,7 @@
       </div>
     </div>
   </div>
-  <!-- Gobernanza de la IA (aiadmin.js): solo con sesión @sei.org, al lado del chat y en tiempo real -->
+  <!-- Gobernanza de la IA (aiadmin.js): solo personal de SEI (staff según el servidor), al lado del chat y en tiempo real -->
   <div id="gv-split" class="hidden" role="separator" aria-orientation="vertical"></div>
   <aside id="gov-panel" data-no-i18n class="hidden">
     <div class="gv-head">
@@ -766,7 +766,7 @@
       <img src="logo-inst1.png" alt="Institutional Logo" class="h-8 w-auto object-contain">
       <div class="h-6 w-[1px] bg-slate-700"></div>
       <div>
-        <h2 class="text-base font-bold text-white tracking-wide leading-none">Welcome, your SEI session is active</h2>
+        <h2 class="text-base font-bold text-white tracking-wide leading-none">Welcome, your session is active</h2>
         <p class="text-[11px] text-slate-400 font-medium mt-0.5">AI Climate Risk Portfolio Explorer</p>
       </div>
     </div>
@@ -776,7 +776,9 @@
         <span>You are signed in as</span>
         <span id="admin-welcome-email" data-no-i18n class="font-mono font-bold text-white"></span>
       </div>
-      <p class="text-xs">Your SEI account has been verified. Your Climate VaR calculations are saved to your account, and AI Analysis shows the AI governance panel next to the agents.</p>
+      <p class="text-xs">Your account has been verified. Your portfolios and Climate VaR calculations are saved to your account.</p>
+      <!-- Solo personal de SEI (session.js lo muestra si el servidor responde staff) -->
+      <p id="admin-welcome-gov" class="hidden text-xs">As SEI staff, AI Analysis also shows the AI governance panel next to the agents.</p>
     </div>
     <div class="px-6 py-4 border-t border-slate-800 bg-slate-950/50 flex justify-end gap-3">
       <button onclick="closeAdminWelcome()" class="whitespace-nowrap px-4 py-2 text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors border border-slate-700/50">
