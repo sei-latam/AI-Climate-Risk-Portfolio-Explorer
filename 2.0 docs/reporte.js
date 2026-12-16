@@ -77,7 +77,7 @@ async function rpEnviar() {
   try {
     const r = await meFetch(`/runs/${runId}/email`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ lang: currentLang, currency: cvState.result.meta.currency || '' })
+      body: JSON.stringify({ lang: currentLang, currency: cvState.result.meta.currency || (typeof ptMoneda === 'function' ? ptMoneda() : '') })
     });
     let d = null;
     try { d = await r.json(); } catch (e) { /* sin JSON */ }

@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
 
-from . import access, agents, chat, config, contact, db, llm, mailer, reports
+from . import access, agents, chat, config, contact, db, governance, llm, mailer, reports
 from .cvar.api import router as cvar_router
 from .security import client_ip, require_admin
 
@@ -41,6 +41,7 @@ app.include_router(cvar_router)   # Climate VaR (/v1/cvar/...)
 app.include_router(access.router)   # Solicitudes de registro (/v1/access-requests)
 app.include_router(contact.router)  # Consultas al equipo (/v1/contact)
 app.include_router(reports.router)  # Reporte de Climate VaR por correo (/v1/cvar/me/runs/{id}/email)
+app.include_router(governance.router)  # Gobernanza de la IA en el servidor (/v1/admin/chat/...), solo SEI
 
 
 @app.exception_handler(RateLimitExceeded)
